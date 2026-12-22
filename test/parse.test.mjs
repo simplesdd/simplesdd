@@ -118,6 +118,7 @@ test('check reads the list of choices: empty, repeated, too long, twice the same
   only(`${heading}- a\n### Details\n- a\n`, 'the same line stands under Chosen by the agent and under Details: "- a"');
   only(`${heading}- b\n### Details\n- a\n- a\n`, 'two Details lines say the same: "- a"');
   only(`A plain line.\n${heading}- a\n`, 'move it under `### Chosen by the agent` or `### Details`');
+  only(`\n\`\`\`\nshopper → shop\n\`\`\`\n${heading}- a\n`, 'line 6 is not a summary line');
   assert.deepEqual(check(''), []);
   // The dashboard shows only the summary of a spec group. An architecture topic can have such a list.
   check('### Details\n- One email.\n');
