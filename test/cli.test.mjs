@@ -951,6 +951,9 @@ test('a visual shows its table, its chain and its pictures, and escapes them', (
   const show = (...body) => render({ ...data, visuals: [{ ...data.visuals[1], body }] }).match(/<div class="show">(.*?)<\/div>\n    <ul class="explains">/s)[1];
   assert.equal(show('```', 'shopper → <b>shop</b>', 'shop → bank → shop', '```'),
     '<div class="chain"><p><span>shopper</span><em><i>→</i><span>&lt;b&gt;shop&lt;/b&gt;</span></em></p><p><span>shop</span><em><i>→</i><span>bank</span></em><em><i>→</i><span>shop</span></em></p></div>');
+  // A mark keeps its colour when a word follows it. A minus before a number is no mark.
+  assert.match(show('| | A |', '| --- | --- |', '| Send | ✓ with <i>codes</i> |', '| Save | – (never) |', '| Limit | -5 |'),
+    /<td><span class="yes">✓<\/span> with &lt;i&gt;codes&lt;\/i&gt;<\/td>.*<td><span class="no">–<\/span> \(never\)<\/td>.*<td>-5<\/td>/);
   // Text that is no plain chain keeps its spaces.
   assert.equal(show('```', 'shop → bank', '     → post', '```'), '<pre>shop → bank\n     → post</pre>');
   assert.equal(show('| A |', '| :--- |', '| <i>x |', '- Point'), '<div class="table"><table><thead><tr data-row="A"><th>A</th></tr></thead><tbody><tr data-row="&lt;i&gt;x"><th>&lt;i&gt;x</th></tr></tbody></table></div><ul><li>Point</li></ul>');
