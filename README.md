@@ -26,13 +26,13 @@ For new and existing projects
 
 **Chosen by the agent** lists what your agent decided and you did not ask for. To change one, say so in chat.
 
-**Under each spec item** you see which AI model built it and at which effort. **✓ E2E** means an end-to-end test covers it. **No E2E** means none does.
+**Under each spec item** you see which AI model built it and at which effort. **✓ E2E** means an end-to-end test covers it: a test that uses the product as a person would. **No E2E** means none does.
 
 **The tabs.** **Specs** shows what your product does. **Visuals** shows tables and pictures that explain several specs at once. **Architecture** shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. **Constitution** shows the rules you set for your agent.
 
-**A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it. Your agent offers a visual when it helps. You can also ask: “Show me this as a table.” When one of its specs changes, the visual asks for a new confirmation and shows what changed.
+**A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it, also the details that the visual leaves out. Your agent offers a visual when it helps. You can also ask: “Show me this as a table.” When one of its specs changes, the visual asks for a new confirmation and shows what changed.
 
-**Review changes.** Confirm each spec or architecture topic separately. Open an updated dashboard to see what’s new, what changed since you last confirmed it and which confirmed items disappeared.
+**Review changes.** **New** means that you have not confirmed it yet. **Changed** means that the text changed since you confirmed it, and the card shows how. Confirmed items that disappeared are listed too.
 
 **Set your rules in chat.** Type `simplesdd-constitution`. Your agent reads the project and suggests short, numbered rules. Reply “1 and 3” to save just those two.
 
@@ -238,7 +238,7 @@ npx simplesdd@latest update
 
 1. Remove the `## SimpleSDD` heading and the instruction below it from each agent file that received them. Delete `AGENTS.md` only if SimpleSDD created it and nothing else is in it.
 2. Move `simplesdd/` outside the repo to keep your history, or delete it to remove the workflow, rules, architecture, specs and decisions.
-3. Optionally delete the dashboard HTML file and clear its browser data. Your app and tests stay in place.
+3. Optionally delete the dashboard file in `~/.cache/simplesdd/` and clear its browser data. Your app and tests stay in place.
 
 </details>
 

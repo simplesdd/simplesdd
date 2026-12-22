@@ -564,13 +564,17 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     if (diff.childElementCount === 1) diff.append(node('p', 'The text changed and now matches your last confirmation again.'));
     card.append(diff);
   }
-  // A changed cell shows its old text in the table itself.
+  // A changed cell shows its old text in the table itself. When two changed rows start with the same cell, only the list under the table shows them.
   function markCells(card, before) {
-    const was = new Map(before.map(line => line.split(' · ')).map(cells => [cells[0], cells]));
-    for (const row of card.querySelectorAll('.show tr')) {
+    const rows = [...card.querySelectorAll('.show tr')];
+    const after = rows.map(row => row.dataset.row);
+    const changed = (lines, others, cell) => lines.filter(line => !others.includes(line) && line.split(' · ')[0] === cell);
+    for (const row of rows) {
       const now = row.dataset.row.split(' · ');
-      const old = was.get(now[0]);
-      if (old?.length !== now.length || now.length !== row.cells.length) continue;
+      const [was, ...more] = changed(before, after, now[0]);
+      if (!was || more.length || before.includes(row.dataset.row) || changed(after, before, now[0]).length > 1) continue;
+      const old = was.split(' · ');
+      if (old.length !== now.length || now.length !== row.cells.length) continue;
       now.forEach((text, i) => { if (text !== old[i]) row.cells[i].prepend(node('del', old[i], 'was'), ' '); });
     }
   }
@@ -694,11 +698,11 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         // An undo brings back what stood there before the click, also the change that waited.
         const undo = (what) => what.entry.before ? saved.set(what.id, what.entry.before) : saved.delete(what.id);
         const date = new Date().toLocaleDateString();
-        const confirm = (what, more) => saved.set(what.id, { text: remember(what), revision: what.revision, date, ...(what.changed && what.entry && { before: { ...what.entry, before: undefined } }), ...more });
+        const confirm = (what, more) => saved.set(what.id, { text: remember(what), revision: what.revision, date, at: Date.now(), ...(what.changed && what.entry && { before: { ...what.entry, before: undefined } }), ...more });
         if (confirmed) {
           // An undo on a visual takes back what the click on the visual confirmed. What another confirmed visual explains stays.
           for (const other of explains) if (other.entry.via === id) {
-            const next = items.find(v => v !== item && v.confirmed && v.explains.includes(other));
+            const next = items.find(v => v !== item && v.confirmed && v.entry.at >= other.entry.at && v.explains.includes(other));
             if (next) other.entry.via = next.id;
             else undo(other);
           }

@@ -514,3 +514,40 @@ test('a visual that gets an ID keeps its confirmation and its undo', () => {
   openPage(storage, data).cards[6].button.onclick();
   assert.deepEqual([2, 3, 6].map((i) => openPage(storage, data).cards[i].who.textContent), ['New', 'New', 'New']);
 });
+
+test('the table marks only the row that changed, also when two rows start with the same cell', () => {
+  const data = load(fileURLToPath(new URL('../examples/sample', import.meta.url)));
+  const table = data.visuals[1];
+  const marks = (before, after) => {
+    const storage = new Map();
+    table.body = ['| Member | Code | Pays |', '| :--- | :--- | :--- |', ...before];
+    openPage(storage, data).cards[6].button.onclick();
+    table.body.splice(2, before.length, ...after);
+    return openPage(storage, data).cards[6].rows.slice(1).map((row) => row.cells.map((cell) => cell.children[0]?.textContent ?? '').join('|'));
+  };
+  const rows = ['| Yes | Yes | 80 € |', '| Yes | No | 90 € |', '| No | Yes | 95 € |', '| No | No | 100 € |'];
+  assert.deepEqual(marks(rows, [...rows.slice(0, 3), '| No | No | 110 € |']), ['||', '||', '||', '||100 €']);
+  assert.deepEqual(marks(rows, ['| Yes | Yes | 85 € |', ...rows.slice(1)]), ['||80 €', '||', '||', '||']);
+  // Two changed rows with the same first cell: the list under the table shows them.
+  assert.deepEqual(marks(rows, ['| Yes | Yes | 85 € |', '| Yes | No | 95 € |', ...rows.slice(2)]), ['||', '||', '||', '||']);
+  assert.deepEqual(marks(rows.slice(0, 1), ['| Yes | Yes | 85 € |', '| Yes | No | 95 € |']), ['||', '||']);
+});
+
+test('an undo brings the change back when another visual explains the same spec', () => {
+  const storage = new Map();
+  const data = load(example);
+  data.visuals.push({ ...data.visuals[0], id: 'second', title: 'Second', explains: [data.visuals[0].explains[0]] });
+  const state = () => openPage(storage, data).cards.map((c) => c.who.textContent).join(' ');
+  const click = (i) => openPage(storage, data).cards[i].button.onclick();
+  click(6);
+  click(7);
+  data.features[2].summary = ['Pickup takes 48 hours.'];
+  const waiting = 'New New Changed You New New Changed Changed';
+  assert.equal(state(), waiting);
+  for (const i of [6, 7]) {
+    click(i);
+    assert.equal(state(), 'New New You You New New You You');
+    click(i);
+    assert.equal(state(), waiting);
+  }
+});

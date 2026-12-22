@@ -838,7 +838,7 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   assert.deepEqual([...html.matchAll(/<button role="tab"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]), ['Specs', 'Visuals', 'Architecture', 'Constitution']);
   // Without a visual there is no tab for it.
   assert.doesNotMatch(render({ ...data, visuals: [] }), /tab-visuals|>Visuals<|id="quicker"/);
-  assert.match(html, /<a href="#visuals">1 visual<\/a> confirms 2 of these specs, one click each/);
+  assert.match(html, /<a href="#visuals">1 visual<\/a> confirms 2 of these specs with one click<\/p>/);
   // The line stands there only when a visual saves clicks.
   assert.doesNotMatch(render({ ...data, visuals: [{ ...data.visuals[0], explains: data.visuals[0].explains.slice(1) }] }), /id="quicker"/);
   // Review technical topics separately. The constitution stays read-only.
@@ -1045,4 +1045,14 @@ test('update adds and renews the guide for visuals and leaves the visuals alone'
   assert.match((await cli(dir, 'update')).err, /simplesdd\/visuals must be a folder/);
   assert.equal(fs.readFileSync(path.join(dir, 'simplesdd', 'WORKFLOW.md'), 'utf8'), 'old');
   assert.match((await cli(dir, 'check')).out, /visuals: This must be a folder|This must be a folder/);
+});
+
+test('a folder has one dashboard, however its path is typed', { skip: process.platform !== 'win32' }, async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const key = async (folder) => {
+    await cli(folder, 'dashboard', '--no-open', '--out', 'page.html');
+    return fs.readFileSync(path.join(dir, 'page.html'), 'utf8').match(/data-project="([^"]+)"/)[1];
+  };
+  assert.equal(await key(dir.toLowerCase()), await key(dir));
 });

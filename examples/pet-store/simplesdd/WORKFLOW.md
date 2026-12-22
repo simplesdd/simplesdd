@@ -14,7 +14,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 2. **Update the same spec.** When the user describes a new behaviour, changes their mind or says the spec text is wrong, write it into the spec before coding. Change only the lines that are no longer true: a confirmation holds for the exact text. In an existing project, cover the behaviour you touch.
 3. **Implement and test.** Run the relevant tests. If the user only asked for a plan or spec, leave the code alone.
 4. **Check the result.** Compare the changes with the request, the project rules and the full specs. Fix mismatches. Add what you decided while coding to “Chosen by the agent”. Update the architecture, the visuals, code paths and test links. After a new name or value, search all of `simplesdd/` for the old one. If a part is not built yet, waits for a step by the user or breaks a project rule today, say so in its summary until that changes.
-5. **Reply in chat.** Say what changed and what the user can try. Mention open questions, also older ones that still matter, failed tests and checks you could not run. For each open question, write under “Chosen by the agent” of the spec or topic what you assumed until the user answers. End with one line that names every spec, architecture topic and visual you added, changed or removed, with a few words on each. If none, say so.
+5. **Reply in chat.** Say what changed and what the user can try. Mention open questions, also older ones that still matter, failed tests and checks you could not run. For each open question, write under “Chosen by the agent” of the spec or topic what you assumed until the user answers. End with one line for each kind: the specs, architecture topics and visuals you added, changed or removed, with a few words on each. If none, say so.
 
 **Keep going.** The user can confirm specs, architecture topics and visuals in the browser whenever they want. Update them even after confirmation. Never wait for these confirmations, write them into Markdown or ask the user to clear one.
 
@@ -90,7 +90,7 @@ Parent: Shopping for pet food
 
 **Details.** The rest of the exact behaviour, one short sentence per line. Everything the user asked for stands in a spec, also a colour, a size or a text. For a calculation, give an example with real numbers, like “5 of 25 is 20 %”, and check that the product shows the same. Leave other length limits and error messages to the code.
 
-**One fact, one place.** Write each fact once, also within one spec. Elsewhere point to it by its exact title, like “until ordering closes (see Closing time)”: the dashboard makes it a link. A fact about the whole product, like who can get in, stands in the architecture. Never leave a sentence that is true only sometimes: put the exception beside it.
+**One fact, one place.** Write each fact once, also within one spec. Elsewhere point to it by its exact title, like “until ordering closes (see Closing time)”, with “see” in the user's language. A fact about the whole product, like who can get in, stands in the architecture. Never leave a sentence that is true only sometimes: put the exception beside it.
 
 **Behaviour that already exists.** Check every line in the code or the running product, never in an old note. Describe what a person can do there, not every case in the code. You cannot know who chose it, so leave out “Chosen by the agent” and put what may surprise the user in the summary. In older files, keep extra columns and checkboxes, write `-` in extra cells of new rows, and delete a question once it is answered.
 
@@ -109,7 +109,7 @@ Parent: Shopping for pet food
 
 ## Visuals
 
-**Offer a visual when it is easier to check than the text.** One table, picture or animation can explain several specs: who can do what, the path of an order, how a number is worked out. The user then confirms all of them with one click. Ask in one sentence, after the open questions, and name the specs: “A table of who can do what would let you confirm Orders and Refunds at once. Shall I make it?” Offer it when it confirms at least two specs or when the user finds a text hard to follow, and offer the same one once. Make it after a yes, or when the user asks for something to look at. Then open the dashboard for the user.
+**Offer a visual when it is easier to check than the text.** One table, picture or animation can explain several specs: who can do what, the path of an order, how a number is worked out. The user then confirms all of them with one click. Ask in one sentence, after the open questions, and name only specs whose whole summary it shows: “A table of who can do what would let you confirm Orders and Refunds at once. Shall I make it?” Offer it when it confirms at least two specs or when the user finds a text hard to follow, and offer the same one once. Make it after a yes, or when the user asks for something to look at. Then open the dashboard for the user.
 
 **Keep it true.** Read `visuals/README.md` before you make or change a visual. When you change a spec that a visual explains, correct the visual in the same task, without asking.
 

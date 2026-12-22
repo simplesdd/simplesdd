@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-12-23
 
 - **Chosen by the agent.** A spec lists what your agent decided and you did not ask for. The dashboard shows the list on the card, so you see it before you confirm. A spec without the list keeps your confirmation.
 - **Visuals.** One table, picture or animation explains several specs at once. It stands in `simplesdd/visuals/`, one file each. In the dashboard one click confirms the visual and every spec listed under it, and each spec links to its visual. When the visual or one of its specs changes, it asks for a new confirmation and shows what changed: in the cell of a table, or with the old picture. Your agent offers a visual when it is easier to check than the text. `update` adds the rules for it, `visuals/README.md`.
@@ -15,12 +15,6 @@
 - **Checks.** `npx simplesdd check` warns about a table or a diagram in a spec: it belongs in a visual. It names a visual that explains no spec, a picture that is missing, one that no visual shows and a table that would show as plain characters. It also names a code block with no end, and one that the dashboard does not show. Numbered steps keep their numbers. A spec whose summary says it all needs no `### Details`, and you can confirm it.
 - **Dashboard.** Review specs and architecture topics separately. Your browser saves the last text you confirmed and shows changes and removals. An undo after a wrong click brings back the change that waited. A stable ID lets the dashboard track a rename.
 - **Constitution.** Choose “Remember these rules” to check future edits against a copy in your browser. The dashboard leaves the project file untouched.
-
-## 0.1.0 — 2026-12-20
-
-- **Specs.** Your agent updates one spec per feature. Related specs sit under a main idea: a short summary of what they cover. A part can be in any spec file.
 - **Built by and E2E.** The spec index names the AI model and the effort that built each spec, and the end-to-end test that covers it. The dashboard shows both under the spec.
-- **Dashboard.** It comes with the install: ask your agent to open it. The top row shows how many specs you confirmed, how many spec items an end-to-end test covers, and which AI models built them. Click a title to read the full spec. Confirm each spec separately in your browser, the spec group too. A spec group folds. Opening an updated dashboard clears the confirmation of changed specs. A second tab shows your project rules.
-- **Project rules.** The constitution holds your rules. Decision history records past choices and why they changed.
 - **Update.** `npx simplesdd@latest update` replaces the workflow and restores missing starter files. It adds the columns the spec index needs and does not have: `Spec`, `Code`, `Built by`, `E2E`. Older columns stay in place.
 - **Examples.** [Pet Store](examples/pet-store/) shows how one pickup rule changed from 48 to 24 hours. [Sample project](examples/sample/) holds generic names: the example dashboard shows it.
