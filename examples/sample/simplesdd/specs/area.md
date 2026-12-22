@@ -1,4 +1,4 @@
-# Area
+# Spec group
 
 ## Spec group
 <!-- id: spec-group -->
@@ -12,6 +12,10 @@ Parent: Spec group
 
 > Spec item description
 
+### Chosen by the agent
+- A choice of the agent
+- One more choice of the agent
+
 ### Details
 - A detail of the spec item
 - One more detail of the spec item
@@ -22,6 +26,10 @@ Parent: Spec group
 Parent: Spec group
 
 > Spec item description
+
+### Chosen by the agent
+- A choice of the agent
+- One more choice of the agent
 
 ### Details
 - A detail of the spec item

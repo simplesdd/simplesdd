@@ -7,7 +7,7 @@ license: MIT
 # Review data protection
 
 1. Follow `simplesdd/WORKFLOW.md`. Find the relevant specs and code paths in `simplesdd/specs/INDEX.md`.
-2. Read the project rules and the full specs. Identify who should be able to read or change each kind of data.
+2. Read the project rules, the full specs and `simplesdd/ARCHITECTURE.md`. Identify who should be able to read or change each kind of data and which companies receive it.
 3. Check that the implementation enforces those permissions, validates inputs and keeps private data out of logs, errors and unrelated responses.
 4. Run relevant existing tests and identify where the expected protections lack test coverage.
 

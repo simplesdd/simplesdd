@@ -93,8 +93,9 @@ test('every guide links to the example dashboard, and it shows the sample projec
   const page = read('docs', 'dashboard.html');
   assert.match(page, />Spec group<\/span><\/button>\s*<span class="count">3 spec items<\/span>\s*<span class="teaser">Spec group description<\/span>/);
   for (const letter of 'ABC') {
-    assert.match(page, new RegExp(`>Spec item ${letter}</span>\\s*<span class="area">Area</span>\\s*<span class="teaser">Spec item description</span>`));
+    assert.match(page, new RegExp(`>Spec item ${letter}</span>\\s*<span class="teaser">Spec item description</span>`));
   }
+  assert.equal(page.match(/<div class="chosen"><b>Chosen by the agent<\/b><ul><li>A choice of the agent<\/li>/g).length, 2);
   for (const [, file] of site.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
     assert.ok(fs.existsSync(path.join(repo, 'docs', file)), file);
   }
@@ -137,7 +138,7 @@ test('the example dashboard page is built from the current code and the current 
   const { load } = await import('../lib/parse.mjs');
   const { render } = await import('../lib/dashboard.mjs');
   // The project id, the keys and the time differ from one build to the next.
-  const plain = (html) => html.replace(/data-(project|revision|key)="[^"]*"/g, '').replace(/made \d{4}-\d\d-\d\d \d\d:\d\d/, '');
+  const plain = (html) => html.replace(/data-(project|revision|older|key)="[^"]*"/g, '').replace(/made \d{4}-\d\d-\d\d \d\d:\d\d/, '');
   const fresh = render(load(path.join(repo, 'examples', 'sample')), { example: 'Sample project' });
   assert.equal(plain(read('docs', 'dashboard.html')), plain(fresh), 'build docs/dashboard.html again: see AGENTS.md');
 });
@@ -161,6 +162,16 @@ test('the index has the same five columns in the workflow, the template, the exa
   assert.match(workflow, /or says the spec text is wrong, write it into the spec/);
 });
 
+test('the docs show Store pickup as it stands in the Pet Store example, in the format of the workflow', () => {
+  const plain = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const pickup = read('examples', 'pet-store', 'simplesdd', 'specs', 'shopping.md').match(/## Store pickup\n[\s\S]*$/)[0].trim();
+  assert.match(pickup, /\n### Chosen by the agent\n- [\s\S]*\n\n### Details\n- /);
+  for (const file of ['README.md', 'INSTALL.md', path.join('docs', 'index.html')]) assert.ok(plain(read(file)).includes(pickup), file);
+  const workflow = read('simplesdd', 'WORKFLOW.md');
+  assert.match(workflow, /\n### Chosen by the agent\n- [^\n]+\n\n### Details\n- /);
+  for (const rule of ['Files and groups', 'Group', 'Chosen by the agent', 'Details', 'One fact, one place']) assert.ok(workflow.includes(`\n**${rule}.** `), rule);
+});
+
 test('the docs say what confirmation gives you and what the dashboard shows', () => {
   for (const file of ['README.md', 'INSTALL.md', path.join('docs', 'index.html')]) {
     const text = read(file).replace(/<\/?strong>/g, '**');
@@ -169,7 +180,8 @@ test('the docs say what confirmation gives you and what the dashboard shows', ()
       '**The specs are always live.** Your agent renews them with every change, so they never get old. A changed spec loses your confirmation.',
       '**The dashboard shows how many are confirmed.** To open it, ask in chat, “Open my SimpleSDD dashboard.”',
       '**The top row** shows how many specs you confirmed, how many spec items an end-to-end test covers, and which AI models built them.',
-      '**A spec group is on top.** Its description sums up the spec items under it.',
+      '**A spec group is on top.** One sentence says what its spec items are for.',
+      '**Chosen by the agent** lists what your agent decided and you did not ask for. To change one, say so in chat.',
       '**Under each spec item** you see which AI model built it and at which effort.',
     ]) assert.ok(text.includes(words), `${file}: ${words}`);
     // The three notes that stood under the diagram are gone.

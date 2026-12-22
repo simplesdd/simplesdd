@@ -1,6 +1,6 @@
 # Decisions
 
-Keep the choices and the alternatives the team considered. Read the reasons in the linked file before revisiting a choice.
+What the user tried and dropped, or turned down. One row is the whole decision.
 
-| Date | Decision | Chosen | Rejected | By | Status | File |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Date | Decision | Chosen | Rejected | Why |
+| :--- | :--- | :--- | :--- | :--- |

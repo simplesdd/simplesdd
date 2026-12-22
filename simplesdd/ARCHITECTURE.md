@@ -1,3 +1,3 @@
 # Architecture
 
-<!-- Your agent adds topics as you work. Each describes a part of the system as it runs today. -->
+<!-- Your agent adds topics as you work: where the product runs, what is kept, who can get in, what it costs. -->

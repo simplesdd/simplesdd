@@ -11,20 +11,20 @@ function project(t, specs, index) {
   fs.cpSync(new URL('../simplesdd/', import.meta.url), path.join(root, 'simplesdd'), { recursive: true });
   const dir = path.join(root, 'simplesdd', 'specs');
   const rows = ['| Feature | Spec | Code | Built by | E2E |', '| --- | --- | --- | --- | --- |'];
-  const mainIdeas = new Set(specs.map(([, parent]) => parent));
+  const groups = new Set(specs.map(([, parent]) => parent));
   for (const [title, parent, file = 'shop.md'] of specs) {
     rows.push(`| ${title} | ${file} | - | - | - |`);
     const target = path.join(dir, file);
     if (!fs.existsSync(target)) fs.writeFileSync(target, '# Shop\n');
     const line = parent == null ? '' : `Parent: ${parent}\n\n`;
-    const details = mainIdeas.has(title) ? '' : '\n### Details\n- Allow pickup.\n';
+    const details = groups.has(title) ? '' : '\n### Details\n- Allow pickup.\n';
     fs.appendFileSync(target, `\n## ${title}\n\n${line}> Shoppers can order.\n${details}`);
   }
   fs.writeFileSync(path.join(dir, 'INDEX.md'), index ?? rows.join('\n'));
   return load(root);
 }
 
-test('a spec can be both a child and a main idea, independent of file or index order', (t) => {
+test('a spec can be both a spec item and a spec group, independent of file or index order', (t) => {
   assert.deepEqual(SPEC_COLUMNS, ['Feature', 'Spec', 'Code', 'Built by', 'E2E']);
   const { features, problems } = project(t, [
     ['Pickup deadline', 'Store pickup'],
@@ -92,7 +92,7 @@ test('new specs fit older indexes with optional columns and no checkboxes', (t) 
   assert.deepEqual(features.map(f => f.status), ['done', null]);
 });
 
-test('a main idea needs only a summary, and check says so when it holds Details', (t) => {
+test('a spec group needs only a summary, and check says so when it holds more', (t) => {
   const { features, problems } = project(t, [['Shop'], ['Pickup', 'Shop'], ['Deadline', 'Pickup']]);
   assert.deepEqual(problems, []);
   assert.deepEqual(features.map(f => f.details.length), [0, 0, 1]);
@@ -102,10 +102,10 @@ test('a main idea needs only a summary, and check says so when it holds Details'
   fs.cpSync(new URL('../simplesdd/', import.meta.url), path.join(root, 'simplesdd'), { recursive: true });
   const dir = path.join(root, 'simplesdd', 'specs');
   fs.writeFileSync(path.join(dir, 'INDEX.md'), '| Feature | Spec | Code | Built by | E2E |\n| --- | --- | --- | --- | --- |\n| Shop | shop.md | - | - | - |\n| Pickup | shop.md | - | - | - |\n');
-  fs.writeFileSync(path.join(dir, 'shop.md'), '# Shop\n\n## Shop\n\n> Shoppers can order.\n\n### Details\n- A list in the main idea.\n\n## Pickup\n\nParent: Shop\n\n> Shoppers can collect.\n');
+  fs.writeFileSync(path.join(dir, 'shop.md'), '# Shop\n\n## Shop\n\n> Shoppers can order.\n\n### Details\n- A list in the spec group.\n\n## Pickup\n\nParent: Shop\n\n> Shoppers can collect.\n');
   const flagged = load(root).problems;
-  assert.equal(flagged.length, 2);
-  assert.ok(flagged.every(p => p.level === 'warning'));
-  assert.ok(flagged.some(p => p.where === 'specs/shop.md:3' && p.text.includes('"Shop" is a main idea')));
-  assert.ok(flagged.some(p => p.where === 'specs/shop.md:10' && p.text.includes('"Pickup" has no `### Details`')));
+  // The summary of Pickup says it all: a spec item needs no Details.
+  assert.equal(flagged.length, 1);
+  assert.equal(flagged[0].level, 'warning');
+  assert.ok(flagged.some(p => p.where === 'specs/shop.md:3' && p.text.includes('"Shop" is a spec group')));
 });

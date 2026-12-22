@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-- **Your rules.** A new constitution starts empty. Type `simplesdd-constitution` in project chat to review suggested changes and choose which ones your agent can save. Run `npx simplesdd constitution` for a terminal editor without AI.
-- **Architecture.** Your agent records how the system works in `ARCHITECTURE.md`. Both `init` and `update` add this file when missing. Existing rules and architecture stay in place.
+- **Chosen by the agent.** A spec lists what your agent decided and you did not ask for. The dashboard shows the list on the card, so you see it before you confirm. A spec without the list keeps your confirmation.
+- **Spec groups.** One file holds one spec group and its spec items. One sentence says what the group is for, so a new spec item does not change it. A spec item that stands alone needs no group.
+- **Fewer lost confirmations.** Your agent writes a time, price or limit in one spec only and changes only the lines that are no longer true. A spec that only moves to a group keeps your confirmation.
+- **Chat.** Your agent ends its reply with the names of the specs and architecture topics it added, changed or removed.
+- **Your rules.** A new constitution starts empty. Type `simplesdd-constitution` in project chat to review suggested changes and choose which ones your agent can save. With each proposal your agent says what could go wrong without the rule and what in the product breaks it today. Run `npx simplesdd constitution` for a terminal editor without AI.
+- **Architecture.** `ARCHITECTURE.md` answers what you cannot see in the product: where it runs, what is kept, whether there is a backup, who can get in, which companies get data and what costs money. A topic can list what the agent chose, like a spec. Both `init` and `update` add this file when missing. Existing rules and architecture stay in place.
+- **Decisions.** One row in `decisions/INDEX.md` is the whole decision, with the reason. Your agent adds a row when you tried something and dropped it or turned it down. Older files with a second file per area still work. `npx simplesdd update` adds the `Why` column. In older rows it holds `-`: the reason stays in the second file.
+- **Checks.** `npx simplesdd check` warns about a table or a diagram in a spec: the dashboard shows lists and code blocks. It also names a code block with no end. Numbered steps keep their numbers. A spec whose summary says it all needs no `### Details`, and you can confirm it.
 - **Dashboard.** Review specs and architecture topics separately. Your browser saves the last text you confirmed and shows changes and removals. A stable ID lets the dashboard track a rename.
 - **Constitution.** Choose “Remember these rules” to check future edits against a copy in your browser. The dashboard leaves the project file untouched.
 
@@ -13,5 +19,5 @@
 - **Built by and E2E.** The spec index names the AI model and the effort that built each spec, and the end-to-end test that covers it. The dashboard shows both under the spec.
 - **Dashboard.** It comes with the install: ask your agent to open it. The top row shows how many specs you confirmed, how many spec items an end-to-end test covers, and which AI models built them. Click a title to read the full spec. Confirm each spec separately in your browser, the spec group too. A spec group folds. Opening an updated dashboard clears the confirmation of changed specs. A second tab shows your project rules.
 - **Project rules.** The constitution holds your rules. Decision history records past choices and why they changed.
-- **Update.** `npx simplesdd@latest update` replaces the workflow and restores missing starter files. It adds the columns the spec index needs and does not have: `Feature`, `Spec`, `Code`, `Built by`, `E2E`. Older columns stay in place.
+- **Update.** `npx simplesdd@latest update` replaces the workflow and restores missing starter files. It adds the columns the spec index needs and does not have: `Spec`, `Code`, `Built by`, `E2E`. Older columns stay in place.
 - **Examples.** [Pet Store](examples/pet-store/) shows how one pickup rule changed from 48 to 24 hours. [Sample project](examples/sample/) holds generic names: the example dashboard shows it.

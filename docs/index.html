@@ -304,15 +304,16 @@ section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,p
 </section>
 </div>
 <figure class="shot" id="dashboard">
-<a href="dashboard.html"><picture><source media="(max-width:600px)" srcset="dashboard-mobile.png" width="585" height="1272"><img src="dashboard.png" width="1545" height="1152" alt="Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. One spec group holds three spec items."></picture></a>
+<a href="dashboard.html"><picture><source media="(max-width:600px)" srcset="dashboard-mobile.png" width="585" height="1451"><img src="dashboard.png" width="1545" height="1419" alt="Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. One spec group holds three spec items. Two of them list what the agent chose."></picture></a>
 <figcaption><a class="try" href="dashboard.html">Try the example dashboard →</a> <span>No sign-in</span></figcaption>
 </figure>
 <section class="notes">
 <p><strong>The top row</strong> shows how many specs you confirmed, how many spec items an end-to-end test covers, and which AI models built them.</p>
-<p><strong>A spec group is on top.</strong> Its description sums up the spec items under it. You confirm it like a spec item. Click its title to fold the group.</p>
+<p><strong>A spec group is on top.</strong> One sentence says what its spec items are for. You confirm it like a spec item. Click its title to fold the group.</p>
 <p><strong>Click the title of a spec item</strong> to read the full spec. Click the gray check on the right to confirm it. It turns green and shows <strong>You</strong>. Click again to undo.</p>
+<p><strong>Chosen by the agent</strong> lists what your agent decided and you did not ask for. To change one, say so in chat.</p>
 <p><strong>Under each spec item</strong> you see which AI model built it and at which effort. <strong>✓ E2E</strong> means an end-to-end test covers it. <strong>No E2E</strong> means none does.</p>
-<p><strong>Three tabs.</strong> <strong>Specs</strong> shows what your product does. <strong>Architecture</strong> shows how it works, from hosting to data storage. <strong>Constitution</strong> shows the rules you set for your agent.</p>
+<p><strong>Three tabs.</strong> <strong>Specs</strong> shows what your product does. <strong>Architecture</strong> shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. <strong>Constitution</strong> shows the rules you set for your agent.</p>
 <p><strong>Review changes.</strong> Confirm each spec or architecture topic separately. Open an updated dashboard to see what’s new, what changed since you last confirmed it and which confirmed items disappeared.</p>
 <p><strong>Set your rules in chat.</strong> Type <code>simplesdd-constitution</code>. Your agent reads the project and suggests short, numbered rules. Reply “1 and 3” to save just those two.</p>
 <details><summary>How do I refresh the dashboard?</summary>
@@ -321,37 +322,43 @@ section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,p
 <p>This browser saves the last text you confirmed for this page. Clearing browser data can remove confirmations and saved text. Confirming an item leaves the repo untouched.</p>
 <p>Older dashboards saved only the date of confirmation. You can compare changes once this dashboard has saved the text.</p></details>
 <details><summary>How do specs fit together?</summary>
-<p>In the Pet Store example, <strong>Shopping for pet food</strong> is a spec group. Its description is the main idea: a short summary of what its spec items cover. It has no details of its own. <strong>Store pickup</strong> is one spec item and holds the exact behaviour. Confirm each separately. Changing one keeps the other’s confirmation.</p>
-<p>Your agent can nest specs across files. A spec item can have spec items of its own. Then it is a spec group too. Each <code>##</code> title must be unique in the project. For a child spec, the agent puts <code>Parent:</code> and the parent’s exact title before the summary.</p>
+<p>In the Pet Store example, <strong>Shopping for pet food</strong> is a spec group. One sentence says what it is for. It has no details of its own. <strong>Store pickup</strong> is one spec item and holds the exact behaviour. Confirm each separately. Changing one keeps the other’s confirmation.</p>
+<p>One file holds one spec group and its spec items. A spec item that stands alone needs no group. Each <code>##</code> title must be unique in the project. For a spec item in a group, the agent puts <code>Parent:</code> and the group’s exact title before the summary.</p>
 <pre>## Store pickup
 &lt;!-- id: store-pickup --&gt;
 
 Parent: Shopping for pet food
 
-&gt; Shoppers can reserve a bag of food for free. The store holds it for 24 hours, then puts it back on sale.
+&gt; Shoppers can reserve a bag of food for free. The store holds it for 24 hours. A bag that nobody collects goes back on sale.
+
+### Chosen by the agent
+- A shopper can reserve one bag at a time.
+- Shoppers must leave a phone number.
 
 ### Details
-- Reserve one bag only if it is in stock.
-- Show the pickup deadline in the store’s local time.
-- Release uncollected stock 24 hours after the reservation.</pre>
+- Food that is out of stock cannot be reserved.
+- The store uses the phone number only for that order.
+- Shoppers see the pickup deadline in the store’s local time.</pre>
+<p><code>### Chosen by the agent</code> lists what your agent decided and you may want to change: money, times, who sees what. If there is nothing to list, the heading is left out.</p>
 <p>The optional ID lets the dashboard follow a spec through a rename. The agent keeps one row per spec in <code>simplesdd/specs/INDEX.md</code>.</p>
 <pre>| Feature | Spec | Code | Built by | E2E |
 | :--- | :--- | :--- | :--- | :--- |
-| Store pickup | orders.md | src/pickup/ | Fable 5.2 (high) | e2e/pickup.spec.ts |</pre>
+| Store pickup | shopping.md | src/pickup/ | Fable 5.2 (high) | e2e/pickup.spec.ts |</pre>
 <p><strong>Built by</strong> is the AI model and the effort that last changed the code. <strong>E2E</strong> is the end-to-end test that covers the spec, or <code>-</code> when there is none. Your agent fills in both.</p>
 <a href="https://github.com/simplesdd/simplesdd/tree/main/examples/pet-store">See the Pet Store files →</a></details>
 <details><summary>How do I add, change or remove a rule?</summary>
 <p><strong>With your agent.</strong> Type <code>simplesdd-constitution</code> in the project chat. Your agent shows the exact wording before and after each proposed change. Pick changes by number, ask for a revision or say “none”.</p>
 <p><strong>In a terminal.</strong> Run <code>npx simplesdd constitution</code> in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type <code>yes</code> to save.</p>
-<p><strong>You decide.</strong> Your constitution starts empty. Include a rule if it should guide future work even when the technology changes and your agent must ask before making an exception. Keep each rule short. There is no limit on the number of rules.</p>
+<p><strong>You decide.</strong> Your constitution starts empty. A good rule is a promise that holds in the whole product, whatever you build next: “Never sell more bags than the store has in stock.” Keep each rule short. There is no limit on the number of rules.</p>
+<p><strong>Your agent compares.</strong> With each proposal it says what in your product breaks the rule today. If you add the rule, the spec or the architecture topic says so until that is fixed.</p>
 <p>The workflow tells your agent to wait for your consent before changing a rule or making an exception. It does not lock the file.</p>
 <p><strong>Watch for changes.</strong> In the Constitution tab, choose “Remember these rules” to save a copy in this browser. An updated dashboard shows any changes to the rules, even if someone edited the file directly.</p></details>
 <details><summary>What goes in each file?</summary>
 <p><strong>Constitution.</strong> You decide what must always hold. Pet Store has a rule in <code>CONSTITUTION.md</code> that it can never sell more bags than it has in stock.</p>
 <p><strong>Specs.</strong> Your agent writes the exact behaviour in <code>specs/</code>. The store holds a bag for 24 hours, then puts it back on sale.</p>
-<p><strong>Architecture.</strong> Your agent records how the system works in <code>ARCHITECTURE.md</code>. At Pet Store, the shop and pickup page share one stock count. The agent links to the code or configuration and leaves out secrets and copies of settings.</p>
-<p>An architecture topic has a <code>##</code> title, an optional ID, a short summary and <code>### Details</code>. It needs no parent or index.</p>
-<p><strong>Decisions.</strong> Your agent records choices and reasons in <code>decisions/</code>. Pet Store tried 48-hour holds. Walk-in shoppers found empty shelves, so the store switched to 24 hours.</p></details>
+<p><strong>Architecture.</strong> <code>ARCHITECTURE.md</code> answers what you cannot see in the product: where it runs, what is kept, who can get in, which companies get data and what costs money. At Pet Store a copy of the data is made every night, and the server costs about 12 € a month. Your agent keeps it current and leaves out secrets.</p>
+<p>An architecture topic has the same format as a spec: a <code>##</code> title, an optional ID, a summary, <code>### Chosen by the agent</code> and <code>### Details</code>. It needs no parent or index.</p>
+<p><strong>Decisions.</strong> What you tried and dropped stands in <code>decisions/INDEX.md</code>, one row for each choice, with the reason. Pet Store tried 48-hour holds. Walk-in shoppers found empty shelves, so the store switched to 24 hours.</p></details>
 </section>
 <section id="why">
 <h2>Why not Spec Kit or OpenSpec?</h2>
@@ -366,9 +373,9 @@ Parent: Shopping for pet food
       <tr><th scope="row">Install</th><td><code>npx simplesdd init</code>, or paste one prompt</td><td>A Python CLI, then <code>specify init</code></td><td>A CLI, then <code>openspec init</code></td></tr>
       <tr><th scope="row">You need</th><td>An AI agent. Node.js 18+ for the command</td><td>Python 3.11+ and uv, pipx or pip</td><td>The install script, or Node.js 22.20+ with npm</td></tr>
       <tr><th scope="row">Commands to learn</th><td>Plain words work</td><td>9 commands. The short path uses 5. One terminal command can run 4 of them in order</td><td>Plain words work. 7 skills by default, 13 in all</td></tr>
-      <tr><th scope="row">One feature is</th><td>One block in one file per area</td><td>A feature folder. The <code>lean</code> preset uses 3 files</td><td>A change folder with a proposal, design, tasks and spec changes. The agent archives it after updating the specs</td></tr>
+      <tr><th scope="row">One feature is</th><td>One block in the file of its spec group, or in its own file</td><td>A feature folder. The <code>lean</code> preset uses 3 files</td><td>A change folder with a proposal, design, tasks and spec changes. The agent archives it after updating the specs</td></tr>
       <tr><th scope="row">Plan and task list before code</th><td>No</td><td>Yes</td><td>Yes</td></tr>
-      <tr><th scope="row">One current spec per area</th><td>Yes</td><td>The team chooses how to keep specs current</td><td>Yes</td></tr>
+      <tr><th scope="row">Specs stay current in one place</th><td>Yes</td><td>The team chooses how to keep specs current</td><td>Yes</td></tr>
       <tr><th scope="row">How the agent finds specs</th><td><code>specs/INDEX.md</code></td><td>The active feature folder</td><td><code>openspec list --specs</code></td></tr>
       <tr><th scope="row">Project rules</th><td>You choose the rules. Your agent can draft them</td><td>A constitution with principles, sections and governance</td><td><code>context</code> and <code>rules</code> in <code>config.yaml</code></td></tr>
       <tr><th scope="row">Remembers rejected options</th><td>Yes, for the whole project</td><td>Inside one feature folder</td><td>Inside one change folder</td></tr>
@@ -391,11 +398,11 @@ Parent: Shopping for pet food
 <pre>simplesdd/
   WORKFLOW.md          Instructions for the agent
   CONSTITUTION.md      The rules you choose
-  ARCHITECTURE.md      How the system works
+  ARCHITECTURE.md      Where it runs, what is kept, what it costs
   specs/INDEX.md       Specs with their code, model and e2e test
-  decisions/INDEX.md   Choices and rejected options</pre>
+  decisions/INDEX.md   What you tried and dropped</pre>
 <p><code>init</code> adds two lines to <code>AGENTS.md</code>, creating it if needed. It also updates existing <code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> and <code>GEMINI.md</code> files unless they import <code>AGENTS.md</code> or already point to the workflow.</p>
-<p>Your agent adds files like <code>specs/orders.md</code> and <code>decisions/orders.md</code> as you work. SimpleSDD never commits.</p></details>
+<p>Your agent adds files like <code>specs/shopping.md</code> as you work. SimpleSDD never commits.</p></details>
 <details><summary>How do I connect another agent?</summary>
 <p>If your agent skips <code>AGENTS.md</code>, ask it to add this line to its project instructions. Then start a new chat.</p>
 <pre>Before answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.</pre></details>
@@ -418,7 +425,7 @@ Parent: Shopping for pet food
 <details><summary>Update · npx simplesdd@latest update</summary>
 <div class="command"><code>npx simplesdd@latest update</code><button>Copy</button></div>
 <p><strong>Replaces</strong> <code>simplesdd/WORKFLOW.md</code>, including local edits. Keep your rules in <code>CONSTITUTION.md</code>.</p>
-<p><strong>Repairs</strong> <code>simplesdd/specs/INDEX.md</code> if a required column is missing (<code>Feature</code>, <code>Spec</code>, <code>Code</code>, <code>Built by</code> or <code>E2E</code>). Existing rows and older columns stay. If either index, <code>CONSTITUTION.md</code> or <code>ARCHITECTURE.md</code> is missing, the command restores its starter file.</p>
+<p><strong>Repairs</strong> <code>simplesdd/specs/INDEX.md</code> if a required column is missing (<code>Spec</code>, <code>Code</code>, <code>Built by</code> or <code>E2E</code>), and <code>simplesdd/decisions/INDEX.md</code> if <code>Why</code> is missing. Existing rows and older columns stay. If either index, <code>CONSTITUTION.md</code> or <code>ARCHITECTURE.md</code> is missing, the command restores its starter file.</p>
 <p><strong>Leaves alone</strong> existing project rules, architecture, specs, decisions, agent instructions and app code.</p></details>
 <details><summary>Remove SimpleSDD and keep your code</summary>
 <ol><li>Remove the <code>## SimpleSDD</code> heading and the instruction below it from each agent file that received them. Delete <code>AGENTS.md</code> only if SimpleSDD created it and nothing else is in it.</li>

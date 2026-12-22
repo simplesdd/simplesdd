@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
@@ -28,7 +29,7 @@ function openPage(storage, data, project = 'shop') {
     .map(([source, id, revision, snapshot]) => {
       const who = {};
       const button = source.includes('<button data-key=') ? { ...element('button'), querySelector: () => who } : null;
-      const card = { ...element('article'), id, dataset: { revision, snapshot: decode(snapshot) }, button, who };
+      const card = { ...element('article'), id, dataset: { revision, snapshot: decode(snapshot), older: source.match(/data-older="([^"]*)"/)?.[1] }, button, who };
       card.querySelector = s => s === '[data-key]' ? button : card.children.length ? { remove: () => card.replaceChildren() } : null;
       return card;
     });
@@ -80,9 +81,9 @@ test('changing, reverting or removing a confirmed spec keeps the last text for r
   const initial = openPage(storage, data);
   for (const card of initial.cards) card.button.onclick();
   assert.equal(initial.panels.get('confirmed').textContent, 4);
-  assert.equal(initial.panels.get('topics-confirmed').textContent, 1);
-  data.features[1].summary = ['Pickup takes 48 hours.'];
-  data.features.splice(2, 1);
+  assert.equal(initial.panels.get('topics-confirmed').textContent, 2);
+  data.features[2].summary = ['Pickup takes 48 hours.'];
+  data.features.splice(1, 1);
   const after = openPage(storage, data);
   assert.equal(after.panels.get('confirmed').textContent, 2);
   assert.equal(after.cards[1].who.textContent, 'Changed');
@@ -92,15 +93,84 @@ test('changing, reverting or removing a confirmed spec keeps the last text for r
   const removed = after.panels.get('review-specs').children.find(n => n.className === 'removed');
   assert.match(removed.children[0].textContent, /^Removed/);
   const reverted = openPage(storage, load(example));
-  assert.deepEqual(reverted.cards.map(c => c.who.textContent), ['You', 'Changed', 'Changed', 'You', 'You']);
+  assert.deepEqual(reverted.cards.map(c => c.who.textContent), ['You', 'Changed', 'Changed', 'You', 'You', 'You']);
   reverted.cards[1].button.onclick();
   assert.equal(openPage(storage, load(example)).cards[1].who.textContent, 'You');
+});
+
+test('a change in what the agent chose asks for a new confirmation and shows both texts', () => {
+  const storage = new Map();
+  const data = load(example);
+  const pickup = openPage(storage, data).cards[2];
+  pickup.button.onclick();
+  data.features[2].chosen = ['- A shopper can reserve two bags at a time.', data.features[2].chosen[1]];
+  const changed = openPage(storage, data).cards[2];
+  assert.equal(changed.who.textContent, 'Changed');
+  const [title, line, ...others] = changed.children[0].children;
+  assert.match(title.textContent, /^Changes since you confirmed/);
+  assert.equal(line.children[0].textContent, 'Chosen by the agent · ');
+  assert.deepEqual(line.children.flatMap(n => n.className === 'edit' ? n.children : n).filter(n => ['del', 'ins'].includes(n.tag)).map(n => n.textContent), ['one bag', 'two bags']);
+  assert.equal(others.length, 0);
+  // A removed spec shows the list too.
+  data.features.splice(2, 1);
+  const removed = openPage(storage, data).panels.get('review-specs').children.find(n => n.className === 'removed');
+  assert.ok(removed.children.some(n => n.textContent.startsWith('Chosen by the agent\n- A shopper can reserve one bag')));
+});
+
+test('a confirmation from before the list of choices still counts, and the new list shows as a change', () => {
+  const storage = new Map();
+  const data = load(example);
+  const chosen = data.features[2].chosen;
+  data.features[2].chosen = [];
+  openPage(storage, data).cards[2].button.onclick();
+  const key = 'simplesdd:reviews:shop';
+  const saved = JSON.parse(storage.get(key));
+  delete saved[0][1].text.chosen;
+  storage.set(key, JSON.stringify(saved));
+  assert.equal(openPage(storage, data).cards[2].who.textContent, 'You');
+  const without = { ...data, features: data.features.filter((f, i) => i !== 2) };
+  const removed = openPage(new Map(storage), without).panels.get('review-specs').children.find(n => n.className === 'removed');
+  assert.equal(removed.children[0].textContent, 'Removed · Store pickup');
+  data.features[2].chosen = chosen;
+  const card = openPage(storage, data).cards[2];
+  assert.equal(card.who.textContent, 'Changed');
+  assert.equal(card.children[0].children[1].children[0].textContent, 'Chosen by the agent · ');
+});
+
+test('a confirmation from an older dashboard, which counted the parent, still counts for the same text', () => {
+  const storage = new Map();
+  const data = load(example);
+  for (const card of openPage(storage, data).cards) card.button.onclick();
+  const key = 'simplesdd:reviews:shop';
+  const saved = JSON.parse(storage.get(key));
+  for (const [, entry] of saved) entry.revision = 'older';
+  storage.set(key, JSON.stringify(saved));
+  data.features[1].details = [...data.features[1].details, '- One more line.'];
+  assert.deepEqual(openPage(storage, data).cards.map((c) => c.who.textContent), ['You', 'Changed', 'You', 'You', 'You', 'You']);
+  assert.deepEqual(openPage(storage, data).cards.map((c) => c.who.textContent), ['You', 'Changed', 'You', 'You', 'You', 'You']);
+  // A format error elsewhere does not call the same text changed.
+  storage.set(key, JSON.stringify(saved));
+  const broken = { ...load(example), problems: [{ level: 'error', where: 'specs/INDEX.md:9', text: 'A bad row.' }] };
+  assert.deepEqual(openPage(storage, broken).cards.map((c) => c.who.textContent), Array(6).fill('You'));
+});
+
+test('the oldest dates find a spec with a parent too', () => {
+  const storage = new Map();
+  const data = load(example);
+  data.features[2].chosen = [];
+  const f = data.features[2];
+  const older = createHash('sha256').update(JSON.stringify(['shop', f.title, f.summary.join(' ').trim(), f.details, f.parent])).digest('hex');
+  storage.set('simplesdd:revisions:shop', older);
+  storage.set('simplesdd:' + older, '12/20/2026');
+  assert.equal(openPage(storage, data).cards[2].who.textContent, 'You');
+  assert.equal(storage.has('simplesdd:' + older), false);
 });
 
 test('architecture topics have their own confirmations, track renames by ID and allow removal review', () => {
   const storage = new Map();
   const data = load(example);
   const topic = data.architecture[0];
+  data.architecture = [topic];
   topic.title = data.features[1].title;
   topic.id = data.features[1].id = 'same';
   const page = openPage(storage, data);

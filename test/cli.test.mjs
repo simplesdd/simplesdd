@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -122,6 +123,22 @@ test('update replaces WORKFLOW.md and adds the required index columns that are m
   const again = await cli(dir, 'update');
   assert.match(again.out, new RegExp(`already version ${VERSION.replace(/\./g, '\\.')}`));
   assert.doesNotMatch(again.out, /new column/);
+});
+
+test('update gives an older table of decisions a place for the reason', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const index = path.join(dir, 'simplesdd', 'decisions', 'INDEX.md');
+  const older = '| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-01 | Session storage | Cookie | Token | user | Active | auth.md |\n';
+  write(index, older);
+  write(path.join(dir, 'simplesdd', 'decisions', 'auth.md'), '# Auth\n\n## 2026-12-01 — Session storage\n- **Chosen:** Cookie\n- **Rejected:** Token\n- **Why:** Safer.\n- **By:** user\n- **Status:** Active\n');
+  assert.match((await cli(dir, 'update')).out, /~ simplesdd\/decisions\/INDEX\.md   new column: Why/);
+  assert.equal(fs.readFileSync(index, 'utf8'), older.replace('File |', 'File | Why |').replace(':--- |\n', ':--- | :--- |\n').replace('auth.md |', 'auth.md | - |'));
+  // The old row still reads its reason from the file. A new row holds everything.
+  fs.appendFileSync(index, '| 2026-12-06 | Pickup window | 24 hours | 48 hours | - | - | - | Too little food was left. |\n');
+  assert.match((await cli(dir, 'check')).out, /no problems/);
+  assert.deepEqual(load(dir).decisions.map((d) => d.why), ['Safer.', 'Too little food was left.']);
+  assert.doesNotMatch((await cli(dir, 'update')).out, /new column/);
 });
 
 test('update and dashboard say so when simplesdd/ is missing', async (t) => {
@@ -351,6 +368,63 @@ test('check compares each decision row with its entry', async (t) => {
   assert.match(r.out, /"Password rules" \(2026-12-21\) has no row in decisions\/INDEX\.md/);
 });
 
+test('a decision is one row, and rows with a file from an older project still work', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const index = path.join(dir, 'simplesdd', 'decisions', 'INDEX.md');
+  const problems = async (table) => {
+    write(index, table);
+    return (await cli(dir, 'check')).out.split('\n').filter((line) => line.includes('decisions/'));
+  };
+  const head = '| Date | Decision | Chosen | Rejected | Why |\n| :--- | :--- | :--- | :--- | :--- |\n';
+  assert.deepEqual(await problems(`${head}| 2026-12-06 | Pickup window | 24 hours | 48 hours | Too little food was left. |\n`), []);
+  const [d] = load(dir).decisions;
+  assert.deepEqual([d.active, d.why], [true, 'Too little food was left.']);
+  assert.match((await problems(`${head}| 2026-12-06 | Pickup window | 24 hours | 48 hours | - |\n`)).join(), /`Why` is empty\. Say in a few words why/);
+  assert.match((await problems('| Date | Decision | Chosen | Rejected |\n| :--- | :--- | :--- | :--- |\n')).join(), /The table has no column: Why\./);
+  // A table with only the reason missing asks for the reason, never for a file.
+  const short = await problems('| Date | Decision | Chosen | Rejected |\n| :--- | :--- | :--- | :--- |\n| 2026-12-06 | Pickup window | 24 hours | 48 hours |\n');
+  assert.equal(short.length, 1);
+  assert.match(short[0], /The table has no column: Why\./);
+  // An extra column does not turn it into an older table.
+  assert.deepEqual(await problems('| Date | Decision | Chosen | Rejected | Why | Status |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-06 | Pickup window | 24 hours | 48 hours | Too little food was left. | Active |\n'), []);
+  // A table in a code block is an example.
+  const fenced = await problems(`\`\`\`markdown\n${head}| 2026-12-06 | Example | A | B | C |\n\`\`\`\n\n${head}| yesterday | Real | A | B | C |\n`);
+  assert.equal(fenced.length, 1);
+  assert.match(fenced[0], /"Real": `Date`/);
+  // An older table with a new column. The new row needs no file.
+  const older = '| Date | Decision | Chosen | Rejected | By | Status | File | Why |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n';
+  assert.deepEqual(await problems(`${older}| 2026-12-06 | Pickup window | 24 hours | 48 hours | - | - | - | Too little food was left. |\n`), []);
+  assert.match((await problems(`${older}| 2026-12-06 | Pickup window | 24 hours | 48 hours | user | Active | stock.md | - |\n`)).join(), /the file decisions\/stock\.md does not exist/);
+  // The reason moved into the row, and the entry still stands in its older file.
+  const entry = path.join(dir, 'simplesdd', 'decisions', 'stock.md');
+  write(entry, '# Stock\n\n## 2026-12-06 — Pickup window\n- **Chosen:** 24 hours\n- **Rejected:** 48 hours\n- **Why:** Too little food was left.\n- **By:** user\n- **Status:** Active\n');
+  assert.deepEqual(await problems(`${older}| 2026-12-06 | Pickup window | 24 hours | 48 hours | user | Active | - | Too little food was left. |\n`), []);
+});
+
+test('update leaves an index alone that is not saved as UTF-8', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const index = path.join(dir, 'simplesdd', 'decisions', 'INDEX.md');
+  const bytes = Buffer.from('| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-01 | Atsi\xebmimo laikas | A | B | user | Active | a.md |\n', 'latin1');
+  fs.writeFileSync(index, bytes);
+  const r = await cli(dir, 'update');
+  assert.equal(r.code, 0);
+  assert.match(r.out, /! simplesdd\/decisions\/INDEX\.md   not changed: it is not saved as UTF-8/);
+  assert.deepEqual(fs.readFileSync(index), bytes);
+  // A damaged letter in a UTF-8 file is no reason to stop.
+  write(index, bytes.toString('utf8'));
+  assert.match((await cli(dir, 'update')).out, /new column: Why/);
+});
+
+test('an older index takes the model and the test as the current workflow writes them', async (t) => {
+  const dir = await oneFeature(t, 'Fable 5.2 (high) | - | - | e2e/login.spec.ts | -');
+  assert.match((await cli(dir, 'check')).out, /no problems/);
+  const [login] = load(dir).features;
+  assert.deepEqual([login.builtBy, login.e2eTest], [{ model: 'Fable 5.2', effort: 'high' }, 'e2e/login.spec.ts']);
+  assert.match((await cli(await oneFeature(t, 'yes | - | - | yes | -'), 'check')).out, /`Built` should be[\s\S]*`E2E` should be/);
+});
+
 test('the command prints no control character from a Markdown file', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
@@ -449,6 +523,8 @@ test('the summary check knows short forms and more file names', async (t) => {
     spec(`The settings come from ${name} when the app starts.`);
     assert.match((await cli(dir, 'check')).out, /the summary holds a file name or a name from the code/, name);
   }
+  spec('The menu is at `/menu` and the payments are at `/payments`.');
+  assert.match((await cli(dir, 'check')).out, /no problems/);
   spec(`${'word '.repeat(51)}end.`);
   assert.match((await cli(dir, 'check')).out, /the summary has 1 sentence and 52 words/);
 });
@@ -567,7 +643,7 @@ test('dashboard shows a question as written, with a capital letter only on a pla
   assert.match(html, /Keep one button\?/);
 });
 
-test('Pet Store shows the spec group, its three spec items and one checkmark for each', () => {
+test('Pet Store shows the spec group, its two spec items, a spec item that stands alone and one checkmark for each', () => {
   const data = load(path.join(repo, 'examples', 'pet-store'));
   assert.deepEqual(data.problems, []);
   const html = render(data, { example: 'Pet Store' });
@@ -578,21 +654,25 @@ test('Pet Store shows the spec group, its three spec items and one checkmark for
   assert.equal(cards.length, 4);
   // The spec group is a title, the number of its spec items and a summary. It holds no details and no list.
   // Its title is a button that folds the list under the card.
-  assert.match(cards[0], /<button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Shopping for pet food<\/span><\/button>\s*<span class="count">3 spec items<\/span>\s*<span class="teaser">Shoppers can find food/);
+  assert.match(cards[0], /<button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Shopping for pet food<\/span><\/button>\s*<span class="count">2 spec items<\/span>\s*<span class="teaser">Shoppers can get the right food for their pet\.<\/span>/);
   assert.doesNotMatch(cards[0], /<details|<summary|<ul|<li/);
   assert.doesNotMatch(html, /Main idea/);
   // A spec item opens and shows the exact behaviour.
-  assert.match(cards[1], /<details class="spec">[\s\S]*>Store pickup<\/span>\s*<span class="area">Orders<\/span>/);
-  assert.match(cards[1], /Shoppers can reserve a bag[\s\S]*<li>Release uncollected stock 24 hours/);
+  assert.match(cards[2], /<details class="spec">[\s\S]*>Store pickup<\/span>\s*<span class="teaser">Shoppers can reserve a bag/);
+  assert.match(cards[2].split('</summary>\n      <div class="body">')[1], /^<ul><li>Food that is out of stock cannot be reserved\./);
+  // The name of the file stands beside a spec item only when it says more than its title and its group.
+  for (const card of cards.slice(1)) assert.doesNotMatch(card, /class="area"/);
+  const alone = { ...data, features: [{ ...data.features[3], area: 'Stock' }] };
+  assert.match(render(alone), />Low stock alerts<\/span>\s*<span class="area">Stock<\/span>/);
   for (const card of cards.slice(1)) assert.doesNotMatch(card, /class="fold"|class="count"/);
   // A spec item names the model and the effort that built it, and its end-to-end test.
   assert.doesNotMatch(cards[0], /class="meta"|Built by|E2E/);
-  assert.match(cards[1], /<span class="meta"><span>Built by <b>Fable 5\.2<\/b> · high effort<\/span><span class="e2e on" title="e2e\/pickup\.spec\.ts">✓ E2E<\/span><\/span>/);
-  assert.match(cards[1], /<summary>Files<\/summary>specs\/orders\.md · src\/pickup\/ · e2e\/pickup\.spec\.ts<\/details>/);
+  assert.match(cards[2], /<span class="meta"><span>Built by <b>Fable 5\.2<\/b> · high effort<\/span><span class="e2e on" title="e2e\/pickup\.spec\.ts">✓ E2E<\/span><\/span>/);
+  assert.match(cards[2], /<summary>Files<\/summary>specs\/shopping\.md · src\/pickup\/ · e2e\/pickup\.spec\.ts<\/details>/);
   assert.match(cards[3], /Built by <b>Haiku 5\.5<\/b> · low effort<\/span><span class="e2e">No E2E<\/span>/);
-  // The three spec items sit in one list under the spec group. The list has the id that the title folds.
+  // The two spec items sit in one list under the spec group. The list has the id that the title folds.
   assert.equal(html.match(/<ul class="tree"/g).length, 2);
-  assert.equal(html.split('</article><ul class="tree" id="kids-0">')[1].split('</section>')[0].match(/<article /g).length, 3);
+  assert.equal(html.split('</article><ul class="tree" id="kids-0">')[1].split('</ul></li>')[0].match(/<article /g).length, 2);
   // Every spec has one checkmark. It carries no words, only a place for who confirmed.
   for (const [i, card] of cards.entries()) {
     const button = card.match(/<button data-key=[\s\S]*?<\/button>/g);
@@ -625,7 +705,7 @@ test('the top row counts the confirmed specs, the end-to-end tests and the model
   assert.equal(bar().at(-1), '1 var(--line)');
   // Five models get a colour of their own. The rest is one part.
   for (let i = 1; i <= 7; i++) {
-    data.features[i] = { ...data.features[3], title: `Spec ${i}`, builtBy: { model: `Model ${i}`, effort: 'low' }, e2eTest: '' };
+    data.features[i] = { ...data.features[2], title: `Spec ${i}`, builtBy: { model: `Model ${i}`, effort: 'low' }, e2eTest: '' };
   }
   assert.deepEqual(models().map(([count, name]) => `${name}: ${count}`), [...[1, 2, 3, 4, 5].map((i) => `Model ${i}: 1 spec item`), 'Other: 2 spec items']);
   assert.equal(bar().at(-1), '2 var(--m0)');
@@ -649,20 +729,20 @@ test('confirmation follows the content of one spec, not its parent, its parts or
   const data = load(path.join(repo, 'examples', 'pet-store'));
   const keys = (project = 'one') => [...render(data, { project }).matchAll(/data-key="([a-f0-9]+)"/g)].map(m => m[1]);
   const original = keys();
-  assert.equal(new Set(original).size, 5);
+  assert.equal(new Set(original).size, 6);
   assert.notDeepEqual(keys('two'), original);
-  // The page shows no Details for a main idea, so they do not count.
+  // The page shows no Details for a spec group, so they do not count.
   data.features[0].details.push('- A line nobody sees.');
   assert.deepEqual(keys(), original);
   data.features[0].summary = ['Shoppers can buy food.'];
-  const mainIdeaChanged = keys();
-  assert.notEqual(mainIdeaChanged[0], original[0]);
-  assert.deepEqual(mainIdeaChanged.slice(1), original.slice(1));
+  const groupChanged = keys();
+  assert.notEqual(groupChanged[0], original[0]);
+  assert.deepEqual(groupChanged.slice(1), original.slice(1));
   data.features[1].details.push('- Show prices.');
   data.features[2].code = 'src/other/';
   const partChanged = keys();
   assert.notEqual(partChanged[1], original[1]);
-  assert.equal(partChanged[0], mainIdeaChanged[0]);
+  assert.equal(partChanged[0], groupChanged[0]);
   assert.deepEqual(partChanged.slice(2), original.slice(2));
 });
 
@@ -676,27 +756,79 @@ test('the setup guide shows exactly what init and version print in a new repo', 
   }
 });
 
-test('a spec with a missing summary, missing details or an open question cannot be confirmed', () => {
+test('a spec with a missing summary or an open question cannot be confirmed, and a summary alone can', () => {
   const data = load(path.join(repo, 'examples', 'pet-store'));
   data.features[0].summary = [];
   data.features[1].details = ['  '];
+  data.features[1].chosen = [];
   data.features[2].question = 'Keep this limit?';
   data.features[2].questions = [data.features[2].question];
   const cards = render(data).match(/<article .*?<\/article>/gs);
-  for (const card of cards.slice(0, 3)) assert.doesNotMatch(card, /<button data-key=/);
+  for (const card of [cards[0], cards[2]]) assert.doesNotMatch(card, /<button data-key=/);
+  assert.match(cards[1], /<button data-key=/);
   assert.match(cards[0], /Spec incomplete/);
   assert.match(cards[2], /Keep this limit\?/);
   assert.match(cards[3], /<button data-key=/);
 });
 
+test('the card shows what the agent chose above the fold, and the confirmation holds for it', () => {
+  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const cards = () => render(data, { project: 'one' }).match(/<article .*?<\/article>/gs);
+  const revision = (i) => cards()[i].match(/data-revision="([a-f0-9]+)"/)[1];
+  // The list stands under the summary, before the reader opens the spec item.
+  const [card, body] = cards()[2].split('<div class="body">');
+  assert.match(card, /<div class="chosen"><b>Chosen by the agent<\/b><ul><li>A shopper can reserve one bag at a time\.<\/li>/);
+  assert.doesNotMatch(body, /one bag at a time/);
+  const original = revision(2);
+  data.features[2].chosen = ['- A shopper can reserve <b>two</b> bags at a time.'];
+  assert.notEqual(revision(2), original);
+  assert.match(cards()[2], /<li>A shopper can reserve &lt;b&gt;two&lt;\/b&gt; bags at a time\.<\/li>/);
+  // With nothing chosen there is no list. An empty list and no list are the same text.
+  data.features[2].chosen = [];
+  assert.doesNotMatch(cards()[2], /class="chosen"/);
+  const none = revision(2);
+  delete data.features[2].chosen;
+  assert.equal(revision(2), none);
+  // A list of choices is enough to confirm a spec item.
+  Object.assign(data.features[2], { chosen: ['- One bag.'], details: [] });
+  assert.match(cards()[2], /<button data-key=/);
+  // A spec group shows only its summary: the list changes nothing there. An architecture topic shows the list like a spec item.
+  const [group, topic] = [revision(0), revision(4)];
+  for (const item of [data.features[0], data.architecture[0]]) item.chosen = ['- One backup a day.'];
+  assert.equal(revision(0), group);
+  assert.doesNotMatch(cards()[0], /class="chosen"/);
+  assert.notEqual(revision(4), topic);
+  assert.match(cards()[4], /<div class="chosen"><b>Chosen by the agent<\/b><ul><li>One backup a day\.<\/li>/);
+});
+
+test('numbered steps keep their numbers in the dashboard', () => {
+  const data = load(path.join(repo, 'examples', 'pet-store'));
+  data.architecture[0].details = ['1. A shopper pays.', '  - By card only.', '2. The store packs.', '', '- One van.', '3. The van leaves.'];
+  const html = render(data, { project: 'one' });
+  assert.ok(html.includes('<ol start="1"><li>A shopper pays.</li><li class="sub">By card only.</li><li>The store packs.</li></ol><ul><li>One van.</li></ul><ol start="3"><li>The van leaves.</li></ol>'));
+  // Steps under a point have no list of their own. They write their numbers.
+  data.architecture[0].details = ['- In two steps:', '  1. A shopper pays.', '  2. The store packs.', '- After step 2 the van leaves.'];
+  assert.ok(render(data, { project: 'one' }).includes('<li>In two steps:</li><li class="sub step">1. A shopper pays.</li><li class="sub step">2. The store packs.</li><li>After step 2 the van leaves.</li>'));
+});
+
+test('a revision holds the text of a spec, not its group, and an empty list of choices adds nothing', () => {
+  const data = load(path.join(repo, 'examples', 'pet-store'));
+  Object.assign(data.features[1], { title: 'T', parent: 'P', summary: ['S.'], details: ['- D.'], chosen: [] });
+  const text = createHash('sha256').update(JSON.stringify(['one', 'T', 'S.', ['- D.']])).digest('hex');
+  assert.ok(render(data, { project: 'one' }).includes(`data-revision="${text}"`));
+  // A spec that stood alone and joins a group keeps its confirmation.
+  delete data.features[1].parent;
+  assert.ok(render(data, { project: 'one' }).includes(`data-revision="${text}"`));
+});
+
 test('dashboard escapes the area and the title in every place it shows them', () => {
   const data = load(path.join(repo, 'examples', 'pet-store'));
   const name = '"><img src=x>';
-  data.features[1].area = name;
+  data.features[1].area = `Area ${name}`;
   data.features[1].title = name;
   const html = render(data);
   assert.doesNotMatch(html, /<img/);
-  assert.match(html, /<span class="area">&quot;&gt;&lt;img src=x&gt;<\/span>/);
+  assert.match(html, /<span class="area">Area &quot;&gt;&lt;img src=x&gt;<\/span>/);
   assert.match(html, /aria-label="Confirm &quot;&gt;&lt;img src=x&gt;"/);
 });
 
@@ -707,7 +839,9 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   // Review technical topics separately. The constitution stays read-only.
   const [body, rules] = html.split('<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden>');
   const [specs, architecture] = body.split('<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>');
-  assert.equal(architecture.match(/<article /g).length, 1);
+  assert.equal(architecture.match(/<article /g).length, 2);
+  // The closed card shows what the agent chose here too.
+  assert.match(architecture.split('<div class="body">')[0], /<b>Chosen by the agent<\/b><ul><li>The nightly copy stays on the same server\./);
   assert.match(architecture, /ARCHITECTURE\.md/);
   assert.doesNotMatch(architecture, /Built by|No E2E/);
   assert.match(rules, /simplesdd-constitution/);

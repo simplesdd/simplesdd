@@ -7,7 +7,7 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 | Path | What |
 | :--- | :--- |
 | `simplesdd/` | The template that users copy. It is the product. It is not this repo's own spec folder: never fill it in. |
-| `bin/`, `lib/` | The `simplesdd` command: `init`, `dashboard`, `check`, `update`, `version`. Plain Node.js, no dependencies. |
+| `bin/`, `lib/` | The `simplesdd` command: `init`, `dashboard`, `constitution`, `check`, `update`, `version`. Plain Node.js, no dependencies. |
 | `test/` | Tests for the command, and for the rules of this file. Run `npm test`. |
 | `README.md`, `INSTALL.md`, `CHANGELOG.md` | The docs. |
 | `docs/` | The website simplesdd.dev, served by GitHub Pages. One hand-written `index.html`. |
@@ -19,7 +19,7 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 When you change one, change the others in the same task. Then run `npm test`.
 
 - **The install prompt.** `README.md`, `INSTALL.md`, `docs/index.html`, `skills/simplesdd-init/SKILL.md`. The command `init` in `lib/cli.mjs` does the same steps.
-- **The spec format and the index columns.** `simplesdd/WORKFLOW.md`, `simplesdd/specs/INDEX.md`, `simplesdd/decisions/INDEX.md`, `lib/parse.mjs`, `lib/dashboard.mjs`, `README.md`, `INSTALL.md`, `docs/index.html`, `examples/`, `skills/`.
+- **The spec format and the index columns.** `simplesdd/WORKFLOW.md`, `simplesdd/specs/INDEX.md`, `simplesdd/decisions/INDEX.md`, `lib/parse.mjs`, `lib/dashboard.mjs`, `lib/review.mjs`, `README.md`, `INSTALL.md`, `docs/index.html`, `examples/`, `skills/`.
 - **The template copy.** Each `examples/*/simplesdd/WORKFLOW.md` is a copy of `simplesdd/WORKFLOW.md`.
 - **The example dashboard.** After a change to `lib/` or `examples/`, build it again:
   `node bin/simplesdd.mjs dashboard --dir examples/sample --no-open --out docs/dashboard.html`
@@ -30,7 +30,7 @@ When you change one, change the others in the same task. Then run `npm test`.
 - **The install box.** On the site it stands under the line “For new and existing projects”, before the animation. Tabs for npm, pnpm, yarn and bun, and in the box the command `init` for the chosen tab. Under the box, one line with the command `update`. Both commands follow the tab.
 - **The agents.** The line “Works with any AI coding agent” names the same agents in `docs/index.html` (`.compat`, under the three lines), `README.md` and `INSTALL.md`.
 - **The questions.** `README.md` and `docs/index.html` answer the same questions the same way. The site may hold fewer.
-- **The messages of the command.** A test in `test/` reads the text. `INSTALL.md` shows the output of `init` and `version`. `README.md`, `INSTALL.md` and `skills/simplesdd-init/SKILL.md` say what `update` does.
+- **The messages of the command.** A test in `test/` reads the text. `INSTALL.md` shows the output of `init` and `version`. `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md` and `skills/simplesdd-init/SKILL.md` say what `update` does.
 - **The comparison.** The section “Why not Spec Kit or OpenSpec?” and its table say the same in `README.md` and `docs/index.html`. Check each fact against the live Spec Kit and OpenSpec repos. Update the "Checked on" date.
 - **The version.** `package.json`, line 3 of `simplesdd/WORKFLOW.md`, `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md`.
 

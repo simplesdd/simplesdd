@@ -3,6 +3,8 @@
 This is an illustration. It shows the `simplesdd/` folder of a small invoicing app after twelve days of work.
 The app's code is not in this repo.
 
+This project keeps the older format: extra columns in the index and a second file for decisions. For the current format see [Pet Store](../pet-store/).
+
 Look at the result first:
 
 - [Project rules](simplesdd/CONSTITUTION.md) chosen by the owner
@@ -85,7 +87,7 @@ Built fast, with a small model at low effort. The agent added a limit that the s
 - [ ] Details match the summary — the PDF leaves out the company logo when the image is over 1 MB. The summary does not say that. Keep the limit, or shrink the image instead?
 ```
 
-A person who reads only summaries sees the empty box and knows the summary leaves something out. The dashboard shows the question on the spec, under "Waiting for your answer".
+A person who reads only summaries sees the empty box and knows the summary leaves something out. The dashboard shows the question on the spec.
 
 The agent also logged its own choice of PDF engine in `decisions/export.md`, because the engine is a library.
 
@@ -135,20 +137,3 @@ SimpleSDD
 | 12 | "Add monthly totals." | Haiku 5.5 (medium) | Nothing yet |
 
 On the 11th the agent asked: a hosted email service, or your own mail server? You chose your own server. That is the sixth decision.
-
-## What the dashboard shows on 12 December
-
-| Line | Count |
-| :--- | :--- |
-| Built, tests pass | 7 of 8 |
-| Simplified | 2 of 8 |
-| Reviewed | 4 of 8 |
-| E2E tests | 4 of 8, 14 scenarios |
-| E2E checked by you | 2 of 8 |
-| Security review | 2 of 8 |
-| Details match the summary | 7 of 8 |
-
-- **Waiting for your answer:** the logo question of PDF export.
-- **Worth a look, first:** PDF export. Never reviewed, no e2e tests, no security review, low effort, open question.
-- **Self-reviewed:** Send an invoice by email. The model that built it also reviewed it.
-- **Decided by a model alone:** the PDF engine, by Haiku 5.5 (low).

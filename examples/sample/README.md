@@ -2,9 +2,9 @@
 
 A small project with generic names. Each text names what it is. The example dashboard on [simplesdd.dev](https://simplesdd.dev/dashboard.html) shows it.
 
-**One spec group.** [Spec group](simplesdd/specs/area.md#spec-group) holds a short description of what its spec items cover.
+**One spec group.** [Spec group](simplesdd/specs/area.md#spec-group) says what its spec items are for.
 
-**Three spec items.** Each one holds a description and its details.
+**Three spec items.** Each one holds a description and its details. Spec items A and B also list what the agent chose.
 
 **Two more tabs.** Confirm the [architecture topic](simplesdd/ARCHITECTURE.md) separately. Read the [project rule](simplesdd/CONSTITUTION.md) in the Constitution tab.
 

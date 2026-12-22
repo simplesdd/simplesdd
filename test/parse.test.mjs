@@ -60,6 +60,13 @@ test('readTable accepts a short line under the header and counts the cells of a 
   assert.equal(table.end, 3);
 });
 
+test('readTable skips an example in a code block, unless it is the only table', () => {
+  const table = (cell) => `| Feature |\n| --- |\n| ${cell} |\n`;
+  const code = (text) => `\`\`\`markdown\n${text}\`\`\`\n`;
+  assert.equal(readTable(`${code(table('example'))}\n${table('real')}`, 'Feature').rows[0].feature, 'real');
+  assert.equal(readTable(code(table('only')), 'Feature').rows[0].feature, 'only');
+});
+
 test('parseSpecFile reads title, summary, box, question and details', () => {
   const { area, blocks } = parseSpecFile(
     ['# Export', '', '## PDF export', '', '> One. Two.', '> Three.', '', '- [ ] Details match the summary — keep the limit?', '', '### Details', '- A4.', '- No drafts.', '', '## Second', '> S.', '- [x] Details match the summary', '### Details', '- x'].join('\n'),
@@ -78,10 +85,91 @@ test('parseSpecFile reads title, summary, box, question and details', () => {
   assert.equal(ask('- [ ] Details match the summary — .env or config?'), '.env or config?');
 });
 
+test('parseSpecFile reads what the agent chose apart from the details, in either order', () => {
+  const { blocks } = parseSpecFile([
+    '# Shop', '', '## Pickup', '> S.', '', '### Chosen by the agent', '', '- One bag.', '```', '## Not a title', '```', '', '### Details', '- D.', '',
+    '## Filters', '> S.', '### Details', '- All.', '### Chosen by the agent ###', '- Sold out stays.', '', '## Alerts', '> S.', '### Details', '- One.',
+  ].join('\n'));
+  assert.deepEqual(blocks.map((b) => b.chosen), [['- One bag.', '```', '## Not a title', '```'], ['- Sold out stays.'], []]);
+  assert.deepEqual(blocks.map((b) => b.details), [['- D.'], ['- All.'], ['- One.']]);
+  assert.ok(blocks.every((b) => b.stray.length === 0));
+});
+
+test('check reads the list of choices: empty, repeated, too long, twice the same or in the wrong place', (t) => {
+  const root = project(t, 'pet-store');
+  const file = path.join(root, 'simplesdd/specs/stock.md');
+  const check = (body) => {
+    fs.writeFileSync(file, `# Stock\n\n## Low stock alerts\n> Staff get an email.\n${body}`);
+    return load(root).problems.map((p) => `${p.level} ${p.where} ${p.text}`);
+  };
+  const heading = '### Chosen by the agent\n';
+  // A list of choices is enough: a spec item with nothing more to say needs no Details.
+  assert.deepEqual(check(`${heading}- One email.\n`), []);
+  assert.deepEqual(check(`${heading}- a\n- b\n- c\n- d\n- e\n### Details\n- f\n`), []);
+  const only = (body, words) => {
+    const problems = check(body);
+    assert.equal(problems.length, 1, problems.join('\n'));
+    assert.ok(problems[0].startsWith('warning specs/stock.md:3 "Low stock alerts"') && problems[0].includes(words), problems[0]);
+  };
+  only(`${heading}### Details\n- One email.\n`, '`### Chosen by the agent` is empty. Remove the heading.');
+  only(`${heading}- a\n${heading}- b\n`, 'repeats `### Chosen by the agent` on line 7');
+  only(`${heading}- a\n- b\n- c\n- d\n- e\n- f\n`, 'has 6 lines under `### Chosen by the agent`. The limit is 5.');
+  only(`${heading}- a\n- a\n`, 'two Chosen by the agent lines say the same: "- a"');
+  only(`${heading}- a\n### Details\n- a\n`, 'the same line stands under Chosen by the agent and under Details: "- a"');
+  only(`${heading}- b\n### Details\n- a\n- a\n`, 'two Details lines say the same: "- a"');
+  only(`A plain line.\n${heading}- a\n`, 'move it under `### Chosen by the agent` or `### Details`');
+  assert.deepEqual(check(''), []);
+  // The dashboard shows only the summary of a spec group. An architecture topic can have such a list.
+  check('### Details\n- One email.\n');
+  const group = path.join(root, 'simplesdd/specs/shopping.md');
+  fs.writeFileSync(group, fs.readFileSync(group, 'utf8').replace(/(> Shoppers can get the right food for their pet\.\r?\n)/, `$1\n${heading}- a\n`));
+  fs.appendFileSync(path.join(root, 'simplesdd/ARCHITECTURE.md'), `\n${heading}- a\n`);
+  const texts = load(root).problems.map((p) => p.text);
+  assert.equal(texts.length, 1, texts.join('\n'));
+  assert.ok(texts.some((text) => text.startsWith('"Shopping for pet food" is a spec group')));
+});
+
+test('check names a table and a diagram: the dashboard shows neither', (t) => {
+  const root = project(t, 'pet-store');
+  const check = (body) => {
+    fs.writeFileSync(path.join(root, 'simplesdd/ARCHITECTURE.md'), `# Architecture\n\n## Hosting\n> One server.\n\n${body}`);
+    return load(root).problems.map((p) => p.text);
+  };
+  const table = '| Part | Price |\n| :--- | :--- |\n| Server | 12 € |\n';
+  assert.match(check(`### Details\n${table}`).join(), /^"Hosting" holds a table\. The dashboard shows it as plain characters/);
+  assert.match(check(`### Chosen by the agent\n${table}`).join(), /holds a table/);
+  assert.match(check('### Details\n```mermaid\ngraph LR\n```\n').join(), /holds a diagram/);
+  assert.deepEqual(check(`### Details\n- Either a | b.\n\n\`\`\`text\nshopper → shop\n${table}\`\`\`\n`), []);
+});
+
+test('a colon after a heading hides nothing, and check names a code block with no end', (t) => {
+  const [block] = parseSpecFile('# A\n\n## One\n\n> S.\n\n### Chosen by the agent:\n- Money comes back in 14 days.\n\n### Details:\n- x\n').blocks;
+  assert.deepEqual([block.chosen, block.details].map((lines) => lines.filter(Boolean)), [['- Money comes back in 14 days.'], ['- x']]);
+  const root = project(t, 'pet-store');
+  const file = path.join(root, 'simplesdd', 'specs', 'stock.md');
+  const text = fs.readFileSync(file, 'utf8');
+  const about = () => load(root).problems.filter((p) => /code block/.test(p.text)).map((p) => p.text);
+  fs.writeFileSync(file, text.replace('### Details', '```text\na → b\n```\n\n### Details'));
+  assert.deepEqual(about(), []);
+  fs.writeFileSync(file, text.replace('### Details', '```text\na → b\n\n### Details'));
+  assert.match(about().join(), /the code block that starts on line \d+ has no end/);
+});
+
+test('the address of a page may stand in a summary', (t) => {
+  const root = project(t, 'pet-store');
+  const file = path.join(root, 'simplesdd', 'specs', 'stock.md');
+  const text = fs.readFileSync(file, 'utf8');
+  for (const [name, count] of [['`/menu`', 0], ['`/staff/orders`', 0], ['`src/orders.js`', 1]]) {
+    fs.writeFileSync(file, text.replace(/^> .*$/m, `> Staff see the orders at ${name}.`));
+    assert.equal(load(root).problems.filter((p) => /holds a file name/.test(p.text)).length, count, name);
+  }
+});
+
 test('countSentences counts full stops, not dots inside a word', () => {
   assert.equal(countSentences('One. Two! Three?'), 3);
   assert.equal(countSentences('The file is index.html. Done.'), 2);
   assert.equal(countSentences('Pick a format, e.g. PDF. Done.'), 2);
+  assert.equal(countSentences('Lunches are open until ordering closes (žr. Closing time). Done.'), 2);
 });
 
 test('the example loads with no problem', () => {
@@ -161,7 +249,7 @@ test('a malformed architecture file reports hidden text, missing fields, parent 
   ].join('\n'));
   const { problems } = load(root);
   assert.ok(problems.every(p => p.where.startsWith('ARCHITECTURE.md:')));
-  for (const reason of ['before the first topic', 'Parent', 'no summary', 'is empty', 'Two architecture topics', 'no `### Details`', 'a title', 'repeats `### Details`']) {
+  for (const reason of ['before the first topic', 'Parent', 'no summary', 'is empty', 'Two architecture topics', 'a title', 'repeats `### Details`']) {
     assert.ok(problems.some(p => p.text.includes(reason)), reason);
   }
 });
@@ -179,8 +267,8 @@ test('only an ID in a block header counts, and fenced text stays literal', () =>
 
 test('malformed, repeated and duplicate IDs cannot share a confirmation', (t) => {
   const root = project(t, 'pet-store');
-  const order = path.join(root, 'simplesdd/specs/orders.md');
-  fs.writeFileSync(order, fs.readFileSync(order, 'utf8').replace('id: store-pickup', 'id: shopping'));
+  const order = path.join(root, 'simplesdd/specs/stock.md');
+  fs.writeFileSync(order, fs.readFileSync(order, 'utf8').replace('id: low-stock-alerts', 'id: shopping'));
   const topic = (title, id) => `## ${title}\n${id}\n> The store has a website.\n### Details\n- Web service.\n`;
   fs.writeFileSync(path.join(root, 'simplesdd/ARCHITECTURE.md'), '# Architecture\n' +
     topic('One', '<!-- id: same -->') + topic('Two', '<!-- id: same -->') +

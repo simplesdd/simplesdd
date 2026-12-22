@@ -90,13 +90,22 @@ summary::marker{color:var(--muted)}
 .spec>summary:hover .title,.fold:hover .title,.files summary:hover{color:var(--brand)}
 .area,.count{display:inline-block;margin-left:7px;vertical-align:2px;font-size:13px;font-weight:500;color:var(--muted)}
 .teaser{display:block;color:var(--muted);margin-top:4px}
+.chosen{margin-top:10px}
+.chosen b{font-size:13px;font-weight:600;color:var(--muted)}
+.chosen p,.chosen ul,.chosen ol{margin:2px 0 0}
+.chosen ul{padding-left:19px;list-style:disc}
+.chosen li{padding-top:0;margin-bottom:2px}
+.chosen .sub{margin-left:18px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--muted)}
 .meta b{font-weight:600;color:var(--ink)}
 .e2e{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-weight:600}
 .e2e.on{border-color:transparent;background:var(--mint);color:var(--good)}
 .body{margin:0 26px 18px 46px;padding:1px 0 0 16px;border-left:3px solid var(--line)}
-.body p,.body ul,aside p{margin:0 0 8px}
+.body p,.body ul,.body ol,aside p{margin:0 0 8px}
 .body ul{padding-left:19px;list-style:disc}
+.chosen ol,.body ol{padding-left:22px}
+ol>.sub{list-style:disc;counter-increment:list-item 0}
+ul>.step,ol>.step{list-style:none}
 .body li{padding-top:0;margin-bottom:4px}
 .body .sub{margin-left:18px}
 .files{margin-top:12px}
@@ -124,7 +133,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   .spec>summary,.head{padding:13px 15px 15px 30px}.fold{display:block}
   .spec>summary:before,.fold:before{left:12px;top:22px;width:6px;height:6px}.spec[open]>summary:before,.fold[aria-expanded=true]:before{top:20px}
   .title{display:block;font-size:17px;margin-right:49px}.area,.count{margin:3px 0 0;font-size:12px}
-  .teaser,.body{font-size:15px}.teaser{margin-top:10px}
+  .teaser,.chosen,.body{font-size:15px}.teaser{margin-top:10px}.title+.teaser{margin-top:20px}
   .body,aside{margin:0 14px 14px 30px}.body{padding-left:9px}
   article>button{right:7px;top:5px;flex-direction:column-reverse;gap:0;min-width:44px;min-height:44px;font-size:12px}
   article>button svg{width:34px;height:34px}
@@ -147,7 +156,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <button id="rules-notice" hidden>Project rules changed · Review the changes</button>
 <section id="specs" role="tabpanel" aria-labelledby="tab-specs">
 <div id="review-specs"></div>
-<ul class="tree"><li><article id="s-0" data-revision="737c626aa4f4f3686812696841f507e64c52b4cd24be806ec8a94b8994ddd73e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-group&quot;,&quot;title&quot;:&quot;Spec group&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Spec group description&quot;,&quot;details&quot;:[]}" aria-labelledby="name-0">
+<ul class="tree"><li><article id="s-0" data-revision="737c626aa4f4f3686812696841f507e64c52b4cd24be806ec8a94b8994ddd73e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-group&quot;,&quot;title&quot;:&quot;Spec group&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Spec group description&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
     <div class="head">
         <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Spec group</span></button><span class="count">3 spec items</span>
         <span class="teaser">Spec group description</span>
@@ -160,18 +169,19 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="3745c1fe0a1de25aa840be897dcebb7cd5475789e84b6c65e15717d29b655182" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-a&quot;,&quot;title&quot;:&quot;Spec item A&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-1">
+  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="269cfe5b861c2cc00cb8ce1b2546518371c180aecb31c6a6ff3502dd2bd9bed7" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-a&quot;,&quot;title&quot;:&quot;Spec item A&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;chosen&quot;:[&quot;- A choice of the agent&quot;,&quot;- One more choice of the agent&quot;],&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-1">
     <details class="spec">
       <summary>
-        <span class="title" id="name-1">Spec item A</span><span class="area">Area</span>
+        <span class="title" id="name-1">Spec item A</span>
         <span class="teaser">Spec item description</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>A choice of the agent</li><li>One more choice of the agent</li></ul></div>
         <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/a.spec.ts">✓ E2E</span></span>
       </summary>
       <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
         <details class="files"><summary>Files</summary>specs/area.md · src/a/ · e2e/a.spec.ts</details>
       </div>
     </details>
-    <button data-key="3745c1fe0a1de25aa840be897dcebb7cd5475789e84b6c65e15717d29b655182" aria-label="Confirm Spec item A" aria-pressed="false" title="Confirm Spec item A">
+    <button data-key="269cfe5b861c2cc00cb8ce1b2546518371c180aecb31c6a6ff3502dd2bd9bed7" aria-label="Confirm Spec item A" aria-pressed="false" title="Confirm Spec item A">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -180,18 +190,19 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-2" data-revision="c6c0381865d31589f2929847e976e3cd6ee88523570b30359822f6983560c0a9" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-b&quot;,&quot;title&quot;:&quot;Spec item B&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-2">
+<li><article id="s-2" data-revision="237eb5296328d89e705c6b9267025a47a31ed607804331918261470133c7b561" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-b&quot;,&quot;title&quot;:&quot;Spec item B&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;chosen&quot;:[&quot;- A choice of the agent&quot;,&quot;- One more choice of the agent&quot;],&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-2">
     <details class="spec">
       <summary>
-        <span class="title" id="name-2">Spec item B</span><span class="area">Area</span>
+        <span class="title" id="name-2">Spec item B</span>
         <span class="teaser">Spec item description</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>A choice of the agent</li><li>One more choice of the agent</li></ul></div>
         <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/b.spec.ts">✓ E2E</span></span>
       </summary>
       <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
         <details class="files"><summary>Files</summary>specs/area.md · src/b/ · e2e/b.spec.ts</details>
       </div>
     </details>
-    <button data-key="c6c0381865d31589f2929847e976e3cd6ee88523570b30359822f6983560c0a9" aria-label="Confirm Spec item B" aria-pressed="false" title="Confirm Spec item B">
+    <button data-key="237eb5296328d89e705c6b9267025a47a31ed607804331918261470133c7b561" aria-label="Confirm Spec item B" aria-pressed="false" title="Confirm Spec item B">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -200,10 +211,10 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-3" data-revision="5dee4b20b6ca1f8c8446723e3d447e1e29b72b2f37c2610cb9403f56515d29c2" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-c&quot;,&quot;title&quot;:&quot;Spec item C&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-3">
+<li><article id="s-3" data-revision="e97fa7e5736947048ad21a9a2ee6c6ccf619f744fef5bfb9fc93a47889102836" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-c&quot;,&quot;title&quot;:&quot;Spec item C&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" data-older="5dee4b20b6ca1f8c8446723e3d447e1e29b72b2f37c2610cb9403f56515d29c2" aria-labelledby="name-3">
     <details class="spec">
       <summary>
-        <span class="title" id="name-3">Spec item C</span><span class="area">Area</span>
+        <span class="title" id="name-3">Spec item C</span>
         <span class="teaser">Spec item description</span>
         <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e">No E2E</span></span>
       </summary>
@@ -211,7 +222,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>specs/area.md · src/c/</details>
       </div>
     </details>
-    <button data-key="5dee4b20b6ca1f8c8446723e3d447e1e29b72b2f37c2610cb9403f56515d29c2" aria-label="Confirm Spec item C" aria-pressed="false" title="Confirm Spec item C">
+    <button data-key="e97fa7e5736947048ad21a9a2ee6c6ccf619f744fef5bfb9fc93a47889102836" aria-label="Confirm Spec item C" aria-pressed="false" title="Confirm Spec item C">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -224,7 +235,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>
 <p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 1</p>
 <div id="review-architecture"></div>
-<div class="topics"><article id="a-topic-0" data-revision="4fbeec00d2570267d0e3df8273d08f66d5e613e8728417bae1b4064841876020" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;architecture-topic&quot;,&quot;title&quot;:&quot;Architecture topic&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Architecture topic description&quot;,&quot;details&quot;:[&quot;- A detail of the architecture topic&quot;,&quot;- One more detail of the architecture topic&quot;]}" aria-labelledby="name-topic-0">
+<div class="topics"><article id="a-topic-0" data-revision="4fbeec00d2570267d0e3df8273d08f66d5e613e8728417bae1b4064841876020" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;architecture-topic&quot;,&quot;title&quot;:&quot;Architecture topic&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Architecture topic description&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- A detail of the architecture topic&quot;,&quot;- One more detail of the architecture topic&quot;]}" aria-labelledby="name-topic-0">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-0">Architecture topic</span>
@@ -277,7 +288,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   const items = cards.map(card => {
     const text = JSON.parse(card.dataset.snapshot);
     const id = text.kind + (text.id ? ':id:' + text.id : ':title:' + text.title);
-    return { card, text, id, revision: card.dataset.revision, button: card.querySelector('[data-key]') };
+    return { card, text, id, revision: card.dataset.revision, older: card.dataset.older, button: card.querySelector('[data-key]') };
   });
   const ids = new Set(items.map(item => item.id));
   const node = (tag, text, className = '') => {
@@ -300,7 +311,8 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       saved = new Map(entries.filter(([, entry]) => {
         const text = entry?.text;
         return text && [text.title, text.summary, text.parent, entry.date, entry.revision].every(s => typeof s === 'string') &&
-          Array.isArray(text.details) && text.details.every(s => typeof s === 'string');
+          // A confirmation from before has no list of what the agent chose.
+          [text.details, text.chosen ?? []].every(list => Array.isArray(list) && list.every(s => typeof s === 'string'));
       }));
     } catch { warn(); }
   }
@@ -310,13 +322,26 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     const old = 'simplesdd:revisions:' + project;
     const revisions = (localStorage.getItem(old) || '').split(',').filter(r => /^[0-9a-f]{64}$/.test(r));
     if (!revisions.length) return;
-    for (const { id, text, revision } of items) {
-      const date = localStorage.getItem('simplesdd:' + revision);
+    for (const { id, text, revision, older } of items) {
+      const date = localStorage.getItem('simplesdd:' + revision) ?? (older && localStorage.getItem('simplesdd:' + older));
       if (date && !saved.has(id)) saved.set(id, { revision, text, date });
     }
     localStorage.setItem(key, JSON.stringify([...saved]));
     for (const revision of revisions) localStorage.removeItem('simplesdd:' + revision);
     localStorage.removeItem(old);
+  }
+
+  // An older dashboard counted the parent too. The same text keeps its confirmation, also while the project has a format error.
+  function keep() {
+    const same = (t) => JSON.stringify([t.title, t.summary, t.chosen ?? [], t.details]);
+    let dirty = false;
+    for (const { id, text, revision } of items) {
+      const entry = saved.get(id);
+      if (!entry || entry.changed || entry.revision === revision || same(entry.text) !== same(text)) continue;
+      entry.revision = revision;
+      dirty = true;
+    }
+    if (dirty) save();
   }
 
   // Once a reader has seen a change, reverting the text still calls for a fresh confirmation.
@@ -333,6 +358,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         dirty = true;
       }
     }
+    keep();
     for (const [id, entry] of saved) {
       if (!entry.changed && current.get(id) !== entry.revision) {
         entry.changed = true;
@@ -380,6 +406,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     compare(diff, 'Title', old.title, text.title);
     compare(diff, 'Group', old.parent, text.parent);
     compare(diff, 'Summary', old.summary, text.summary);
+    compare(diff, 'Chosen by the agent', (old.chosen ?? []).join('\n'), text.chosen.join('\n'));
     compare(diff, 'Details', old.details.join('\n'), text.details.join('\n'));
     if (diff.childElementCount === 1) diff.append(node('p', 'The text changed and now matches your last confirmation again.'));
     card.append(diff);
@@ -389,7 +416,9 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     box.append(node('summary', 'Removed · ' + text.title));
     box.append(node('p', 'Last confirmed · ' + date));
     if (text.parent) box.append(node('p', 'Group · ' + text.parent));
-    box.append(node('p', text.summary), node('p', text.details.join('\n')));
+    box.append(node('p', text.summary));
+    if (text.chosen?.length) box.append(node('p', 'Chosen by the agent\n' + text.chosen.join('\n')));
+    box.append(node('p', text.details.join('\n')));
     const dismiss = node('button', 'Confirm removal');
     dismiss.onclick = () => {
       saved.delete(id);
@@ -493,7 +522,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   if (valid) {
     try { migrate(); } catch { warn(); }
     reconcile();
-  }
+  } else keep();
   paint();
   watchRules();
   window.addEventListener('storage', event => {

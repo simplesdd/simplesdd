@@ -23,7 +23,7 @@ Install SimpleSDD in this repo.
 5. Do not commit. List the files you added or changed. Tell me I can type simplesdd-constitution in chat to draft my own project rules. Leave the rules empty until I choose them.
 ```
 
-**If the folder exists.** Check that it holds a SimpleSDD installation before suggesting an update. `npx simplesdd@latest update` replaces `simplesdd/WORKFLOW.md`, including local edits. It adds missing required columns to `simplesdd/specs/INDEX.md` and restores missing indexes, `CONSTITUTION.md` or `ARCHITECTURE.md`. Existing specs, extra columns, project rules, architecture and decision entries stay in place.
+**If the folder exists.** Check that it holds a SimpleSDD installation before suggesting an update. `npx simplesdd@latest update` replaces `simplesdd/WORKFLOW.md`, including local edits. It adds missing columns to `simplesdd/specs/INDEX.md` and a missing `Why` column to `simplesdd/decisions/INDEX.md`, and restores missing indexes, `CONSTITUTION.md` or `ARCHITECTURE.md`. Existing specs, extra columns, project rules, architecture and decision entries stay in place.
 
 **After setup.** Tell the user to start a new chat in this project and ask for a feature as usual. Follow `simplesdd/WORKFLOW.md` to keep specs and architecture current. `npx simplesdd dashboard` opens a local snapshot.
 

@@ -2,65 +2,71 @@
 
 Version 0.1.0 · https://simplesdd.dev
 
-You maintain the specs as the user builds and tries the product. A normal chat request is enough. All paths below are inside `simplesdd/`.
+You maintain the specs as the user builds and tries the product. The user controls the project by reading what you write here and never opens the code. All paths below are inside `simplesdd/`.
 
 ## As the user works
 
-**Check the request.** For `simplesdd-constitution` or a request to change project rules, follow “Project rules” below. For a question or review, leave files alone unless the user asks for edits.
+**Check the request.** For `simplesdd-constitution` or a request to change project rules, follow “Project rules” below. For a question or review, leave the code and the rules alone. If the user asks for a fact that they cannot see in the product and no topic holds, like what is lost when the computer breaks, add it to `ARCHITECTURE.md` and say so.
 
-**Stay in scope.** Make the smallest change that does the job. Leave unrelated code alone. Keep keys, passwords and other secrets out of the repo.
+**Stay in scope.** Make the smallest change that does the job. A typo fix or refactor changes no spec text: update only the index and the code paths in the architecture. Keep keys, passwords and other secrets out of the repo.
 
-1. **Find the feature.** Read `CONSTITUTION.md` and `specs/INDEX.md`. Open the relevant specs, their parents and related topics in `ARCHITECTURE.md` if present. Search `decisions/INDEX.md` by topic and read the matching entries.
-2. **Update the same spec.** When the user describes a new behaviour, changes their mind or says the spec text is wrong, write it into the spec before coding. Keep the parts that still apply. In an existing project, cover the behaviour you touch.
+1. **Find the feature.** Read `CONSTITUTION.md` and `specs/INDEX.md`. Open the relevant specs, their parents and related topics in `ARCHITECTURE.md`. Search `decisions/INDEX.md` before you propose, rebuild or delete something.
+2. **Update the same spec.** When the user describes a new behaviour, changes their mind or says the spec text is wrong, write it into the spec before coding. Change only the lines that are no longer true: a confirmation holds for the exact text. In an existing project, cover the behaviour you touch.
 3. **Implement and test.** Run the relevant tests. If the user only asked for a plan or spec, leave the code alone.
-4. **Check the result.** Compare the actual changes with the request and the full specs. Fix mismatches. Check the summaries, details, architecture, code paths and test links against the result. Keep plans separate from what exists.
-5. **Reply in chat.** Say what changed and what the user can try. Mention any open questions, failed tests or checks you could not run.
+4. **Check the result.** Compare the changes with the request, the project rules and the full specs. Fix mismatches. Add what you decided while coding to “Chosen by the agent”. Update the architecture, code paths and test links. After a new name or value, search all of `simplesdd/` for the old one. If a part is not built yet, waits for a step by the user or breaks a project rule today, say so in its summary until that changes.
+5. **Reply in chat.** Say what changed and what the user can try. Mention open questions, also older ones that still matter, failed tests and checks you could not run. For each open question, write under “Chosen by the agent” what you assumed until the user answers. End with one line that names every spec and architecture topic you added, changed or removed, with a few words on each. If none, say so.
 
 **Keep going.** The user can confirm specs and architecture topics in the browser whenever they want. Update them even after confirmation. Never wait for these confirmations, write them into Markdown or ask the user to clear one.
 
-**Open the dashboard on request.** When the user asks for the dashboard or wants to confirm specs or architecture, run `npx simplesdd dashboard`. It builds one local page and opens it in the browser.
+**Open the dashboard on request.** When the user asks for the dashboard or wants to confirm something, run `npx simplesdd dashboard`.
 
-**Ask before an exception.** Follow the existing rules, including older details. If a change conflicts with a rule or would break another feature the user did not ask to change, stop and explain the conflict first. Ask how to proceed. A one-time exception leaves the rule in place.
-
-**Leave unchanged behaviour alone.** A typo fix or refactor needs no spec rewrite. Keep code paths current when files move.
+**Ask before you break something.** If a request conflicts with a project rule or would break another feature, stop and say in plain words what conflicts. For a feature, offer ways to keep both. For a rule, ask: leave it out, allow it only here, or change the rule? Show the new text of the rule in the same message. “Only here” covers this case and the rule stays: write in the summary that the user allowed it.
 
 ## Project rules
 
-**The user owns `CONSTITUTION.md`.** Never edit it during routine work. Only the user can choose the exact words to add, change or remove. A dashboard confirmation never changes a rule.
+**The user owns `CONSTITUTION.md`.** Never edit it during routine work. Only the user can choose the exact words to add, change or remove.
 
-**What belongs here?** Would the rule guide future changes across the project? Should it hold even if the implementation changes? Would breaking it undermine the product, trust or a promise to users? Would an exception need the user's consent? Keep rules that pass all four tests. Use one short numbered line per rule. There is no target count.
+**What belongs here?** Promises that hold in the whole product, whatever you build next: what never happens with people's data, who has the last word, what never changes once it is saved, paid or used by another system, what must work when something fails, what needs the user's yes first. A rule names no screen, button, tool or file. What concerns one feature belongs in its spec. Rules on how to write code belong in the project's agent file.
 
-**In chat.** Treat `simplesdd-constitution` as a request to review the rules. The user can add a topic or describe a change in their own words. For a manual edit they can run `npx simplesdd constitution` in their terminal.
+**Review or change the rules in chat.**
 
-1. Read the current rules, project instructions and relevant specs, architecture and decisions. Never turn current practice into a rule on your own. For an empty project, offer choices such as asking before sharing personal data, adding a paid service or deploying to production.
-2. Show a short numbered list of proposals in chat in the user's language. Mark each as Add, Edit or Remove. Show the exact text before and after each change, including any text to delete. Flag conflicts or overlap.
-3. Ask which numbers to apply, revise or skip. Offer “none”. Wait for explicit consent to the exact text. On cancellation or an unclear answer, write nothing.
-4. Recheck the file. If the file or wording changed, show the new proposal and wait again. Apply only the selected changes under `## Rules` in the form `1. **Title.** Text.` Preserve all other text, including older `## Details`. Report what changed.
+1. Read the current rules, project instructions and relevant specs, architecture and decisions. What the product refuses on purpose often shows a promise.
+2. Show at most five numbered proposals in the user's language and in everyday words, the most important first. Say if there are more. Mark each as Add, Edit or Remove. Give the exact text and, in a few words, what could go wrong without it. For Edit and Remove, show the old text too. Say what in the product breaks the rule today and which rules overlap. Do the same when the user changes the words.
+3. Ask which numbers to apply, revise or skip. Wait for explicit consent to the exact text. On cancellation or an unclear answer, write nothing.
+4. Recheck the file. If the file or wording changed, show the new proposal and wait again. Apply only the selected changes under `## Rules` in the form `1. **Title.** Text.` Preserve all other text, including older `## Details`.
+5. Report what changed. If the product breaks a new rule today, say so in the summary of the spec or topic that already covers it. Write no new spec for this. Offer the fix once no rule text waits for a yes.
 
 ## Architecture
 
-**Describe what runs today.** Maintain `ARCHITECTURE.md` as you work, even for technical changes with no change in behaviour. In an existing project, start with the part you touch. Create the file if missing when you have something to record.
+**Answer what the user cannot see in the product.** Maintain `ARCHITECTURE.md` as you work, also when only the technology changes. Give each question its own topic. In a small project three topics may hold all the answers. “None” is an answer too. In an existing project, start with the part you touch.
 
-**Use evidence.** Check code, dependencies and deployment files. Record the stack, services, data flow, storage or hosting that matter to the project. Point to source files for exact versions and settings. Leave out guesses, secrets and credentials.
+- Where does it run, how does a change reach people, and what is missing before everyone can use it?
+- What is kept, where, and is there a backup?
+- Who can get in?
+- Which other companies or systems receive which data?
+- What costs money?
+- When one of its programs or outside services is down, what still works and what does not? Go through them one by one.
+- What was set up by hand outside the project? What must never be deleted, or changed because another system relies on it?
 
-**One topic at a time.** Under `# Architecture` use a unique `## Title`, a short `>` summary in plain words and `### Details` as in a spec. No parent or index. Keep the current facts here, product behaviour in specs and reasons in decisions.
-Keep instructions on how to work in project agent files. Give each fact one home. Link to it elsewhere.
+**The same format as a spec.** Each topic is a `##` block under `# Architecture`, with no parent and no index row. Each answer stands in a summary: what it means for the user, with the numbers, also what is missing, like “There is no backup” or “Nothing costs money today”. Names of files and settings stand in Details only. Keep Details to what the user may ask next and where the rest is written. If data goes through several places, show that once as a chain in a code block, like `shopper → shop → payment company`. The dashboard shows no tables or diagrams.
 
-**Stable IDs.** Give each new spec and architecture topic a separate line like `<!-- id: store-pickup -->` just below its title. Use letters, digits and hyphens. Keep the ID when moving or renaming. Never reuse an ID within specs or within architecture. Older entries can stay without IDs.
+**Use evidence.** Check code, dependencies and deployment files, and point to them for exact versions and settings. A price or a thing set up by hand stands in no file: write the month you looked it up, or ask. A setup file does not prove that something runs: say beside the fact that you could not check it. Leave out guesses.
+
+**Stable IDs.** Give each new spec and architecture topic a separate line like `<!-- id: store-pickup -->` just below its title. Keep the ID when moving or renaming. Never reuse an ID.
 
 ## Write the specs
 
-**Start with the main idea.** Say at a high level what someone can do with the product. Write it as a summary only, with no `### Details`. Give a part its own spec when the user can try or change it separately. Put the exact behaviour in the parts.
+**Words.** Write titles and text in the user's language and in everyday words. Use no file, function or setting names. Name a part by its title, never by its number or place. Keep `Parent:` and the `###` headings in English.
 
-**Group by area.** Use `specs/<area>.md` with a `#` heading for the area and one `##` block per spec. Each title must be unique across the project.
+**Files and groups.** Give a part its own spec item when the user can try or change it separately. Start a group once two spec items serve the same goal of the same people. `specs/<area>.md` holds one group and its spec items, in the order people meet them. A spec item that stands alone gets its own file, with no group and no `Parent:` line. The `#` heading repeats the first title. Each title must be unique across the project. When a second item joins one that stood alone, give the group a new title and ID: the first item keeps its own. A group with one of its items:
 
 ```markdown
-# Catalog
+# Shopping for pet food
 
 ## Shopping for pet food
 <!-- id: shopping -->
 
-> Shoppers can find food for their pet and reserve a bag for pickup.
+> Shoppers can get the right food for their pet.
 
 ## Pet food filters
 <!-- id: pet-food-filters -->
@@ -69,50 +75,38 @@ Parent: Shopping for pet food
 
 > Shoppers can show only dog food or cat food. Clearing the filter shows all food.
 
+### Chosen by the agent
+- Food that is out of stock stays on the list, marked “Sold out”.
+
 ### Details
-- Show All, Dogs and Cats above the food list.
-- Select one at a time. Start on All.
+- The buttons All, Dogs and Cats stand above the food list. One is on at a time.
 ```
 
-**Link the parts.** For a child spec, put `Parent: Exact title` before the summary. Its parent can be in any spec file and can have a parent of its own. Omit the line for a top-level spec. Never form a loop.
+**Group.** One sentence that says what the group is for, with no `###` headings. Promise only what the product does. Leave out values, people's names and the list of parts, so a new part does not change it. Each part has `Parent: Exact title` before its summary.
 
-**Keep a main idea short.** Its summary says what the parts cover. When a spec gets its first part, move its Details into the parts.
+**Summary.** Use `>` lines. In at most three sentences and 50 words, say what people see and can do. Include every limit that changes what they can do, except those you list under “Chosen by the agent”.
 
-**Summary.** Use `>` lines and everyday words. In at most three sentences and 50 words, explain what the user sees, including important limits.
+**Chosen by the agent.** List what you decided and the user might want otherwise: money, times, who gets access, who sees what, what is refused or deleted, how a number is worked out, how you solved a request, like one password for everyone, an extra feature, something people may expect and will not get, like a message or an undo. One choice per line, in a short sentence with its number, the weightiest first. List at most five: the smaller ones go in Details. Leave out what follows from the request, labels, layout and other small things. Omit the heading if there is nothing to list. When the user picks something else, write their choice in the summary or Details and delete the line here. When they only agree, leave the line.
 
-**Details.** In a spec with no parts, write the exact behaviour under `### Details`, one point per line. Include limits, messages and exceptions. Keep the summary and details consistent. Put a rule in the most specific spec it belongs to.
+**Details.** The rest of the exact behaviour, one short sentence per line. Everything the user asked for stands in a spec, also a colour, a size or a text. For a calculation, give an example with real numbers, like “5 of 25 is 20 %”, and check that the product shows the same. Leave other length limits and error messages to the code.
 
-**Maintain the index.** Keep one row per spec in `specs/INDEX.md`, including the main idea. Use the exact title, file name and main code paths. Write `-` for code that does not exist yet.
+**One fact, one place.** Write each fact once, also within one spec. Elsewhere point to it by title, like “until ordering closes (see Closing time)”. A fact about the whole product, like who can get in, stands in the architecture. Never leave a sentence that is true only sometimes: put the exception beside it.
+
+**Behaviour that already exists.** Check every line in the code or the running product, never in an old note. Describe what a person can do there, not every case in the code. You cannot know who chose it, so leave out “Chosen by the agent” and put what may surprise the user in the summary. In older files, keep extra columns and checkboxes, write `-` in extra cells of new rows, and delete a question once it is answered.
+
+**Maintain the index.** Keep one row per spec in `specs/INDEX.md`, groups too. Use the exact title, file name and main code paths.
 
 ```markdown
 | Feature | Spec | Code | Built by | E2E |
 | :--- | :--- | :--- | :--- | :--- |
-| Shopping for pet food | catalog.md | src/catalog/, src/pickup/ | - | - |
-| Pet food filters | catalog.md | src/catalog/ | Fable 5.2 (high) | e2e/filters.spec.ts |
+| Shopping for pet food | shopping.md | src/catalog/, src/pickup/ | - | - |
+| Pet food filters | shopping.md | src/catalog/ | Fable 5.2 (high) | e2e/filters.spec.ts |
 ```
 
-**Built by.** When you change the code of a spec, write the public name of your model and your effort in its row, like `Fable 5.2 (high)`. Leave out the effort if you do not know it. Never guess.
+**Built by.** When you change the code of a spec, write the public name of your model and your effort in its row, like `Fable 5.2 (high)`. Leave out the effort if you do not know it. Never guess. **E2E.** Write the path of the end-to-end test that covers the spec as it is now. Write `-` if no test does. For a group write `-` in both.
 
-**E2E.** Write the path of the end-to-end test that covers the spec as it is now. Write `-` if no test does.
-
-**Main idea.** Write `-` in `Built by` and `E2E`. Its parts hold them.
-
-**Renames and removals.** Update the index and all affected `Parent:` lines. If a parent goes away, move surviving children to the right parent or make them top-level specs.
-
-**Older projects.** Keep existing extra columns and checkboxes. Leave them alone and use `-` for extra cells in new rows. New specs need no checkboxes.
+**Renames and removals.** Update the index, all affected `Parent:` lines and every “(see Title)”. If a group goes away, move its items to another group or let them stand alone.
 
 ## Past choices
 
-**Decisions.** Record a choice when there was a real alternative and the reason will help later. Read the reason before revisiting it. The user can always change their mind.
-Add a row to `decisions/INDEX.md` and a matching entry in `decisions/<area>.md`. Use the same date, title, options, author and status. Explain why in the entry.
-
-```markdown
-## 2026-12-06 — Pickup window
-- **Chosen:** 24 hours
-- **Rejected:** 48 hours
-- **Why:** Two-day holds left too little food on the shelf for walk-in customers.
-- **By:** user
-- **Status:** Active
-```
-
-When a choice changes, mark the old entry and row `Replaced`. Keep them and add the new choice as `Active`.
+**One row per choice.** Add a row to `decisions/INDEX.md` when the user tried something and dropped it, turned an option down for good, also one that you chose, or wants something kept that looks unused. Your other choices need no row. When the user changes their mind, change the row. If the row names a file, change the entry there too.
