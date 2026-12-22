@@ -1,0 +1,39 @@
+{
+  "name": "simplesdd",
+  "version": "0.1.0",
+  "description": "Simple spec-driven development for vibe coders. You keep vibe coding as usual, and the specs keep up with the code automatically, in plain Markdown. In a local dashboard you confirm any spec item with one click, when you want.",
+  "keywords": [
+    "spec-driven-development",
+    "sdd",
+    "specs",
+    "ai-agents",
+    "agents-md",
+    "markdown",
+    "dashboard",
+    "claude-code",
+    "codex",
+    "copilot"
+  ],
+  "homepage": "https://simplesdd.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simplesdd/simplesdd.git"
+  },
+  "bugs": "https://github.com/simplesdd/simplesdd/issues",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "simplesdd": "bin/simplesdd.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "simplesdd"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,39 @@
+# Area
+
+## Spec group
+<!-- id: spec-group -->
+
+> Spec group description
+
+## Spec item A
+<!-- id: spec-item-a -->
+
+Parent: Spec group
+
+> Spec item description
+
+### Details
+- A detail of the spec item
+- One more detail of the spec item
+
+## Spec item B
+<!-- id: spec-item-b -->
+
+Parent: Spec group
+
+> Spec item description
+
+### Details
+- A detail of the spec item
+- One more detail of the spec item
+
+## Spec item C
+<!-- id: spec-item-c -->
+
+Parent: Spec group
+
+> Spec item description
+
+### Details
+- A detail of the spec item
+- One more detail of the spec item

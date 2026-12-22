@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample project · SimpleSDD</title>
+<style>
+:root{color-scheme:light;--bg:#f6f8f8;--card:white;--ink:#132e32;--muted:#55666d;--line:#dce4e5;--guide:#c7d4d7;--good:#087354;--mint:#e2f5ee;--brand:#3353c5;--amber:#914407;--tick:#687078;--disc:#edf0f1;--m1:#3f5fd0;--m2:#8b5cf6;--m3:#d97706;--m4:#d6457a;--m5:#0e9aa7;--m0:#8a979b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101819;--card:#192526;--ink:#edf8f7;--muted:#aec2c3;--line:#344546;--guide:#456061;--good:#79e3bc;--mint:#153f35;--brand:#a7bcff;--amber:#fed192;--tick:#bcc0c3;--disc:#303839;--m1:#8fa6ff;--m2:#b79bff;--m3:#f2a93b;--m4:#f07aa5;--m5:#4fc7d3;--m0:#6f8083}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:980px;padding:27px 32px;margin:auto}
+header,.brand,.stat{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between}
+header,#note,.files{font-size:14px;color:var(--muted)}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.4px;color:var(--ink);gap:8px}
+.logo{background:#087354;color:white;border-radius:7px;display:grid;place-items:center;width:26px;height:26px}
+h1{font-size:36px;line-height:1.15;letter-spacing:-1.3px;margin:20px 0 14px}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;margin-bottom:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat{gap:10px}
+.ring{flex:none;width:37px;height:37px;border-radius:50%;background:conic-gradient(var(--good) var(--part,0%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:'';width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.models{display:block;flex:1 1 280px;min-width:0}
+.bar{display:flex;gap:2px;height:8px;border-radius:5px;overflow:hidden;margin-bottom:7px}
+.bar i{min-width:5px}
+.models ul{list-style:none;display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;padding:0;font-size:13px;font-weight:500;color:var(--muted)}
+.models li{display:flex;align-items:center;gap:6px}
+.models li i{width:8px;height:8px;border-radius:50%}
+.models b{font-weight:600;color:var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tabs button{font:600 15px system-ui;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;padding:8px 14px;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs [aria-selected=true]{color:var(--ink);border-bottom-color:var(--good)}
+.rules{list-style:none;padding:0;margin:12px 0 0}
+.rules li{display:flex;gap:14px;align-items:baseline;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 20px;margin-bottom:10px}
+.rules b{color:var(--good);font-variant-numeric:tabular-nums}
+.watch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:14px;color:var(--muted)}
+.watch button,#rules-notice{border-radius:8px;border:1px solid var(--line);font:600 14px system-ui;color:var(--brand);background:var(--card);padding:8px 12px}
+#rules-notice{width:100%;margin-top:12px;color:var(--amber);border-color:currentColor}
+main:has(#tab-constitution[aria-selected=true]) #rules-notice{display:none}
+.watch button:hover,#rules-notice:hover{background:var(--disc)}
+#rules-diff:not(:empty){border-left:3px solid var(--amber);margin:12px 0;padding:4px 14px}
+.guide{margin:16px 0 4px;color:var(--muted)}
+.guide b{color:var(--ink)}
+.guide p{margin:4px 0}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;margin:16px 0}
+.actions section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:15px;min-width:0}
+.command{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 10px}
+.command code{color:var(--ink);user-select:all;min-width:0}
+.command button{font:600 13px system-ui;color:var(--brand);padding:6px 8px;border:0;border-radius:6px;background:var(--card)}
+.command button:hover{color:var(--good)}
+.topics{display:grid;gap:12px;margin-top:12px}
+.again{display:none}
+.new .who{color:var(--muted);font-size:12px;font-weight:500}
+.changed{border-color:var(--amber);background:#fff8dc}
+.changed .tick{display:none}
+.changed .again{display:block}
+.changed>button svg{color:var(--amber);fill:transparent;opacity:1}
+.changed .who{color:var(--amber)}
+.diff{margin:0 20px 16px 46px;font-size:15px}
+.diff summary,.removed summary{font-weight:600;color:var(--amber)}
+.diff p,.removed p{white-space:pre-wrap;margin:6px 0}
+.diff ins{color:var(--good);background:var(--mint);font-weight:600}
+.diff del{color:#982b35;background:#fce1df}
+.diff .edit{display:inline-block}
+.removed{margin-top:12px;border:1px dashed var(--amber);padding:12px 18px;border-radius:14px}
+.removed button{font:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:5px 12px}
+.jump{font-size:14px;margin:12px 0 0}
+.jump a{display:inline-block;color:var(--brand);margin:0 0 0 12px}
+@media(prefers-color-scheme:dark){.changed{background:#332c19}.diff del{background:#5b2b30;color:#ffd9de}}
+.tree{list-style:none;padding:0;margin:0;--step:42px}
+.tree li{position:relative;padding-top:12px}
+.tree .tree{padding-left:var(--step)}
+.tree .tree>li:before,.tree .tree>li:not(:last-child):after{content:'';position:absolute;left:calc(var(--step) / -2);border-left:2px solid var(--guide)}
+.tree .tree>li:before{top:0;width:calc(var(--step) / 2);height:44px;border-bottom:2px solid var(--guide);border-bottom-left-radius:11px}
+.tree .tree>li:not(:last-child):after{top:30px;bottom:0}
+.tree .tree .tree .tree{--step:20px}
+.tree .tree .tree .tree .tree .tree{--step:0px}
+article{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 2px 3px #142b3504;scroll-margin-top:16px}
+summary,button{cursor:pointer}
+summary:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+summary::marker{color:var(--muted)}
+.spec>summary{list-style:none;position:relative;padding:16px 114px 17px 46px;border-radius:16px}
+.head{padding:16px 114px 17px 46px}
+.fold{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:6px;padding:0}
+.spec>summary::-webkit-details-marker{display:none}
+.spec>summary:before,.fold:before{content:'';position:absolute;left:21px;top:27px;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.spec[open]>summary:before,.fold[aria-expanded=true]:before{transform:rotate(45deg);top:25px}
+.title{font-size:19px;font-weight:660;letter-spacing:-.4px}
+.spec>summary:hover .title,.fold:hover .title,.files summary:hover{color:var(--brand)}
+.area,.count{display:inline-block;margin-left:7px;vertical-align:2px;font-size:13px;font-weight:500;color:var(--muted)}
+.teaser{display:block;color:var(--muted);margin-top:4px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--muted)}
+.meta b{font-weight:600;color:var(--ink)}
+.e2e{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-weight:600}
+.e2e.on{border-color:transparent;background:var(--mint);color:var(--good)}
+.body{margin:0 26px 18px 46px;padding:1px 0 0 16px;border-left:3px solid var(--line)}
+.body p,.body ul,aside p{margin:0 0 8px}
+.body ul{padding-left:19px;list-style:disc}
+.body li{padding-top:0;margin-bottom:4px}
+.body .sub{margin-left:18px}
+.files{margin-top:12px}
+.files summary{width:fit-content}
+article>button{position:absolute;right:13px;top:10px;padding:3px;background:none;border:0;display:flex;align-items:center;gap:7px;font:600 14px system-ui;color:var(--good);border-radius:24px}
+article>button svg{fill:var(--disc);color:var(--tick);opacity:.64}
+article>button:hover svg,article>button:focus-visible svg{opacity:1;outline:2px solid var(--good);outline-offset:1px;border-radius:50%}
+article>button[aria-pressed=true] svg{fill:var(--good);color:var(--card);opacity:1}
+aside{margin:0 22px 14px 46px;color:var(--amber)}
+#note{margin:18px 0 0}
+#note:empty{display:none}
+.panel{border-top:1px solid var(--line);padding:14px 0;margin-top:22px}
+.panel summary{font-weight:600}
+pre{white-space:pre-wrap}
+code,pre{font: .92em ui-monospace,Consolas,monospace}
+@media(max-width:620px){
+  main{padding:18px 13px}header{font-size:13px}
+  .tabs button{font-size:clamp(12px,3.8vw,14px);padding:8px 6px}
+  .diff{margin:0 14px 14px 30px}
+  .changed .who{font-size:11px}
+  .changed .title{margin-right:60px}
+  h1{font-size:28px;margin:16px 0 10px}.rules li{padding:12px 14px;gap:11px}
+  .stats{gap:10px 20px;margin-bottom:12px;font-size:14px}.stat{gap:7px}.ring{width:27px;height:27px}.ring:after{width:19px;height:19px}
+  .tree{--step:18px}.tree .tree .tree{--step:12px}.tree .tree .tree .tree{--step:0px}
+  .spec>summary,.head{padding:13px 15px 15px 30px}.fold{display:block}
+  .spec>summary:before,.fold:before{left:12px;top:22px;width:6px;height:6px}.spec[open]>summary:before,.fold[aria-expanded=true]:before{top:20px}
+  .title{display:block;font-size:17px;margin-right:49px}.area,.count{margin:3px 0 0;font-size:12px}
+  .teaser,.body{font-size:15px}.teaser{margin-top:10px}
+  .body,aside{margin:0 14px 14px 30px}.body{padding-left:9px}
+  article>button{right:7px;top:5px;flex-direction:column-reverse;gap:0;min-width:44px;min-height:44px;font-size:12px}
+  article>button svg{width:34px;height:34px}
+}
+</style>
+</head>
+<body><main data-project="86340b077044d84536fc">
+<header><div class="brand"><span class="logo" aria-hidden="true">✓</span>SimpleSDD</div>
+<span>Sample project · example</span></header>
+<h1>Dashboard</h1>
+<div class="stats"><div class="stat"><i class="ring" id="ring" aria-hidden="true"></i><span aria-live="polite"><b id="confirmed">0</b> of 4 specs confirmed</span></div><div class="stat"><i class="ring" style="--part:67%" aria-hidden="true"></i><span><b>2</b> of 3 with E2E</span></div><div class="stat models">
+    <div class="bar" aria-hidden="true"><i style="flex:2;background:var(--m1)"></i><i style="flex:1;background:var(--m2)"></i></div>
+    <ul><li>Built by</li><li title="2 spec items"><i style="background:var(--m1)" aria-hidden="true"></i><b>Fable 5.2</b> 67%</li><li title="1 spec item"><i style="background:var(--m2)" aria-hidden="true"></i><b>Sonnet 5.5</b> 33%</li></ul>
+  </div></div>
+<div class="tabs" role="tablist" aria-label="Dashboard">
+  <button role="tab" id="tab-specs" aria-controls="specs" aria-selected="true">Specs</button>
+  <button role="tab" id="tab-architecture" aria-controls="architecture" aria-selected="false" tabindex="-1">Architecture</button>
+  <button role="tab" id="tab-constitution" aria-controls="constitution" aria-selected="false" tabindex="-1">Constitution</button>
+</div>
+<button id="rules-notice" hidden>Project rules changed · Review the changes</button>
+<section id="specs" role="tabpanel" aria-labelledby="tab-specs">
+<div id="review-specs"></div>
+<ul class="tree"><li><article id="s-0" data-revision="737c626aa4f4f3686812696841f507e64c52b4cd24be806ec8a94b8994ddd73e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-group&quot;,&quot;title&quot;:&quot;Spec group&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Spec group description&quot;,&quot;details&quot;:[]}" aria-labelledby="name-0">
+    <div class="head">
+        <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Spec group</span></button><span class="count">3 spec items</span>
+        <span class="teaser">Spec group description</span>
+      </div>
+    <button data-key="737c626aa4f4f3686812696841f507e64c52b4cd24be806ec8a94b8994ddd73e" aria-label="Confirm Spec group" aria-pressed="false" title="Confirm Spec group">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="3745c1fe0a1de25aa840be897dcebb7cd5475789e84b6c65e15717d29b655182" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-a&quot;,&quot;title&quot;:&quot;Spec item A&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-1">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-1">Spec item A</span><span class="area">Area</span>
+        <span class="teaser">Spec item description</span>
+        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/a.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
+        <details class="files"><summary>Files</summary>specs/area.md · src/a/ · e2e/a.spec.ts</details>
+      </div>
+    </details>
+    <button data-key="3745c1fe0a1de25aa840be897dcebb7cd5475789e84b6c65e15717d29b655182" aria-label="Confirm Spec item A" aria-pressed="false" title="Confirm Spec item A">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-2" data-revision="c6c0381865d31589f2929847e976e3cd6ee88523570b30359822f6983560c0a9" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-b&quot;,&quot;title&quot;:&quot;Spec item B&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-2">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-2">Spec item B</span><span class="area">Area</span>
+        <span class="teaser">Spec item description</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/b.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
+        <details class="files"><summary>Files</summary>specs/area.md · src/b/ · e2e/b.spec.ts</details>
+      </div>
+    </details>
+    <button data-key="c6c0381865d31589f2929847e976e3cd6ee88523570b30359822f6983560c0a9" aria-label="Confirm Spec item B" aria-pressed="false" title="Confirm Spec item B">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-3" data-revision="5dee4b20b6ca1f8c8446723e3d447e1e29b72b2f37c2610cb9403f56515d29c2" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-c&quot;,&quot;title&quot;:&quot;Spec item C&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-3">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-3">Spec item C</span><span class="area">Area</span>
+        <span class="teaser">Spec item description</span>
+        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e">No E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
+        <details class="files"><summary>Files</summary>specs/area.md · src/c/</details>
+      </div>
+    </details>
+    <button data-key="5dee4b20b6ca1f8c8446723e3d447e1e29b72b2f37c2610cb9403f56515d29c2" aria-label="Confirm Spec item C" aria-pressed="false" title="Confirm Spec item C">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li></ul></li></ul>
+</section>
+<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>
+<p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 1</p>
+<div id="review-architecture"></div>
+<div class="topics"><article id="a-topic-0" data-revision="4fbeec00d2570267d0e3df8273d08f66d5e613e8728417bae1b4064841876020" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;architecture-topic&quot;,&quot;title&quot;:&quot;Architecture topic&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Architecture topic description&quot;,&quot;details&quot;:[&quot;- A detail of the architecture topic&quot;,&quot;- One more detail of the architecture topic&quot;]}" aria-labelledby="name-topic-0">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-topic-0">Architecture topic</span>
+        <span class="teaser">Architecture topic description</span>
+      </summary>
+      <div class="body"><ul><li>A detail of the architecture topic</li><li>One more detail of the architecture topic</li></ul>
+        <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
+      </div>
+    </details>
+    <button data-key="4fbeec00d2570267d0e3df8273d08f66d5e613e8728417bae1b4064841876020" aria-label="Confirm Architecture topic" aria-pressed="false" title="Confirm Architecture topic">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></div>
+</section>
+<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden>
+<div class="guide">
+<p><b>You control these rules.</b> Your agent must ask before changing a rule or making an exception.</p>
+<div id="rules-diff" class="diff"></div>
+<div class="watch"><span id="watch-label"></span><button id="watch-rules" data-rules="# Constitution
+
+## Rules
+
+1. **Project rule.** A limit the user chose for future changes.">Remember these rules</button></div>
+<div class="actions">
+<section><b>Draft with your agent</b>
+<p>Send this in your project chat. Your agent suggests rules based on the project. Pick the ones to save by number.</p>
+<div class="command"><code>simplesdd-constitution</code><button aria-label="Copy chat shortcut">Copy</button></div></section>
+<section><b>Choose rules in your terminal</b>
+<p>Run this in your project folder. Pick a starter rule, add your own or edit an existing one. Preview before saving.</p>
+<div class="command"><code>npx simplesdd constitution</code><button aria-label="Copy terminal command">Copy</button></div></section>
+</div>
+</div>
+<ol class="rules"><li><b>1</b><span><strong>Project rule.</strong> A limit the user chose for future changes.</span></li></ol>
+
+</section>
+<p id="note"></p>
+
+</main>
+<script>
+(function review(valid) {
+  const project = document.querySelector('main').dataset.project;
+  const key = 'simplesdd:reviews:' + project;
+  const cards = [...document.querySelectorAll('article')];
+  const byId = id => document.getElementById(id);
+  const items = cards.map(card => {
+    const text = JSON.parse(card.dataset.snapshot);
+    const id = text.kind + (text.id ? ':id:' + text.id : ':title:' + text.title);
+    return { card, text, id, revision: card.dataset.revision, button: card.querySelector('[data-key]') };
+  });
+  const ids = new Set(items.map(item => item.id));
+  const node = (tag, text, className = '') => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = className;
+    return el;
+  };
+  let saved = new Map();
+  function warn() {
+    byId('note').textContent = 'Browser storage is unavailable or full. Changes may last only until you reload.';
+  }
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify([...saved])); }
+    catch { warn(); }
+  }
+  function read() {
+    try {
+      const entries = JSON.parse(localStorage.getItem(key) || '[]');
+      saved = new Map(entries.filter(([, entry]) => {
+        const text = entry?.text;
+        return text && [text.title, text.summary, text.parent, entry.date, entry.revision].every(s => typeof s === 'string') &&
+          Array.isArray(text.details) && text.details.every(s => typeof s === 'string');
+      }));
+    } catch { warn(); }
+  }
+
+  // Old pages saved dates by content hash. Only an exact match can supply the missing text.
+  function migrate() {
+    const old = 'simplesdd:revisions:' + project;
+    const revisions = (localStorage.getItem(old) || '').split(',').filter(r => /^[0-9a-f]{64}$/.test(r));
+    if (!revisions.length) return;
+    for (const { id, text, revision } of items) {
+      const date = localStorage.getItem('simplesdd:' + revision);
+      if (date && !saved.has(id)) saved.set(id, { revision, text, date });
+    }
+    localStorage.setItem(key, JSON.stringify([...saved]));
+    for (const revision of revisions) localStorage.removeItem('simplesdd:' + revision);
+    localStorage.removeItem(old);
+  }
+
+  // Once a reader has seen a change, reverting the text still calls for a fresh confirmation.
+  function reconcile() {
+    if (!valid) return;
+    let dirty = false;
+    const current = new Map();
+    for (const { id, text, revision } of items) {
+      current.set(id, revision);
+      const legacy = text.kind + ':title:' + text.title;
+      if (text.id && !saved.has(id) && saved.has(legacy)) {
+        saved.set(id, saved.get(legacy));
+        saved.delete(legacy);
+        dirty = true;
+      }
+    }
+    for (const [id, entry] of saved) {
+      if (!entry.changed && current.get(id) !== entry.revision) {
+        entry.changed = true;
+        dirty = true;
+      }
+    }
+    if (dirty) save();
+  }
+
+  // Mark the changed words. Skip matching lines at either end of long detail lists.
+  function compare(container, label, before, after) {
+    if (before === after) return;
+    // Keep separate edits on separate lines, especially in a long constitution.
+    const oldLines = before.split('\n'), newLines = after.split('\n');
+    if (oldLines.length > 1 && oldLines.length === newLines.length) {
+      oldLines.forEach((line, i) => compare(container, label, line, newLines[i]));
+      return;
+    }
+    const words = s => s.split(/(\s+)/);
+    const a = words(before);
+    const b = words(after);
+    let start = 0;
+    while (start < a.length && a[start] === b[start]) start++;
+    let left = a.length, right = b.length;
+    while (left > start && right > start && a[left - 1] === b[right - 1]) { left--; right--; }
+    const p = node('p', '');
+    const prefix = a.slice(0, start).join('').split('\n').at(-1);
+    p.append(node('b', label + ' · '), prefix.replace(/^(\d+\. )\*\*(.+?)\*\*/, '$1$2').replace(/^- /, ''));
+    const removed = a.slice(start, left).join('');
+    const added = b.slice(start, right).join('');
+    const pair = removed && added && removed.length + added.length < 24;
+    const edit = pair ? node('span', '', 'edit') : p;
+    if (removed) edit.append(node('del', removed));
+    if (removed && added) edit.append(' ');
+    if (added) edit.append(node('ins', added));
+    if (pair) p.append(edit);
+    p.append(a.slice(left).join('').split('\n')[0]);
+    container.append(p);
+  }
+  function changes(card, entry, text) {
+    const diff = node('details', '', 'diff');
+    diff.open = true;
+    diff.append(node('summary', 'Changes since you confirmed · ' + entry.date));
+    const old = entry.text;
+    compare(diff, 'Title', old.title, text.title);
+    compare(diff, 'Group', old.parent, text.parent);
+    compare(diff, 'Summary', old.summary, text.summary);
+    compare(diff, 'Details', old.details.join('\n'), text.details.join('\n'));
+    if (diff.childElementCount === 1) diff.append(node('p', 'The text changed and now matches your last confirmation again.'));
+    card.append(diff);
+  }
+  function removal(container, id, { text, date }) {
+    const box = node('details', '', 'removed');
+    box.append(node('summary', 'Removed · ' + text.title));
+    box.append(node('p', 'Last confirmed · ' + date));
+    if (text.parent) box.append(node('p', 'Group · ' + text.parent));
+    box.append(node('p', text.summary), node('p', text.details.join('\n')));
+    const dismiss = node('button', 'Confirm removal');
+    dismiss.onclick = () => {
+      saved.delete(id);
+      save();
+      paint();
+    };
+    box.append(dismiss);
+    container.append(box);
+  }
+
+  // A personal reference copy can reveal edits made outside the guided workflow.
+  // It never writes to the constitution or gives the agent permission to change it.
+  const rulesKey = 'simplesdd:rules:' + project;
+  function watchRules() {
+    const button = byId('watch-rules');
+    if (!button?.dataset) return;
+    const current = button.dataset.rules;
+    const label = byId('watch-label');
+    const notice = byId('rules-notice');
+    const diff = byId('rules-diff');
+    try {
+      const previous = localStorage.getItem(rulesKey);
+      const changed = previous !== null && previous !== current;
+      const same = previous === current;
+      notice.hidden = !changed;
+      diff.replaceChildren();
+      if (current === undefined) {
+        label.textContent = 'Cannot read CONSTITUTION.md. Check the format issues below.';
+        button.hidden = true;
+        return;
+      }
+      if (changed) compare(diff, 'Since your saved copy', previous, current);
+      label.textContent = changed ? 'Review the edits before replacing your saved copy.'
+        : same ? 'This file matches the copy saved in your browser.'
+        : 'Save a copy in this browser to spot future changes.';
+      button.textContent = changed ? 'Remember updated rules' : same ? 'Forget saved copy' : 'Remember these rules';
+      button.onclick = () => {
+        try {
+          if (same) localStorage.removeItem(rulesKey);
+          else localStorage.setItem(rulesKey, current);
+          watchRules();
+        } catch { warn(); }
+      };
+    } catch {
+      label.textContent = 'Browser storage is unavailable. You can still read your rules.';
+      button.hidden = true;
+    }
+  }
+
+  function paint() {
+    const counts = { specs: 0, architecture: 0 };
+    const jumps = new Map();
+    for (const kind of Object.keys(counts)) {
+      byId('review-' + kind)?.replaceChildren();
+    }
+    for (const { id, card, text, revision, button } of items) {
+      const entry = saved.get(id);
+      const changed = entry && (entry.changed || entry.revision !== revision);
+      const confirmed = entry && !changed && button;
+      card.classList.toggle('changed', !!changed);
+      card.classList.toggle('new', !entry);
+      card.querySelector('.diff')?.remove();
+      if (changed) {
+        changes(card, entry, text);
+        if (!jumps.has(text.kind)) {
+          const jump = node('p', 'Changed since confirmation', 'jump');
+          byId('review-' + text.kind).append(jump);
+          jumps.set(text.kind, jump);
+        }
+        const link = node('a', text.title);
+        link.href = '#' + card.id;
+        jumps.get(text.kind).append(link);
+      }
+      if (!button) continue;
+      if (confirmed) counts[text.kind]++;
+      const action = confirmed ? 'Undo confirmation for ' : changed ? 'Confirm changes to ' : 'Confirm ';
+      button.setAttribute('aria-pressed', !!confirmed);
+      button.setAttribute('aria-label', action + text.title);
+      button.title = confirmed ? 'Confirmed by you · ' + entry.date + ' · Click to undo' : action + text.title;
+      button.querySelector('.who').textContent = confirmed ? 'You' : changed ? 'Changed' : 'New';
+      button.onclick = () => {
+        if (confirmed) saved.delete(id);
+        else saved.set(id, { text, revision, date: new Date().toLocaleDateString() });
+        save();
+        paint();
+      };
+    }
+    if (valid) for (const [id, entry] of saved) {
+      if (!ids.has(id) && Object.hasOwn(counts, entry.text.kind)) {
+        removal(byId('review-' + entry.text.kind), id, entry);
+      }
+    }
+    const specs = items.filter(item => item.text.kind === 'specs').length;
+    if (specs) {
+      byId('confirmed').textContent = counts.specs;
+      byId('ring').style.setProperty('--part', 100 * counts.specs / specs + '%');
+    }
+    if (byId('topics-confirmed')) byId('topics-confirmed').textContent = counts.architecture;
+  }
+  read();
+  if (valid) {
+    try { migrate(); } catch { warn(); }
+    reconcile();
+  }
+  paint();
+  watchRules();
+  window.addEventListener('storage', event => {
+    if (event.key === null || event.key === rulesKey) watchRules();
+    if (event.key !== null && event.key !== key) return;
+    read();
+    paint();
+  });
+})(true);
+for (const button of document.querySelectorAll('.command button')) {
+  button.onclick = async () => {
+    const code = button.previousElementSibling;
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      button.textContent = 'Selected';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+  };
+}
+// A spec group folds: its title hides and shows the spec items under it.
+function fold(button, open) {
+  button.setAttribute('aria-expanded', open);
+  document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+}
+for (const button of document.querySelectorAll('.fold')) {
+  button.onclick = () => fold(button, button.getAttribute('aria-expanded') !== 'true');
+}
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const notice = document.getElementById('rules-notice');
+if (notice) notice.onclick = () => show(tabs[2], true);
+function show(tab, focus) {
+  for (const other of tabs) {
+    const on = other === tab;
+    other.setAttribute('aria-selected', on);
+    other.tabIndex = on ? 0 : -1;
+    document.getElementById(other.getAttribute('aria-controls')).hidden = !on;
+  }
+  if (focus) tab.focus();
+}
+tabs.forEach((tab, i) => {
+  tab.onclick = () => show(tab);
+  tab.onkeydown = event => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (step) show(tabs[(i + step + tabs.length) % tabs.length], true);
+  };
+});
+// Links to topics, specs and tabs can also be opened directly.
+function reveal() {
+  const target = document.getElementById(location.hash.slice(1));
+  const tab = tabs.find(t => t.getAttribute('aria-controls') === target?.id);
+  if (tab) return show(tab);
+  if (target?.tagName !== 'ARTICLE') return;
+  show(tabs[target.id.startsWith('a-') ? 1 : 0]);
+  // A spec item in a folded group: open every group above it.
+  for (const list of document.querySelectorAll('.tree[hidden]')) {
+    if (list.contains(target)) fold(document.querySelector('[aria-controls="' + list.id + '"]'), true);
+  }
+  const spec = target.querySelector('.spec');
+  if (spec) spec.open = true;
+  target.scrollIntoView({block:'center'});
+}
+window.addEventListener('hashchange', reveal);
+reveal();
+</script>
+</body></html>
