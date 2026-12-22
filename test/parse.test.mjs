@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { load, parseStamp, parseE2E, parseSpecFile, readTable, splitRow, countSentences } from '../lib/parse.mjs';
+import { load, parseVisual, parseStamp, parseE2E, parseSpecFile, readTable, splitRow, countSentences } from '../lib/parse.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const example = path.join(repo, 'examples', 'invoice-app');
@@ -137,7 +137,7 @@ test('check names a table and a diagram: the dashboard shows neither', (t) => {
     return load(root).problems.map((p) => p.text);
   };
   const table = '| Part | Price |\n| :--- | :--- |\n| Server | 12 € |\n';
-  assert.match(check(`### Details\n${table}`).join(), /^"Hosting" holds a table\. The dashboard shows it as plain characters/);
+  assert.match(check(`### Details\n${table}`).join(), /^"Hosting" holds a table\. The dashboard shows it here as plain characters\. Move it to a visual in `visuals\/`/);
   assert.match(check(`### Chosen by the agent\n${table}`).join(), /holds a table/);
   assert.match(check('### Details\n```mermaid\ngraph LR\n```\n').join(), /holds a diagram/);
   assert.deepEqual(check(`### Details\n- Either a | b.\n\n\`\`\`text\nshopper → shop\n${table}\`\`\`\n`), []);
@@ -280,4 +280,58 @@ test('malformed, repeated and duplicate IDs cannot share a confirmation', (t) =>
   assert.equal(data.problems.filter(p => p.text.includes('Write one ID')).length, 2);
   assert.ok(data.architecture.every(b => b.id === null));
   assert.equal(data.features.filter(f => f.id === null).length, 2);
+});
+
+test('a visual names what it explains and holds its pictures as data', (t) => {
+  const { visuals, problems } = load(path.join(repo, 'examples', 'sample'));
+  assert.deepEqual(problems, []);
+  assert.deepEqual(visuals.map((v) => [v.file, v.title, v.id]), [['animation.md', 'Visual with an animation', 'visual-with-an-animation'], ['table.md', 'Visual with a table', 'visual-with-a-table']]);
+  assert.deepEqual(visuals[0].explains, [{ title: 'Spec item C', kind: 'specs', index: 3 }, { title: 'Architecture topic', kind: 'architecture', index: 0 }]);
+  assert.deepEqual(Object.keys(visuals[0].pictures), ['step-1.svg', 'step-2.svg', 'step-3.svg']);
+  assert.match(Buffer.from(visuals[0].pictures['step-1.svg'].data, 'base64').toString(), /^<svg xmlns=/);
+  // An example in a code block is no title, no ID and no link.
+  const guide = parseVisual('# Real\n\nExplains: One\n\n```markdown\n# Not a title\nExplains: Two\n```\n');
+  assert.deepEqual([guide.title, guide.explains.map((e) => e.title), guide.body.length], ['Real', ['One'], 4]);
+  // Git may change the line ends of an SVG. The picture stays the same.
+  const root = project(t, 'sample');
+  const file = path.join(root, 'simplesdd', 'visuals', 'step-1.svg');
+  const lf = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const data = () => load(root).visuals[0].pictures['step-1.svg'].data;
+  fs.writeFileSync(file, lf);
+  const before = data();
+  fs.writeFileSync(file, lf.replace(/\n/g, '\r\n'));
+  assert.equal(data(), before);
+});
+
+test('check names what is wrong with a visual', (t) => {
+  const root = project(t, 'pet-store');
+  const folder = path.join(root, 'simplesdd', 'visuals');
+  const check = (text) => {
+    fs.writeFileSync(path.join(folder, 'one-bag.md'), text);
+    return load(root).problems.map((p) => `${p.level} ${p.where} ${p.text}`).join('\n');
+  };
+  const good = '# Bag\n<!-- id: bag -->\n\nExplains: Store pickup\n\n';
+  assert.equal(check(`${good}- One bag.\n`), '');
+  assert.match(check('Explains: Store pickup\n\n- One bag.\n'), /^error visuals\/one-bag\.md The visual has no title/);
+  assert.match(check('# Bag\n\n- One bag.\n'), /"Bag" explains no spec/);
+  assert.match(check(good), /"Bag" shows nothing/);
+  assert.match(check(`${good}Explains: Store Pickup\n\n- a\n`), /error visuals\/one-bag\.md:6 "Bag" explains "Store Pickup", but no spec/);
+  assert.match(check(`${good}Explains: Store pickup\n\n- a\n`), /names "Store pickup" twice/);
+  assert.match(check(`${good}\`\`\`mermaid\ngraph LR\n\`\`\`\n`), /a language that the dashboard does not draw/);
+  assert.match(check(`${good}\`\`\`\na → b\n`), /the code block has no end/);
+  // Only a picture that stands in the folder itself is read.
+  assert.match(check(`${good}![A](missing.svg)\n`), /the picture visuals\/missing\.svg does not exist/);
+  for (const file of ['../CONSTITUTION.md', 'https://example.com/a.png', 'C:\\a.png']) assert.match(check(`${good}![A](${file})\n`), /must stand in `visuals\/`/, file);
+  fs.writeFileSync(path.join(folder, 'a.html'), '<p>');
+  assert.match(check(`${good}![A](a.html)\n`), /is no picture that a browser shows/);
+  fs.writeFileSync(path.join(folder, 'a.svg'), '<svg viewBox="0 0 1 1"></svg>');
+  assert.match(check(`${good}![](a.svg)\n`), /say in a few words what the picture shows[\s\S]*does not show in a browser without `xmlns/);
+  assert.match(check(`${good}- One bag.\n`), /warning visuals\/a\.svg No visual shows this picture/);
+  // A name in other letters opens on Windows only.
+  assert.match(check(`${good}![A](A.svg)\n`), /the picture visuals\/A\.svg does not exist\. Write its name with the same capital and small letters/);
+  assert.match(check(`${good}![A](constructor)\n`), /is no picture that a browser shows/);
+  assert.deepEqual(Object.keys(load(root).visuals[0].pictures), []);
+  // A table that the dashboard cannot draw.
+  for (const rows of ['| Who | Can |\n| Owner | all |', 'Who | Can\n--- | ---\nOwner | all']) assert.match(check(`${good}${rows}\n`), /a table shows as plain characters/, rows);
+  for (const rows of ['| Who | Can |\n| --- | --- |\n| Owner | all |\n| Seller | – |', '```\n| a\n```', '- One | two']) assert.doesNotMatch(check(`${good}${rows}\n`), /plain characters/, rows);
 });

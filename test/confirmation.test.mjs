@@ -8,6 +8,9 @@ import { load } from '../lib/parse.mjs';
 
 const example = fileURLToPath(new URL('../examples/pet-store', import.meta.url));
 
+// Pet Store without its visual: these tests count the cards of specs and topics.
+const plain = () => ({ ...load(example), visuals: [] });
+
 // Run the actual inline script over the same browser storage across dashboard builds.
 function openPage(storage, data, project = 'shop') {
   const html = render(data, { project });
@@ -30,7 +33,15 @@ function openPage(storage, data, project = 'shop') {
       const who = {};
       const button = source.includes('<button data-key=') ? { ...element('button'), querySelector: () => who } : null;
       const card = { ...element('article'), id, dataset: { revision, snapshot: decode(snapshot), older: source.match(/data-older="([^"]*)"/)?.[1] }, button, who };
-      card.querySelector = s => s === '[data-key]' ? button : card.children.length ? { remove: () => card.replaceChildren() } : null;
+      card.dataset.explains = source.match(/data-explains="([^"]*)"/)?.[1];
+      const pictures = [...source.matchAll(/<img src="([^"]*)"/g)].map(([, src]) => ({ src }));
+      card.marks = [...source.matchAll(/data-card="([^"]*)"/g)].map(([, id]) => ({ ...element('li'), dataset: { card: id } }));
+      card.rows = [...source.matchAll(/<tr data-row="([^"]*)">(.*?)<\/tr>/g)].map(([, row, cells]) => ({
+        dataset: { row: decode(row) },
+        cells: cells.match(/<t[hd]/g).map(() => ({ ...element('td'), prepend(...els) { this.children.unshift(...els); } })),
+      }));
+      card.querySelector = () => button;
+      card.querySelectorAll = s => s === '[data-card]' ? card.marks : s === '.show img' ? pictures : s === '.show tr' ? card.rows : card.children.length ? [{ remove: () => card.replaceChildren() }] : [];
       return card;
     });
   const document = {
@@ -77,7 +88,7 @@ test('only the reader can set or replace the local copy of the project rules', (
 
 test('changing, reverting or removing a confirmed spec keeps the last text for review', () => {
   const storage = new Map();
-  const data = load(example);
+  const data = plain();
   const initial = openPage(storage, data);
   for (const card of initial.cards) card.button.onclick();
   assert.equal(initial.panels.get('confirmed').textContent, 4);
@@ -92,10 +103,10 @@ test('changing, reverting or removing a confirmed spec keeps the last text for r
   assert.match(diff.find(n => n.tag === 'ins').textContent, /48/);
   const removed = after.panels.get('review-specs').children.find(n => n.className === 'removed');
   assert.match(removed.children[0].textContent, /^Removed/);
-  const reverted = openPage(storage, load(example));
+  const reverted = openPage(storage, plain());
   assert.deepEqual(reverted.cards.map(c => c.who.textContent), ['You', 'Changed', 'Changed', 'You', 'You', 'You']);
   reverted.cards[1].button.onclick();
-  assert.equal(openPage(storage, load(example)).cards[1].who.textContent, 'You');
+  assert.equal(openPage(storage, plain()).cards[1].who.textContent, 'You');
 });
 
 test('a change in what the agent chose asks for a new confirmation and shows both texts', () => {
@@ -139,7 +150,7 @@ test('a confirmation from before the list of choices still counts, and the new l
 
 test('a confirmation from an older dashboard, which counted the parent, still counts for the same text', () => {
   const storage = new Map();
-  const data = load(example);
+  const data = plain();
   for (const card of openPage(storage, data).cards) card.button.onclick();
   const key = 'simplesdd:reviews:shop';
   const saved = JSON.parse(storage.get(key));
@@ -150,7 +161,7 @@ test('a confirmation from an older dashboard, which counted the parent, still co
   assert.deepEqual(openPage(storage, data).cards.map((c) => c.who.textContent), ['You', 'Changed', 'You', 'You', 'You', 'You']);
   // A format error elsewhere does not call the same text changed.
   storage.set(key, JSON.stringify(saved));
-  const broken = { ...load(example), problems: [{ level: 'error', where: 'specs/INDEX.md:9', text: 'A bad row.' }] };
+  const broken = { ...plain(), problems: [{ level: 'error', where: 'specs/INDEX.md:9', text: 'A bad row.' }] };
   assert.deepEqual(openPage(storage, broken).cards.map((c) => c.who.textContent), Array(6).fill('You'));
 });
 
@@ -168,7 +179,7 @@ test('the oldest dates find a spec with a parent too', () => {
 
 test('architecture topics have their own confirmations, track renames by ID and allow removal review', () => {
   const storage = new Map();
-  const data = load(example);
+  const data = plain();
   const topic = data.architecture[0];
   data.architecture = [topic];
   topic.title = data.features[1].title;
@@ -283,4 +294,180 @@ test('an unrelated project or a broken index cannot discard valid confirmations'
   assert.equal(openPage(storage, data).cards[0].who.textContent, 'You');
   const empty = openPage(storage, { ...data, features: [] });
   assert.equal(empty.panels.get('review-specs').children[0].className, 'removed');
+});
+
+test('one click on a visual confirms the specs it explains, and an undo takes back only that', () => {
+  const storage = new Map();
+  const data = load(example);
+  const state = () => openPage(storage, data).cards.map((c) => c.who.textContent).join(' ');
+  const click = (i) => openPage(storage, data).cards[i].button.onclick();
+  // The cards: the group, Pet food filters, Store pickup, Low stock alerts, two topics, the visual.
+  assert.equal(state(), 'New New New New New New New');
+  click(6);
+  assert.equal(state(), 'New New You You New New You');
+  const page = openPage(storage, data);
+  assert.equal(page.panels.get('confirmed').textContent, 2);
+  assert.equal(page.panels.get('visuals-confirmed').textContent, 1);
+  assert.deepEqual(page.cards[6].marks.map((m) => [m.dataset.card, m.classList.ok, m.classList.stale]), [['s-2', true, false], ['s-3', true, false]]);
+  click(6);
+  assert.equal(state(), 'New New New New New New New');
+  // A spec that the reader confirmed alone stays confirmed.
+  click(2);
+  click(6);
+  click(6);
+  assert.equal(state(), 'New New You New New New New');
+  // The visual is confirmed only together with everything it explains.
+  click(6);
+  click(3);
+  assert.equal(state(), 'New New You New New New New');
+});
+
+test('a change in a spec asks for the visual again, shows the change there and one click confirms both', () => {
+  const storage = new Map();
+  const data = load(example);
+  openPage(storage, data).cards[6].button.onclick();
+  data.features[2].summary = ['Pickup takes 48 hours.'];
+  const page = openPage(storage, data);
+  assert.deepEqual([2, 3, 6].map((i) => page.cards[i].who.textContent), ['Changed', 'You', 'Changed']);
+  assert.match(page.cards[6].children[0].children[0].textContent, /^Store pickup · Changes since you confirmed/);
+  assert.equal(page.cards[6].children.length, 1);
+  assert.equal(page.cards[6].marks[0].classList.stale, true);
+  page.cards[6].button.onclick();
+  assert.deepEqual([2, 3, 6].map((i) => openPage(storage, data).cards[i].who.textContent), ['You', 'You', 'You']);
+});
+
+test('a changed table and a changed picture ask for a new confirmation and show what was there', () => {
+  const storage = new Map();
+  const data = load(fileURLToPath(new URL('../examples/sample', import.meta.url)));
+  for (const i of [5, 6]) openPage(storage, data).cards[i].button.onclick();
+  const [animation, table] = data.visuals;
+  table.body = table.body.map((line) => line.replace('up to 5 a day', 'up to 9 a day'));
+  const { data: old } = animation.pictures['step-2.svg'];
+  animation.pictures['step-2.svg'] = { type: 'image/png', data: 'AAAA' };
+  const { cards } = openPage(storage, data);
+  assert.deepEqual([3, 5, 6].map((i) => cards[i].who.textContent), ['You', 'Changed', 'Changed']);
+  const [, name, figure] = cards[5].children[0].children;
+  assert.equal(name.textContent, 'Picture 2 before');
+  assert.equal(cards[5].children[0].open, true);
+  assert.equal(figure.children[0].src, `data:image/svg+xml;base64,${old}`);
+  const [, line] = cards[6].children[0].children;
+  assert.deepEqual(line.children.flatMap((n) => n.className === 'edit' ? n.children : n).filter((n) => ['del', 'ins'].includes(n.tag)).map((n) => n.textContent), ['5', '9']);
+  // The table itself shows what stood in the cell.
+  assert.deepEqual(cards[6].rows.map((row) => row.cells.map((cell) => cell.children[0]?.textContent ?? '')), [['', '', ''], ['', '', ''], ['', '', ''], ['', '', 'up to 5 a day']]);
+  // A deleted visual shows as removed, and its specs keep their confirmation.
+  data.visuals = [animation];
+  const page = openPage(storage, data);
+  assert.equal(page.panels.get('review-visuals').children.find((n) => n.className === 'removed').children[0].textContent, 'Removed · Visual with a table');
+  assert.equal(page.cards[1].who.textContent, 'You');
+});
+
+test('an undo on one visual leaves what another confirmed visual explains', () => {
+  const storage = new Map();
+  const data = load(example);
+  data.visuals.push({ ...data.visuals[0], id: 'second', title: 'Second', explains: [data.visuals[0].explains[0]] });
+  const state = () => openPage(storage, data).cards.map((c) => c.who.textContent).join(' ');
+  const click = (i) => openPage(storage, data).cards[i].button.onclick();
+  assert.equal(openPage(storage, data).panels.get('quicker').hidden, false);
+  click(6);
+  click(7);
+  assert.equal(state(), 'New New You You New New You You');
+  assert.equal(openPage(storage, data).panels.get('quicker').hidden, true);
+  click(6);
+  assert.equal(state(), 'New New You New New New New You');
+  click(7);
+  assert.equal(state(), 'New New New New New New New New');
+});
+
+test('an undo after a wrong click brings back the change that waited', () => {
+  const storage = new Map();
+  const data = load(example);
+  openPage(storage, data).cards[6].button.onclick();
+  data.features[2].summary = ['Pickup takes 48 hours.'];
+  for (const i of [2, 6]) {
+    openPage(storage, data).cards[i].button.onclick();
+    openPage(storage, data).cards[i].button.onclick();
+    const { cards } = openPage(storage, data);
+    assert.deepEqual([2, 3, 6].map((n) => cards[n].who.textContent), ['Changed', 'You', 'Changed']);
+    assert.match(JSON.stringify(cards[2].children[0].children[1].children), /24 hours/);
+  }
+});
+
+test('a new line and a removed line show alone: the lines around them did not change', () => {
+  const storage = new Map();
+  const data = plain();
+  const details = ['- One', '- Two', '- Three', '- Four'];
+  data.features[2].details = details;
+  openPage(storage, data).cards[2].button.onclick();
+  data.features[2].details = ['- One', '- New', '- Two', '- Four'];
+  const { cards } = openPage(storage, data);
+  const lines = cards[2].children[0].children.slice(1).map((p) => p.children.filter((n) => n.tag).slice(1).map((n) => [n.tag, n.textContent]));
+  assert.deepEqual(lines, [[['ins', '- New']], [['del', '- Three']]]);
+});
+
+test('a mark that moves to another column and new words under a picture ask for a new confirmation', () => {
+  const storage = new Map();
+  const data = load(fileURLToPath(new URL('../examples/sample', import.meta.url)));
+  const [animation, table] = data.visuals;
+  table.body = table.body.map((line) => line.replace('| – | up to 5 a day |', '| ✓ | |'));
+  for (const i of [5, 6]) openPage(storage, data).cards[i].button.onclick();
+  table.body = table.body.map((line) => line.replace('| ✓ | |', '| | ✓ |'));
+  animation.body = animation.body.map((line) => line.replace('![Third step]', '![Nobody arrives]'));
+  const { cards } = openPage(storage, data);
+  assert.deepEqual([5, 6].map((i) => cards[i].who.textContent), ['Changed', 'Changed']);
+  assert.deepEqual(cards[6].rows[3].cells.map((cell) => cell.children[0]?.textContent ?? ''), ['', '✓', '–']);
+});
+
+test('the change view of a table compares a row with the same row', () => {
+  const storage = new Map();
+  const data = load(fileURLToPath(new URL('../examples/sample', import.meta.url)));
+  const table = data.visuals[1];
+  const head = ['| | Lab | Doctor |', '| :--- | :--- | :--- |'];
+  table.body = [...head, '| See own forms | – | ✓ |', '| See statistics | – | ✓ |', '| Delete own forms | – | – |'];
+  openPage(storage, data).cards[6].button.onclick();
+  table.body = [...head, '| See all forms | ✓ | ✓ |', '| Delete own forms | – | ✓ |', '| See statistics | ✓ | ✓ |'];
+  const text = (n) => (n.tag === 'del' ? `[-${n.textContent}-]` : n.tag === 'ins' ? `[+${n.textContent}+]` : typeof n === 'string' ? n : n.className === 'edit' ? n.children.map(text).join('') : '');
+  const lines = openPage(storage, data).cards[6].children[0].children.slice(1).map((p) => p.children.map(text).join(''));
+  assert.ok(lines.every((line) => !/statistics.*forms|forms.*statistics/.test(line)), lines.join('\n'));
+});
+
+test('a new visual shows the change of a spec that the reader confirmed before', () => {
+  const storage = new Map();
+  const data = load(example);
+  openPage(storage, data).cards[2].button.onclick();
+  data.features[2].summary = ['Pickup takes 48 hours.'];
+  const { cards } = openPage(storage, data);
+  assert.equal(cards[6].who.textContent, 'New');
+  assert.match(cards[6].children[0].children[0].textContent, /^Store pickup · Changes since you confirmed/);
+});
+
+test('a full browser storage drops old pictures and keeps every confirmation', () => {
+  const data = load(fileURLToPath(new URL('../examples/sample', import.meta.url)));
+  const confirm = (storage) => {
+    for (const i of [5, 1]) openPage(storage, data).cards[i].button.onclick();
+    return [...storage.values()].join('');
+  };
+  const all = confirm(new Map());
+  assert.match(all, /data:image/);
+  const storage = new Map();
+  const set = storage.set.bind(storage);
+  storage.set = (key, value) => {
+    if (value.length > all.length - 1000) throw new Error('full');
+    return set(key, value);
+  };
+  assert.doesNotMatch(confirm(storage), /data:image/);
+  const { cards, panels } = openPage(storage, data);
+  assert.deepEqual([1, 3, 5].map((i) => cards[i].who.textContent), ['You', 'You', 'You']);
+  assert.equal(panels.get('note')?.textContent, undefined);
+});
+
+test('a visual that gets an ID keeps its confirmation and its undo', () => {
+  const storage = new Map();
+  const data = load(example);
+  const { id } = data.visuals[0];
+  data.visuals[0].id = null;
+  openPage(storage, data).cards[6].button.onclick();
+  data.visuals[0].id = id;
+  assert.equal(openPage(storage, data).cards[6].who.textContent, 'You');
+  openPage(storage, data).cards[6].button.onclick();
+  assert.deepEqual([2, 3, 6].map((i) => openPage(storage, data).cards[i].who.textContent), ['New', 'New', 'New']);
 });

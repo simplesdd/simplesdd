@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sample project · SimpleSDD</title>
 <style>
+html{scrollbar-gutter:stable}
 :root{color-scheme:light;--bg:#f6f8f8;--card:white;--ink:#132e32;--muted:#55666d;--line:#dce4e5;--guide:#c7d4d7;--good:#087354;--mint:#e2f5ee;--brand:#3353c5;--amber:#914407;--tick:#687078;--disc:#edf0f1;--m1:#3f5fd0;--m2:#8b5cf6;--m3:#d97706;--m4:#d6457a;--m5:#0e9aa7;--m0:#8a979b}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101819;--card:#192526;--ink:#edf8f7;--muted:#aec2c3;--line:#344546;--guide:#456061;--good:#79e3bc;--mint:#153f35;--brand:#a7bcff;--amber:#fed192;--tick:#bcc0c3;--disc:#303839;--m1:#8fa6ff;--m2:#b79bff;--m3:#f2a93b;--m4:#f07aa5;--m5:#4fc7d3;--m0:#6f8083}}
 *{box-sizing:border-box}
@@ -43,31 +44,33 @@ main:has(#tab-constitution[aria-selected=true]) #rules-notice{display:none}
 .guide{margin:16px 0 4px;color:var(--muted)}
 .guide b{color:var(--ink)}
 .guide p{margin:4px 0}
+.guide a{color:var(--brand);font-weight:600}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;margin:16px 0}
 .actions section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:15px;min-width:0}
 .command{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 10px}
 .command code{color:var(--ink);user-select:all;min-width:0}
 .command button{font:600 13px system-ui;color:var(--brand);padding:6px 8px;border:0;border-radius:6px;background:var(--card)}
 .command button:hover{color:var(--good)}
-.topics{display:grid;gap:12px;margin-top:12px}
+.topics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 .again{display:none}
 .new .who{color:var(--muted);font-size:12px;font-weight:500}
 .changed{border-color:var(--amber);background:#fff8dc}
-.changed .tick{display:none}
-.changed .again{display:block}
+.changed>button .tick{display:none}
+.changed>button .again{display:block}
 .changed>button svg{color:var(--amber);fill:transparent;opacity:1}
 .changed .who{color:var(--amber)}
 .diff{margin:0 20px 16px 46px;font-size:15px}
 .diff summary,.removed summary{font-weight:600;color:var(--amber)}
 .diff p,.removed p{white-space:pre-wrap;margin:6px 0}
 .diff ins{color:var(--good);background:var(--mint);font-weight:600}
-.diff del{color:#982b35;background:#fce1df}
+.diff del,.was{color:#982b35;background:#fce1df}
+.was+*,td:has(.was),th:has(.was){font-weight:600}
 .diff .edit{display:inline-block}
 .removed{margin-top:12px;border:1px dashed var(--amber);padding:12px 18px;border-radius:14px}
 .removed button{font:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:5px 12px}
-.jump{font-size:14px;margin:12px 0 0}
-.jump a{display:inline-block;color:var(--brand);margin:0 0 0 12px}
-@media(prefers-color-scheme:dark){.changed{background:#332c19}.diff del{background:#5b2b30;color:#ffd9de}}
+.jump{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:12px 0 0}
+.jump a{color:var(--brand)}
+@media(prefers-color-scheme:dark){.changed{background:#332c19}.diff del,.was{background:#5b2b30;color:#ffd9de}}
 .tree{list-style:none;padding:0;margin:0;--step:42px}
 .tree li{position:relative;padding-top:12px}
 .tree .tree{padding-left:var(--step)}
@@ -108,6 +111,44 @@ ol>.sub{list-style:disc;counter-increment:list-item 0}
 ul>.step,ol>.step{list-style:none}
 .body li{padding-top:0;margin-bottom:4px}
 .body .sub{margin-left:18px}
+.chain p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin:0 0 9px}
+.chain em{display:flex;align-items:center;gap:9px;font-style:normal;min-width:0}
+.chain span{border:1px solid var(--guide);border-radius:9px;background:var(--card);color:var(--ink);padding:4px 11px}
+.chain i{font-style:normal;color:var(--muted)}
+.seen{display:inline-flex;align-items:center;gap:5px;color:var(--brand);font-weight:600;text-decoration:none}
+.seen:hover,.explains a:hover{text-decoration:underline}
+.visual{padding:0 22px 18px}
+.visual .head{padding:16px 92px 12px 0}
+.visual>button{right:18px}
+.show>*{margin:0 0 12px}
+.show ul,.show ol{padding-left:22px}
+.show .chain span{padding:9px 15px}
+.table{overflow-x:auto;overflow-wrap:normal}
+table{border-collapse:collapse;width:100%}
+.table th,.table td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+.table tr>:first-child{padding-left:0}
+.table thead th{color:var(--muted);font-size:14px}
+.table tbody th{font-weight:600}
+.table .yes{color:var(--good);font-weight:700}
+.table .no{color:var(--tick)}
+figure{background:white;color:#132e32;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;overflow-x:auto}
+figure img{max-width:100%;height:auto;vertical-align:top}
+figcaption{min-height:1.5em;margin:10px 0}
+.steps button{min-width:104px;font:600 14px system-ui;color:#3353c5;background:#f6f8f8;border:1px solid #dce4e5;border-radius:8px;padding:7px 13px}
+.steps .on{background:linear-gradient(90deg,#dfe5fb calc(var(--at,0)*100%),transparent 0) #f6f8f8}
+.steps small{color:#55666d;font-weight:500}
+.explains{list-style:none;display:flex;flex-wrap:wrap;gap:7px 18px;margin:0;padding:0;font-size:15px}
+.explains li{display:flex;align-items:center;gap:7px}
+.explains a{display:flex;align-items:center;gap:7px;color:var(--brand);text-decoration:none}
+.explains svg{flex:none;width:20px;height:20px;fill:var(--disc);color:var(--tick)}
+.explains .ok svg{fill:var(--good);color:var(--card)}
+.explains .stale svg{fill:none;color:var(--amber)}
+.explains .stale .tick{display:none}
+.explains .stale .again{display:block}
+.visual .files b{color:var(--ink);font-weight:600}
+.visual .files ul{margin:2px 0 8px;padding-left:19px}
+.visual .diff{margin:14px 0 0}
+.diff figure{margin:6px 0;opacity:.75}
 .files{margin-top:12px}
 .files summary{width:fit-content}
 article>button{position:absolute;right:13px;top:10px;padding:3px;background:none;border:0;display:flex;align-items:center;gap:7px;font:600 14px system-ui;color:var(--good);border-radius:24px}
@@ -135,6 +176,9 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   .title{display:block;font-size:17px;margin-right:49px}.area,.count{margin:3px 0 0;font-size:12px}
   .teaser,.chosen,.body{font-size:15px}.teaser{margin-top:10px}.title+.teaser{margin-top:20px}
   .body,aside{margin:0 14px 14px 30px}.body{padding-left:9px}
+  .visual{padding:0 14px 14px}.visual>button{right:7px}.visual .head{padding:13px 62px 24px 0}.visual .title{margin-right:0}
+  figure{padding:8px}
+  .table th,.table td{padding:7px 8px;font-size:14px}
   article>button{right:7px;top:5px;flex-direction:column-reverse;gap:0;min-width:44px;min-height:44px;font-size:12px}
   article>button svg{width:34px;height:34px}
 }
@@ -150,11 +194,13 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   </div></div>
 <div class="tabs" role="tablist" aria-label="Dashboard">
   <button role="tab" id="tab-specs" aria-controls="specs" aria-selected="true">Specs</button>
+  <button role="tab" id="tab-visuals" aria-controls="visuals" aria-selected="false" tabindex="-1">Visuals</button>
   <button role="tab" id="tab-architecture" aria-controls="architecture" aria-selected="false" tabindex="-1">Architecture</button>
   <button role="tab" id="tab-constitution" aria-controls="constitution" aria-selected="false" tabindex="-1">Constitution</button>
 </div>
 <button id="rules-notice" hidden>Project rules changed · Review the changes</button>
 <section id="specs" role="tabpanel" aria-labelledby="tab-specs">
+<p class="guide" id="quicker"><a href="#visuals">2 visuals</a> confirm 3 of these specs, one click each</p>
 <div id="review-specs"></div>
 <ul class="tree"><li><article id="s-0" data-revision="737c626aa4f4f3686812696841f507e64c52b4cd24be806ec8a94b8994ddd73e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-group&quot;,&quot;title&quot;:&quot;Spec group&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Spec group description&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
     <div class="head">
@@ -175,7 +221,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <span class="title" id="name-1">Spec item A</span>
         <span class="teaser">Spec item description</span>
         <div class="chosen"><b>Chosen by the agent</b><ul><li>A choice of the agent</li><li>One more choice of the agent</li></ul></div>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/a.spec.ts">✓ E2E</span></span>
+        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/a.spec.ts">✓ E2E</span><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Visual with a table</a></span>
       </summary>
       <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
         <details class="files"><summary>Files</summary>specs/area.md · src/a/ · e2e/a.spec.ts</details>
@@ -196,7 +242,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <span class="title" id="name-2">Spec item B</span>
         <span class="teaser">Spec item description</span>
         <div class="chosen"><b>Chosen by the agent</b><ul><li>A choice of the agent</li><li>One more choice of the agent</li></ul></div>
-        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/b.spec.ts">✓ E2E</span></span>
+        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/b.spec.ts">✓ E2E</span><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Visual with a table</a></span>
       </summary>
       <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
         <details class="files"><summary>Files</summary>specs/area.md · src/b/ · e2e/b.spec.ts</details>
@@ -216,7 +262,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       <summary>
         <span class="title" id="name-3">Spec item C</span>
         <span class="teaser">Spec item description</span>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e">No E2E</span></span>
+        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e">No E2E</span><a class="seen" href="#v-0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Visual with an animation</a></span>
       </summary>
       <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
         <details class="files"><summary>Files</summary>specs/area.md · src/c/</details>
@@ -240,12 +286,60 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       <summary>
         <span class="title" id="name-topic-0">Architecture topic</span>
         <span class="teaser">Architecture topic description</span>
+        <span class="meta"><a class="seen" href="#v-0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Visual with an animation</a></span>
       </summary>
       <div class="body"><ul><li>A detail of the architecture topic</li><li>One more detail of the architecture topic</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
     <button data-key="4fbeec00d2570267d0e3df8273d08f66d5e613e8728417bae1b4064841876020" aria-label="Confirm Architecture topic" aria-pressed="false" title="Confirm Architecture topic">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></div>
+</section>
+<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden>
+<p class="guide">Visuals confirmed · <b id="visuals-confirmed">0</b> of 2</p>
+<div id="review-visuals"></div>
+<div class="topics"><article id="v-0" data-revision="7b3247a7befc9dc97f2c19c840445075278693eb8f4f38adb94edc3808464653" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;visual-with-an-animation&quot;,&quot;title&quot;:&quot;Visual with an animation&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;First step&quot;,&quot;Second step&quot;,&quot;Third step&quot;],&quot;explains&quot;:[&quot;Architecture topic&quot;,&quot;Spec item C&quot;],&quot;prints&quot;:[&quot;651ee47571219a2f7586263264128b47dd4e8fcf2b5505493037acbfe112612d&quot;,&quot;511ea81e108826d292e2c384e1f6d44a93b47dcf35caff57316800297ac8326e&quot;,&quot;db52363533dd03317b53899c0464d6d78ac13d6b8438b7b6c5e1ede3309ee43a&quot;]}" class="visual" data-explains="s-3 a-topic-0" aria-labelledby="name-v-0">
+    <div class="head"><span class="title" id="name-v-0">Visual with an animation</span></div>
+    <div class="show"><figure class="steps"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgODIiIHdpZHRoPSI1MjAiIGhlaWdodD0iODIiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI4MCIgcng9IjE0IiBmaWxsPSIjZTJmNWVlIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjcxIiB5PSI0NyIgZmlsbD0iIzA4NzM1NCI+UGxhY2UgQTwvdGV4dD4KICA8cmVjdCB4PSIxOTAiIHk9IjEiIHdpZHRoPSIxNDAiIGhlaWdodD0iODAiIHJ4PSIxNCIgZmlsbD0id2hpdGUiIHN0cm9rZT0iI2M3ZDRkNyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMjYwIiB5PSI0NyIgZmlsbD0iIzU1NjY2ZCI+UGxhY2UgQjwvdGV4dD4KICA8cGF0aCBkPSJNMTQ4IDQxaDM1bS05LThsOSA4LTkgOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzdkNGQ3IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHJlY3QgeD0iMzc5IiB5PSIxIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjgwIiByeD0iMTQiIGZpbGw9IndoaXRlIiBzdHJva2U9IiNjN2Q0ZDciIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjQ0OSIgeT0iNDciIGZpbGw9IiM1NTY2NmQiPlBsYWNlIEM8L3RleHQ+CiAgPHBhdGggZD0iTTMzNyA0MWgzNW0tOS04bDkgOC05IDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M3ZDRkNyIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K" alt="First step" hidden><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgODIiIHdpZHRoPSI1MjAiIGhlaWdodD0iODIiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI4MCIgcng9IjE0IiBmaWxsPSIjZTJmNWVlIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjcxIiB5PSI0NyIgZmlsbD0iIzA4NzM1NCI+UGxhY2UgQTwvdGV4dD4KICA8cmVjdCB4PSIxOTAiIHk9IjEiIHdpZHRoPSIxNDAiIGhlaWdodD0iODAiIHJ4PSIxNCIgZmlsbD0iI2UyZjVlZSIgc3Ryb2tlPSIjMDg3MzU0IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSIyNjAiIHk9IjQ3IiBmaWxsPSIjMDg3MzU0Ij5QbGFjZSBCPC90ZXh0PgogIDxwYXRoIGQ9Ik0xNDggNDFoMzVtLTktOGw5IDgtOSA4IiBmaWxsPSJub25lIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cmVjdCB4PSIzNzkiIHk9IjEiIHdpZHRoPSIxNDAiIGhlaWdodD0iODAiIHJ4PSIxNCIgZmlsbD0id2hpdGUiIHN0cm9rZT0iI2M3ZDRkNyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iNDQ5IiB5PSI0NyIgZmlsbD0iIzU1NjY2ZCI+UGxhY2UgQzwvdGV4dD4KICA8cGF0aCBkPSJNMzM3IDQxaDM1bS05LThsOSA4LTkgOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzdkNGQ3IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" alt="Second step" hidden><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgODIiIHdpZHRoPSI1MjAiIGhlaWdodD0iODIiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI4MCIgcng9IjE0IiBmaWxsPSIjZTJmNWVlIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjcxIiB5PSI0NyIgZmlsbD0iIzA4NzM1NCI+UGxhY2UgQTwvdGV4dD4KICA8cmVjdCB4PSIxOTAiIHk9IjEiIHdpZHRoPSIxNDAiIGhlaWdodD0iODAiIHJ4PSIxNCIgZmlsbD0iI2UyZjVlZSIgc3Ryb2tlPSIjMDg3MzU0IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSIyNjAiIHk9IjQ3IiBmaWxsPSIjMDg3MzU0Ij5QbGFjZSBCPC90ZXh0PgogIDxwYXRoIGQ9Ik0xNDggNDFoMzVtLTktOGw5IDgtOSA4IiBmaWxsPSJub25lIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cmVjdCB4PSIzNzkiIHk9IjEiIHdpZHRoPSIxNDAiIGhlaWdodD0iODAiIHJ4PSIxNCIgZmlsbD0iI2UyZjVlZSIgc3Ryb2tlPSIjMDg3MzU0IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSI0NDkiIHk9IjQ3IiBmaWxsPSIjMDg3MzU0Ij5QbGFjZSBDPC90ZXh0PgogIDxwYXRoIGQ9Ik0zMzcgNDFoMzVtLTktOGw5IDgtOSA4IiBmaWxsPSJub25lIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" alt="Third step"><figcaption>Third step</figcaption><button><span>Play</span> <small>5 s</small></button></figure></div>
+    <ul class="explains"><li>Confirms</li><li data-card="s-3"><a href="#s-3"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>Spec item C</a></li><li data-card="a-topic-0"><a href="#a-topic-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>Architecture topic</a></li></ul>
+    <button data-key="7b3247a7befc9dc97f2c19c840445075278693eb8f4f38adb94edc3808464653" aria-label="Confirm Visual with an animation and what it explains" aria-pressed="false" title="Confirm Visual with an animation and what it explains">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article>
+<article id="v-1" data-revision="02f8ee65fe57eb552756bc59ac4c367a517b29d58dd4e981654ff6469269e262" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;visual-with-a-table&quot;,&quot;title&quot;:&quot;Visual with a table&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;– · Person A · Person B&quot;,&quot;First thing to do · ✓ · –&quot;,&quot;Second thing to do · ✓ · ✓&quot;,&quot;Third thing to do · – · up to 5 a day&quot;],&quot;explains&quot;:[&quot;Spec item A&quot;,&quot;Spec item B&quot;],&quot;prints&quot;:[]}" class="visual" data-explains="s-1 s-2" aria-labelledby="name-v-1">
+    <div class="head"><span class="title" id="name-v-1">Visual with a table</span></div>
+    <div class="show"><div class="table"><table><thead><tr data-row="– · Person A · Person B"><th class="no"></th><th>Person A</th><th>Person B</th></tr></thead><tbody><tr data-row="First thing to do · ✓ · –"><th>First thing to do</th><td class="yes">✓</td><td class="no">–</td></tr><tr data-row="Second thing to do · ✓ · ✓"><th>Second thing to do</th><td class="yes">✓</td><td class="yes">✓</td></tr><tr data-row="Third thing to do · – · up to 5 a day"><th>Third thing to do</th><td class="no">–</td><td>up to 5 a day</td></tr></tbody></table></div></div>
+    <ul class="explains"><li>Confirms</li><li data-card="s-1"><a href="#s-1"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>Spec item A</a></li><li data-card="s-2"><a href="#s-2"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>Spec item B</a></li></ul>
+    <details class="files" open><summary>Chosen by the agent · 4</summary><b>Spec item A</b><ul><li>A choice of the agent</li><li>One more choice of the agent</li></ul><b>Spec item B</b><ul><li>A choice of the agent</li><li>One more choice of the agent</li></ul></details>
+    <button data-key="02f8ee65fe57eb552756bc59ac4c367a517b29d58dd4e981654ff6469269e262" aria-label="Confirm Visual with a table and what it explains" aria-pressed="false" title="Confirm Visual with a table and what it explains">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -290,6 +384,11 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     const id = text.kind + (text.id ? ':id:' + text.id : ':title:' + text.title);
     return { card, text, id, revision: card.dataset.revision, older: card.dataset.older, button: card.querySelector('[data-key]') };
   });
+  // The specs and topics that a visual explains. The visual confirms the ones that can be confirmed.
+  for (const item of items) {
+    const named = (item.card.dataset.explains || '').split(' ');
+    item.explains = items.filter(other => other.button && named.includes(other.card.id));
+  }
   const ids = new Set(items.map(item => item.id));
   const node = (tag, text, className = '') => {
     const el = document.createElement(tag);
@@ -303,7 +402,11 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   }
   function save() {
     try { localStorage.setItem(key, JSON.stringify([...saved])); }
-    catch { warn(); }
+    catch {
+      // Old pictures take the most room. A confirmation matters more than a picture of what was there before.
+      try { localStorage.setItem(key, JSON.stringify([...saved], (name, value) => name === 'images' ? undefined : value)); }
+      catch { warn(); }
+    }
   }
   function read() {
     try {
@@ -333,7 +436,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 
   // An older dashboard counted the parent too. The same text keeps its confirmation, also while the project has a format error.
   function keep() {
-    const same = (t) => JSON.stringify([t.title, t.summary, t.chosen ?? [], t.details]);
+    const same = (t) => JSON.stringify([t.title, t.summary, t.chosen ?? [], t.details, t.explains ?? [], t.prints ?? []]);
     let dirty = false;
     for (const { id, text, revision } of items) {
       const entry = saved.get(id);
@@ -355,6 +458,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       if (text.id && !saved.has(id) && saved.has(legacy)) {
         saved.set(id, saved.get(legacy));
         saved.delete(legacy);
+        for (const entry of saved.values()) if (entry.via === legacy) entry.via = id;
         dirty = true;
       }
     }
@@ -368,15 +472,45 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     if (dirty) save();
   }
 
-  // Mark the changed words. Skip matching lines at either end of long detail lists.
+  // How much two lines are alike, from 0 to 1. Rows of a table belong together when they start with the same cell.
+  function alike(a, b) {
+    const cell = a.split(' · ')[0];
+    if (cell !== a && cell === b.split(' · ')[0]) return 1;
+    const words = s => s.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w));
+    const x = words(a), y = words(b);
+    return x.filter(w => y.includes(w)).length / Math.max(x.length, y.length, 1);
+  }
+  // Show only the lines that changed: a new line does not mark the ones after it.
   function compare(container, label, before, after) {
-    if (before === after) return;
-    // Keep separate edits on separate lines, especially in a long constitution.
-    const oldLines = before.split('\n'), newLines = after.split('\n');
-    if (oldLines.length > 1 && oldLines.length === newLines.length) {
-      oldLines.forEach((line, i) => compare(container, label, line, newLines[i]));
-      return;
+    const a = before.split('\n');
+    const b = after.split('\n');
+    // same[i][j]: how many lines the rest of both texts have in common, in the same order.
+    const same = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i--) {
+      for (let j = b.length - 1; j >= 0; j--) same[i][j] = a[i] === b[j] ? same[i + 1][j + 1] + 1 : Math.max(same[i + 1][j], same[i][j + 1]);
     }
+    let gone = [], come = [];
+    const flush = () => {
+      const single = gone.length === 1 && come.length === 1;
+      for (const old of gone) {
+        const best = come.reduce((top, line, k) => alike(old, line) > alike(old, come[top] ?? '') ? k : top, 0);
+        const pair = single || alike(old, come[best] ?? '') >= .4;
+        mark(container, label, old, pair ? come.splice(best, 1)[0] : '');
+      }
+      for (const line of come) mark(container, label, '', line);
+      gone = [];
+      come = [];
+    };
+    for (let i = 0, j = 0; i < a.length || j < b.length;) {
+      if (i < a.length && j < b.length && a[i] === b[j]) { flush(); i++; j++; }
+      else if (j === b.length || (i < a.length && same[i + 1][j] >= same[i][j + 1])) gone.push(a[i++]);
+      else come.push(b[j++]);
+    }
+    flush();
+  }
+  // Mark the changed words of one line.
+  function mark(container, label, before, after) {
+    if (before === after) return;
     const words = s => s.split(/(\s+)/);
     const a = words(before);
     const b = words(after);
@@ -385,7 +519,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     let left = a.length, right = b.length;
     while (left > start && right > start && a[left - 1] === b[right - 1]) { left--; right--; }
     const p = node('p', '');
-    const prefix = a.slice(0, start).join('').split('\n').at(-1);
+    const prefix = a.slice(0, start).join('');
     p.append(node('b', label + ' · '), prefix.replace(/^(\d+\. )\*\*(.+?)\*\*/, '$1$2').replace(/^- /, ''));
     const removed = a.slice(start, left).join('');
     const added = b.slice(start, right).join('');
@@ -395,21 +529,49 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     if (removed && added) edit.append(' ');
     if (added) edit.append(node('ins', added));
     if (pair) p.append(edit);
-    p.append(a.slice(left).join('').split('\n')[0]);
+    p.append(a.slice(left).join(''));
     container.append(p);
   }
-  function changes(card, entry, text) {
+  function changes(card, entry, text, name = '', open = true) {
     const diff = node('details', '', 'diff');
-    diff.open = true;
-    diff.append(node('summary', 'Changes since you confirmed · ' + entry.date));
+    diff.open = open;
+    diff.append(node('summary', (name && name + ' · ') + 'Changes since you confirmed · ' + entry.date));
     const old = entry.text;
     compare(diff, 'Title', old.title, text.title);
     compare(diff, 'Group', old.parent, text.parent);
     compare(diff, 'Summary', old.summary, text.summary);
     compare(diff, 'Chosen by the agent', (old.chosen ?? []).join('\n'), text.chosen.join('\n'));
-    compare(diff, 'Details', old.details.join('\n'), text.details.join('\n'));
+    compare(diff, text.prints ? 'Text' : 'Details', old.details.join('\n'), text.details.join('\n'));
+    compare(diff, 'Explains', (old.explains ?? []).join(', '), (text.explains ?? []).join(', '));
+    if (String(old.prints ?? '') !== String(text.prints ?? '')) {
+      const was = (old.prints ?? []).map((print, i) => [print, i]).filter(([print]) => !text.prints.includes(print));
+      if (!was.length) diff.append(node('p', 'The pictures changed.'));
+      // The last picture of an animation shows everything.
+      for (const [print, i] of was.slice(-1)) {
+        const src = old.images?.[print];
+        const name = old.prints.length > 1 ? 'Picture ' + (i + 1) : 'The picture';
+        diff.append(node('p', name + (src ? ' before' : ' changed.')));
+        if (!/^data:image\//.test(src)) continue;
+        const image = node('img', '');
+        image.src = src;
+        image.alt = name + ' before';
+        const figure = node('figure', '');
+        figure.append(image);
+        diff.append(figure);
+      }
+    }
     if (diff.childElementCount === 1) diff.append(node('p', 'The text changed and now matches your last confirmation again.'));
     card.append(diff);
+  }
+  // A changed cell shows its old text in the table itself.
+  function markCells(card, before) {
+    const was = new Map(before.map(line => line.split(' · ')).map(cells => [cells[0], cells]));
+    for (const row of card.querySelectorAll('.show tr')) {
+      const now = row.dataset.row.split(' · ');
+      const old = was.get(now[0]);
+      if (old?.length !== now.length || now.length !== row.cells.length) continue;
+      now.forEach((text, i) => { if (text !== old[i]) row.cells[i].prepend(node('del', old[i], 'was'), ' '); });
+    }
   }
   function removal(container, id, { text, date }) {
     const box = node('details', '', 'removed');
@@ -468,21 +630,47 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     }
   }
 
+  // What the browser remembers of a visual: its pictures too, when they are small. They show what changed.
+  function remember({ card, text }) {
+    if (!text.prints?.length) return text;
+    const images = {};
+    [...card.querySelectorAll('.show img')].forEach((image, i) => {
+      if (image.src.length < 150000) images[text.prints[i]] = image.src;
+    });
+    return { ...text, images };
+  }
+
   function paint() {
-    const counts = { specs: 0, architecture: 0 };
+    const counts = { specs: 0, architecture: 0, visuals: 0 };
+    for (const item of items) {
+      item.entry = saved.get(item.id);
+      item.changed = !!item.entry && (item.entry.changed || item.entry.revision !== item.revision);
+      item.confirmed = !!item.entry && !item.changed && !!item.button;
+    }
+    // A visual stays confirmed as long as everything that it explains does.
+    for (const item of items) {
+      item.own = item.changed;
+      if (!item.explains.length || !item.entry) continue;
+      item.changed ||= item.explains.some(other => other.changed);
+      item.confirmed &&= item.explains.every(other => other.confirmed);
+    }
     const jumps = new Map();
     for (const kind of Object.keys(counts)) {
       byId('review-' + kind)?.replaceChildren();
     }
-    for (const { id, card, text, revision, button } of items) {
-      const entry = saved.get(id);
-      const changed = entry && (entry.changed || entry.revision !== revision);
-      const confirmed = entry && !changed && button;
-      card.classList.toggle('changed', !!changed);
-      card.classList.toggle('new', !entry);
-      card.querySelector('.diff')?.remove();
+    for (const item of items) {
+      const { id, card, text, revision, button, entry, changed, confirmed, explains } = item;
+      card.classList.toggle('changed', changed);
+      card.classList.toggle('new', !changed && !confirmed);
+      for (const old of card.querySelectorAll('.diff,.was')) old.remove();
+      for (const mark of card.querySelectorAll('[data-card]')) {
+        const other = explains.find(o => o.card.id === mark.dataset.card);
+        mark.classList.toggle('ok', !!other?.confirmed);
+        mark.classList.toggle('stale', !!other?.changed);
+      }
       if (changed) {
-        changes(card, entry, text);
+        if (item.own && text.prints) markCells(card, entry.text.details);
+        if (item.own) changes(card, entry, text);
         if (!jumps.has(text.kind)) {
           const jump = node('p', 'Changed since confirmation', 'jump');
           byId('review-' + text.kind).append(jump);
@@ -492,16 +680,36 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         link.href = '#' + card.id;
         jumps.get(text.kind).append(link);
       }
+      // The visual shows the change itself. The words of its specs stand under it, folded.
+      for (const other of explains) if (other.changed) changes(card, other.entry, other.text, other.text.title, !item.own);
       if (!button) continue;
       if (confirmed) counts[text.kind]++;
       const action = confirmed ? 'Undo confirmation for ' : changed ? 'Confirm changes to ' : 'Confirm ';
       button.setAttribute('aria-pressed', !!confirmed);
-      button.setAttribute('aria-label', action + text.title);
+      button.setAttribute('aria-label', action + text.title + (explains.length ? ' and what it explains' : ''));
       button.title = confirmed ? 'Confirmed by you · ' + entry.date + ' · Click to undo' : action + text.title;
       button.querySelector('.who').textContent = confirmed ? 'You' : changed ? 'Changed' : 'New';
       button.onclick = () => {
-        if (confirmed) saved.delete(id);
-        else saved.set(id, { text, revision, date: new Date().toLocaleDateString() });
+        // An undo brings back what stood there before the click, also the change that waited.
+        const undo = (what) => what.entry.before ? saved.set(what.id, what.entry.before) : saved.delete(what.id);
+        const date = new Date().toLocaleDateString();
+        const confirm = (what, more) => saved.set(what.id, { text: remember(what), revision: what.revision, date, ...(what.changed && what.entry && { before: { ...what.entry, before: undefined } }), ...more });
+        if (confirmed) {
+          // An undo on a visual takes back what the click on the visual confirmed. What another confirmed visual explains stays.
+          for (const other of explains) if (other.entry.via === id) {
+            const next = items.find(v => v !== item && v.confirmed && v.explains.includes(other));
+            if (next) other.entry.via = next.id;
+            else undo(other);
+          }
+          undo(item);
+        } else {
+          // What an earlier click on this visual confirmed stays: an undo belongs to the last click.
+          for (const other of explains) {
+            if (!other.confirmed) confirm(other, { via: id });
+            else if (other.entry.via === id) delete other.entry.via;
+          }
+          confirm(item);
+        }
         save();
         paint();
       };
@@ -517,6 +725,9 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       byId('ring').style.setProperty('--part', 100 * counts.specs / specs + '%');
     }
     if (byId('topics-confirmed')) byId('topics-confirmed').textContent = counts.architecture;
+    const visuals = items.filter(item => item.text.kind === 'visuals').length;
+    if (byId('visuals-confirmed')) byId('visuals-confirmed').textContent = counts.visuals;
+    if (byId('quicker')) byId('quicker').hidden = counts.visuals === visuals;
   }
   read();
   if (valid) {
@@ -556,9 +767,39 @@ function fold(button, open) {
 for (const button of document.querySelectorAll('.fold')) {
   button.onclick = () => fold(button, button.getAttribute('aria-expanded') !== 'true');
 }
+// An animation shows one picture at a time. It ends on the last one. The button stops it and goes on from there.
+for (const figure of document.querySelectorAll('.steps')) {
+  const steps = [...figure.querySelectorAll('img')];
+  const play = figure.querySelector('button');
+  let at = steps.length - 1;
+  let timer = 0;
+  const go = to => {
+    steps[at].hidden = true;
+    at = to;
+    steps[at].hidden = false;
+    figure.querySelector('figcaption').textContent = steps[at].alt;
+    play.style.setProperty('--at', at / (steps.length - 1));
+  };
+  const stop = () => {
+    clearInterval(timer);
+    timer = 0;
+    play.className = '';
+    play.firstChild.textContent = 'Play';
+  };
+  play.onclick = () => {
+    if (timer) return stop();
+    go(at === steps.length - 1 ? 0 : at);
+    play.className = 'on';
+    play.firstChild.textContent = 'Stop';
+    timer = setInterval(() => {
+      go(at + 1);
+      if (at === steps.length - 1) stop();
+    }, 2500);
+  };
+}
 const tabs = [...document.querySelectorAll('[role=tab]')];
 const notice = document.getElementById('rules-notice');
-if (notice) notice.onclick = () => show(tabs[2], true);
+if (notice) notice.onclick = () => show(tabs.at(-1), true);
 function show(tab, focus) {
   for (const other of tabs) {
     const on = other === tab;
@@ -575,22 +816,29 @@ tabs.forEach((tab, i) => {
     if (step) show(tabs[(i + step + tabs.length) % tabs.length], true);
   };
 });
-// Links to topics, specs and tabs can also be opened directly.
+// The Back button of the browser leads from a visual to the card that linked to it.
+for (const link of document.querySelectorAll('.seen')) {
+  link.onclick = () => history.replaceState(null, '', '#' + link.closest('article').id);
+}
+// Links to topics, specs, visuals and tabs can also be opened directly.
 function reveal() {
   const target = document.getElementById(location.hash.slice(1));
   const tab = tabs.find(t => t.getAttribute('aria-controls') === target?.id);
   if (tab) return show(tab);
   if (target?.tagName !== 'ARTICLE') return;
-  show(tabs[target.id.startsWith('a-') ? 1 : 0]);
+  const panel = { s: 'specs', a: 'architecture', v: 'visuals' }[target.id[0]];
+  show(tabs.find(t => t.getAttribute('aria-controls') === panel));
   // A spec item in a folded group: open every group above it.
   for (const list of document.querySelectorAll('.tree[hidden]')) {
     if (list.contains(target)) fold(document.querySelector('[aria-controls="' + list.id + '"]'), true);
   }
   const spec = target.querySelector('.spec');
   if (spec) spec.open = true;
-  target.scrollIntoView({block:'center'});
+  target.scrollIntoView({block: panel === 'visuals' ? 'start' : 'center'});
 }
 window.addEventListener('hashchange', reveal);
+// A second click on the same link changes no address.
+window.addEventListener('click', event => { if (event.target.closest('a')?.hash === location.hash) reveal(); });
 reveal();
 </script>
 </body></html>

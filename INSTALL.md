@@ -20,6 +20,7 @@ simplesdd/
   CONSTITUTION.md      The rules you choose
   ARCHITECTURE.md      Where it runs, what is kept, what it costs
   specs/INDEX.md       Specs with their code, model and e2e test
+  visuals/README.md    How the agent makes tables and pictures
   decisions/INDEX.md   What you tried and dropped
 ```
 
@@ -37,6 +38,7 @@ SimpleSDD 0.1.0 is in this repo.
 + simplesdd/CONSTITUTION.md
 + simplesdd/decisions/INDEX.md
 + simplesdd/specs/INDEX.md
++ simplesdd/visuals/README.md
 + simplesdd/WORKFLOW.md
 + AGENTS.md
 
@@ -104,7 +106,7 @@ For new and existing projects
 
 **The dashboard shows how many are confirmed.** To open it, ask in chat, “Open my SimpleSDD dashboard.”
 
-[![Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. One spec group holds three spec items. Two of them list what the agent chose.](docs/dashboard.png)](https://simplesdd.dev/dashboard.html)
+[![Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. A line under the tabs says that 2 visuals confirm 3 of these specs, one click each. One spec group holds three spec items. Two of them list what the agent chose, and each links to its visual.](docs/dashboard.png)](https://simplesdd.dev/dashboard.html)
 
 [Try the example dashboard →](https://simplesdd.dev/dashboard.html) · No sign-in
 
@@ -118,7 +120,9 @@ For new and existing projects
 
 **Under each spec item** you see which AI model built it and at which effort. **✓ E2E** means an end-to-end test covers it. **No E2E** means none does.
 
-**Three tabs.** **Specs** shows what your product does. **Architecture** shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. **Constitution** shows the rules you set for your agent.
+**The tabs.** **Specs** shows what your product does. **Visuals** shows tables and pictures that explain several specs at once. **Architecture** shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. **Constitution** shows the rules you set for your agent.
+
+**A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it. Your agent offers a visual when it helps. You can also ask: “Show me this as a table.” When one of its specs changes, the visual asks for a new confirmation and shows what changed.
 
 **Review changes.** Confirm each spec or architecture topic separately. Open an updated dashboard to see what’s new, what changed since you last confirmed it and which confirmed items disappeared.
 
@@ -211,6 +215,8 @@ The workflow tells your agent to wait for your consent before changing a rule or
 
 An architecture topic has the same format as a spec: a `##` title, an optional ID, a summary, `### Chosen by the agent` and `### Details`. It needs no parent or index.
 
+**Visuals.** A table or a picture that explains several specs stands in `visuals/`, one file each. The file names the specs that it explains. Pet Store shows in one table what happens to a bag from reservation to pickup.
+
 **Decisions.** What you tried and dropped stands in `decisions/INDEX.md`, one row for each choice, with the reason. Pet Store tried 48-hour holds. Walk-in shoppers found empty shelves, so the store switched to 24 hours.
 
 </details>
@@ -221,11 +227,11 @@ An architecture topic has the same format as a spec: a `##` title, an optional I
 npx simplesdd@latest update
 ```
 
-**Replaces** `simplesdd/WORKFLOW.md`, including local edits. Keep your rules in `CONSTITUTION.md`.
+**Replaces** `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`, including local edits. Keep your rules in `CONSTITUTION.md`.
 
 **Repairs** `simplesdd/specs/INDEX.md` if a required column is missing (`Spec`, `Code`, `Built by` or `E2E`), and `simplesdd/decisions/INDEX.md` if `Why` is missing. Existing rows and older columns stay. If either index, `CONSTITUTION.md` or `ARCHITECTURE.md` is missing, the command restores its starter file.
 
-**Leaves alone** existing project rules, architecture, specs, decisions, agent instructions and app code.
+**Leaves alone** existing project rules, architecture, specs, visuals, decisions, agent instructions and app code.
 
 <details>
 <summary>Show the installed version</summary>

@@ -12,6 +12,8 @@ The spec group [Shopping for pet food](simplesdd/specs/shopping.md#shopping-for-
 
 **Architecture.** [Where data is kept](simplesdd/ARCHITECTURE.md#where-data-is-kept) says what you cannot see in the shop: every night a copy is made, and your agent chose to keep it on the same server. [Where the shop runs](simplesdd/ARCHITECTURE.md#where-the-shop-runs) says what the server costs and what no longer works when it is down. You can confirm each topic separately.
 
+**Visual.** [One bag, from reservation to pickup](simplesdd/visuals/one-bag.md) shows in one table how Store pickup and Low stock alerts work together. One click confirms the table and both specs.
+
 **Your rules.** Type `simplesdd-constitution` in chat to review the [store rules](simplesdd/CONSTITUTION.md). You choose whether to keep a rule like “Never sell more bags than the store has in stock.”
 
 **In the index.** [Each row](simplesdd/specs/INDEX.md) names the AI model that built the part and its end-to-end test. Low stock alerts has no such test yet.

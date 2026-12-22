@@ -304,7 +304,7 @@ section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,p
 </section>
 </div>
 <figure class="shot" id="dashboard">
-<a href="dashboard.html"><picture><source media="(max-width:600px)" srcset="dashboard-mobile.png" width="585" height="1451"><img src="dashboard.png" width="1545" height="1419" alt="Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. One spec group holds three spec items. Two of them list what the agent chose."></picture></a>
+<a href="dashboard.html"><picture><source media="(max-width:600px)" srcset="dashboard-mobile.png" width="585" height="1628"><img src="dashboard.png" width="1545" height="1481" alt="Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. A line under the tabs says that 2 visuals confirm 3 of these specs, one click each. One spec group holds three spec items. Two of them list what the agent chose, and each links to its visual."></picture></a>
 <figcaption><a class="try" href="dashboard.html">Try the example dashboard →</a> <span>No sign-in</span></figcaption>
 </figure>
 <section class="notes">
@@ -313,7 +313,8 @@ section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,p
 <p><strong>Click the title of a spec item</strong> to read the full spec. Click the gray check on the right to confirm it. It turns green and shows <strong>You</strong>. Click again to undo.</p>
 <p><strong>Chosen by the agent</strong> lists what your agent decided and you did not ask for. To change one, say so in chat.</p>
 <p><strong>Under each spec item</strong> you see which AI model built it and at which effort. <strong>✓ E2E</strong> means an end-to-end test covers it. <strong>No E2E</strong> means none does.</p>
-<p><strong>Three tabs.</strong> <strong>Specs</strong> shows what your product does. <strong>Architecture</strong> shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. <strong>Constitution</strong> shows the rules you set for your agent.</p>
+<p><strong>The tabs.</strong> <strong>Specs</strong> shows what your product does. <strong>Visuals</strong> shows tables and pictures that explain several specs at once. <strong>Architecture</strong> shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. <strong>Constitution</strong> shows the rules you set for your agent.</p>
+<p><strong>A visual is the quickest to confirm.</strong> One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it. Your agent offers a visual when it helps. You can also ask: “Show me this as a table.” When one of its specs changes, the visual asks for a new confirmation and shows what changed.</p>
 <p><strong>Review changes.</strong> Confirm each spec or architecture topic separately. Open an updated dashboard to see what’s new, what changed since you last confirmed it and which confirmed items disappeared.</p>
 <p><strong>Set your rules in chat.</strong> Type <code>simplesdd-constitution</code>. Your agent reads the project and suggests short, numbered rules. Reply “1 and 3” to save just those two.</p>
 <details><summary>How do I refresh the dashboard?</summary>
@@ -358,6 +359,7 @@ Parent: Shopping for pet food
 <p><strong>Specs.</strong> Your agent writes the exact behaviour in <code>specs/</code>. The store holds a bag for 24 hours, then puts it back on sale.</p>
 <p><strong>Architecture.</strong> <code>ARCHITECTURE.md</code> answers what you cannot see in the product: where it runs, what is kept, who can get in, which companies get data and what costs money. At Pet Store a copy of the data is made every night, and the server costs about 12 € a month. Your agent keeps it current and leaves out secrets.</p>
 <p>An architecture topic has the same format as a spec: a <code>##</code> title, an optional ID, a summary, <code>### Chosen by the agent</code> and <code>### Details</code>. It needs no parent or index.</p>
+<p><strong>Visuals.</strong> A table or a picture that explains several specs stands in <code>visuals/</code>, one file each. The file names the specs that it explains. Pet Store shows in one table what happens to a bag from reservation to pickup.</p>
 <p><strong>Decisions.</strong> What you tried and dropped stands in <code>decisions/INDEX.md</code>, one row for each choice, with the reason. Pet Store tried 48-hour holds. Walk-in shoppers found empty shelves, so the store switched to 24 hours.</p></details>
 </section>
 <section id="why">
@@ -400,6 +402,7 @@ Parent: Shopping for pet food
   CONSTITUTION.md      The rules you choose
   ARCHITECTURE.md      Where it runs, what is kept, what it costs
   specs/INDEX.md       Specs with their code, model and e2e test
+  visuals/README.md    How the agent makes tables and pictures
   decisions/INDEX.md   What you tried and dropped</pre>
 <p><code>init</code> adds two lines to <code>AGENTS.md</code>, creating it if needed. It also updates existing <code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> and <code>GEMINI.md</code> files unless they import <code>AGENTS.md</code> or already point to the workflow.</p>
 <p>Your agent adds files like <code>specs/shopping.md</code> as you work. SimpleSDD never commits.</p></details>
@@ -424,9 +427,9 @@ Parent: Shopping for pet food
 <h2>Update or remove</h2>
 <details><summary>Update · npx simplesdd@latest update</summary>
 <div class="command"><code>npx simplesdd@latest update</code><button>Copy</button></div>
-<p><strong>Replaces</strong> <code>simplesdd/WORKFLOW.md</code>, including local edits. Keep your rules in <code>CONSTITUTION.md</code>.</p>
+<p><strong>Replaces</strong> <code>simplesdd/WORKFLOW.md</code> and <code>simplesdd/visuals/README.md</code>, including local edits. Keep your rules in <code>CONSTITUTION.md</code>.</p>
 <p><strong>Repairs</strong> <code>simplesdd/specs/INDEX.md</code> if a required column is missing (<code>Spec</code>, <code>Code</code>, <code>Built by</code> or <code>E2E</code>), and <code>simplesdd/decisions/INDEX.md</code> if <code>Why</code> is missing. Existing rows and older columns stay. If either index, <code>CONSTITUTION.md</code> or <code>ARCHITECTURE.md</code> is missing, the command restores its starter file.</p>
-<p><strong>Leaves alone</strong> existing project rules, architecture, specs, decisions, agent instructions and app code.</p></details>
+<p><strong>Leaves alone</strong> existing project rules, architecture, specs, visuals, decisions, agent instructions and app code.</p></details>
 <details><summary>Remove SimpleSDD and keep your code</summary>
 <ol><li>Remove the <code>## SimpleSDD</code> heading and the instruction below it from each agent file that received them. Delete <code>AGENTS.md</code> only if SimpleSDD created it and nothing else is in it.</li>
 <li>Move <code>simplesdd/</code> outside the repo to keep your history, or delete it to remove the workflow, rules, architecture, specs and decisions.</li>

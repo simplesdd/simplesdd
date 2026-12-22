@@ -19,8 +19,8 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 When you change one, change the others in the same task. Then run `npm test`.
 
 - **The install prompt.** `README.md`, `INSTALL.md`, `docs/index.html`, `skills/simplesdd-init/SKILL.md`. The command `init` in `lib/cli.mjs` does the same steps.
-- **The spec format and the index columns.** `simplesdd/WORKFLOW.md`, `simplesdd/specs/INDEX.md`, `simplesdd/decisions/INDEX.md`, `lib/parse.mjs`, `lib/dashboard.mjs`, `lib/review.mjs`, `README.md`, `INSTALL.md`, `docs/index.html`, `examples/`, `skills/`.
-- **The template copy.** Each `examples/*/simplesdd/WORKFLOW.md` is a copy of `simplesdd/WORKFLOW.md`.
+- **The spec format and the index columns.** `simplesdd/WORKFLOW.md`, `simplesdd/visuals/README.md`, `simplesdd/specs/INDEX.md`, `simplesdd/decisions/INDEX.md`, `lib/parse.mjs`, `lib/dashboard.mjs`, `lib/review.mjs`, `README.md`, `INSTALL.md`, `docs/index.html`, `examples/`, `skills/`.
+- **The template copy.** Each `examples/*/simplesdd/WORKFLOW.md` is a copy of `simplesdd/WORKFLOW.md`, and each `visuals/README.md` there is a copy of `simplesdd/visuals/README.md`.
 - **The example dashboard.** After a change to `lib/` or `examples/`, build it again:
   `node bin/simplesdd.mjs dashboard --dir examples/sample --no-open --out docs/dashboard.html`
   Then take `docs/dashboard.png`, `docs/dashboard-mobile.png` and `docs/og.png` again, with the spec group and the first spec item confirmed.

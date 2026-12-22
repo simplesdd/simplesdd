@@ -6,6 +6,8 @@ A small project with generic names. Each text names what it is. The example dash
 
 **Three spec items.** Each one holds a description and its details. Spec items A and B also list what the agent chose.
 
+**Two visuals.** [A table](simplesdd/visuals/table.md) and [an animation](simplesdd/visuals/animation.md) of three pictures. One click confirms a visual and the specs under it.
+
 **Two more tabs.** Confirm the [architecture topic](simplesdd/ARCHITECTURE.md) separately. Read the [project rule](simplesdd/CONSTITUTION.md) in the Constitution tab.
 
 **In the index.** [Each row](simplesdd/specs/INDEX.md) names the AI model that built the spec item and its end-to-end test. Spec item C has no such test.

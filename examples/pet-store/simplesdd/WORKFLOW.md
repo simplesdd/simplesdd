@@ -10,13 +10,13 @@ You maintain the specs as the user builds and tries the product. The user contro
 
 **Stay in scope.** Make the smallest change that does the job. A typo fix or refactor changes no spec text: update only the index and the code paths in the architecture. Keep keys, passwords and other secrets out of the repo.
 
-1. **Find the feature.** Read `CONSTITUTION.md` and `specs/INDEX.md`. Open the relevant specs, their parents and related topics in `ARCHITECTURE.md`. Search `decisions/INDEX.md` before you propose, rebuild or delete something.
+1. **Find the feature.** Read `CONSTITUTION.md` and `specs/INDEX.md`. Open the relevant specs, their parents, related topics in `ARCHITECTURE.md` and the visuals that explain them. Search `decisions/INDEX.md` before you propose, rebuild or delete something.
 2. **Update the same spec.** When the user describes a new behaviour, changes their mind or says the spec text is wrong, write it into the spec before coding. Change only the lines that are no longer true: a confirmation holds for the exact text. In an existing project, cover the behaviour you touch.
 3. **Implement and test.** Run the relevant tests. If the user only asked for a plan or spec, leave the code alone.
-4. **Check the result.** Compare the changes with the request, the project rules and the full specs. Fix mismatches. Add what you decided while coding to “Chosen by the agent”. Update the architecture, code paths and test links. After a new name or value, search all of `simplesdd/` for the old one. If a part is not built yet, waits for a step by the user or breaks a project rule today, say so in its summary until that changes.
-5. **Reply in chat.** Say what changed and what the user can try. Mention open questions, also older ones that still matter, failed tests and checks you could not run. For each open question, write under “Chosen by the agent” of the spec or topic what you assumed until the user answers. End with one line that names every spec and architecture topic you added, changed or removed, with a few words on each. If none, say so.
+4. **Check the result.** Compare the changes with the request, the project rules and the full specs. Fix mismatches. Add what you decided while coding to “Chosen by the agent”. Update the architecture, the visuals, code paths and test links. After a new name or value, search all of `simplesdd/` for the old one. If a part is not built yet, waits for a step by the user or breaks a project rule today, say so in its summary until that changes.
+5. **Reply in chat.** Say what changed and what the user can try. Mention open questions, also older ones that still matter, failed tests and checks you could not run. For each open question, write under “Chosen by the agent” of the spec or topic what you assumed until the user answers. End with one line that names every spec, architecture topic and visual you added, changed or removed, with a few words on each. If none, say so.
 
-**Keep going.** The user can confirm specs and architecture topics in the browser whenever they want. Update them even after confirmation. Never wait for these confirmations, write them into Markdown or ask the user to clear one.
+**Keep going.** The user can confirm specs, architecture topics and visuals in the browser whenever they want. Update them even after confirmation. Never wait for these confirmations, write them into Markdown or ask the user to clear one.
 
 **Open the dashboard on request.** When the user asks for the dashboard or wants to confirm something, run `npx simplesdd dashboard`. If it does not run, say so and link the files to read.
 
@@ -48,7 +48,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 - When one of its programs or outside services is down, what still works and what does not? Go through them one by one, also programs that share a server: each can stop alone.
 - What was set up by hand outside the project? What must never be deleted, or changed because another system relies on it?
 
-**The same format as a spec.** Each topic is a `##` block under `# Architecture`, with no parent and no index row. Each answer stands in a summary: what it means for the user, with the numbers, also what is missing or can destroy data, like “There is no backup” or “Nothing costs money today”. Names of files and settings stand in Details only. Keep Details to what the user may ask next and where the rest is written. If data goes through several places, show that once as a chain in a code block under `### Details`, like `shopper → shop → payment company`. The dashboard shows no tables or diagrams.
+**The same format as a spec.** Each topic is a `##` block under `# Architecture`, with no parent and no index row. Each answer stands in a summary: what it means for the user, with the numbers, also what is missing or can destroy data, like “There is no backup” or “Nothing costs money today”. Names of files and settings stand in Details only. Keep Details to what the user may ask next and where the rest is written. If data goes through several places, show that once as a chain in a code block under `### Details`, like `shopper → shop → payment company`. The dashboard draws it. A table or a picture is a visual.
 
 **Use evidence.** Check code, dependencies and deployment files, and point to them for exact versions and settings. A price or a thing set up by hand stands in no file: write the month you looked it up, or ask. A setup file does not prove that something runs: say in the same sentence that you could not check it. Leave out guesses.
 
@@ -105,7 +105,13 @@ Parent: Shopping for pet food
 
 **Built by.** When you change the code of a spec, write the public name of your model and your effort in its row, like `Fable 5.2 (high)`. Leave out the effort if you do not know it. Never guess. **E2E.** Write the path of the end-to-end test that covers the spec as it is now. Write `-` if no test does. For a group write `-` in both.
 
-**Renames and removals.** Update the index, all affected `Parent:` lines and every “(see Title)”. If a group goes away, move its items to another group or let them stand alone.
+**Renames and removals.** Update the index, all affected `Parent:` and `Explains:` lines and every “(see Title)”. If a group goes away, move its items to another group or let them stand alone.
+
+## Visuals
+
+**Offer a visual when it is easier to check than the text.** One table, picture or animation can explain several specs: who can do what, the path of an order, how a number is worked out. The user then confirms all of them with one click. Ask in one sentence, after the open questions, and name the specs: “A table of who can do what would let you confirm Orders and Refunds at once. Shall I make it?” Offer it when it confirms at least two specs or when the user finds a text hard to follow, and offer the same one once. Make it after a yes, or when the user asks for something to look at. Then open the dashboard for the user.
+
+**Keep it true.** Read `visuals/README.md` before you make or change a visual. When you change a spec that a visual explains, correct the visual in the same task, without asking.
 
 ## Past choices
 

@@ -667,7 +667,7 @@ test('Pet Store shows the spec group, its two spec items, a spec item that stand
   for (const card of cards.slice(1)) assert.doesNotMatch(card, /class="fold"|class="count"/);
   // A spec item names the model and the effort that built it, and its end-to-end test.
   assert.doesNotMatch(cards[0], /class="meta"|Built by|E2E/);
-  assert.match(cards[2], /<span class="meta"><span>Built by <b>Fable 5\.2<\/b> · high effort<\/span><span class="e2e on" title="e2e\/pickup\.spec\.ts">✓ E2E<\/span><\/span>/);
+  assert.match(cards[2], /<span class="meta"><span>Built by <b>Fable 5\.2<\/b> · high effort<\/span><span class="e2e on" title="e2e\/pickup\.spec\.ts">✓ E2E<\/span><a class="seen" href="#v-0"><svg [^>]+>.*?<\/svg>One bag, from reservation to pickup<\/a><\/span>/);
   assert.match(cards[2], /<summary>Files<\/summary>specs\/shopping\.md · src\/pickup\/ · e2e\/pickup\.spec\.ts<\/details>/);
   assert.match(cards[3], /Built by <b>Haiku 5\.5<\/b> · low effort<\/span><span class="e2e">No E2E<\/span>/);
   // The two spec items sit in one list under the spec group. The list has the id that the title folds.
@@ -729,7 +729,7 @@ test('confirmation follows the content of one spec, not its parent, its parts or
   const data = load(path.join(repo, 'examples', 'pet-store'));
   const keys = (project = 'one') => [...render(data, { project }).matchAll(/data-key="([a-f0-9]+)"/g)].map(m => m[1]);
   const original = keys();
-  assert.equal(new Set(original).size, 6);
+  assert.equal(new Set(original).size, 7);
   assert.notDeepEqual(keys('two'), original);
   // The page shows no Details for a spec group, so they do not count.
   data.features[0].details.push('- A line nobody sees.');
@@ -835,10 +835,17 @@ test('dashboard escapes the area and the title in every place it shows them', ()
 test('the dashboard separates specs, architecture and user-owned rules', () => {
   const data = load(path.join(repo, 'examples', 'pet-store'));
   const html = render(data, { example: 'Pet Store' });
-  assert.deepEqual([...html.matchAll(/<button role="tab"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]), ['Specs', 'Architecture', 'Constitution']);
+  assert.deepEqual([...html.matchAll(/<button role="tab"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]), ['Specs', 'Visuals', 'Architecture', 'Constitution']);
+  // Without a visual there is no tab for it.
+  assert.doesNotMatch(render({ ...data, visuals: [] }), /tab-visuals|>Visuals<|id="quicker"/);
+  assert.match(html, /<a href="#visuals">1 visual<\/a> confirms 2 of these specs, one click each/);
+  // The line stands there only when a visual saves clicks.
+  assert.doesNotMatch(render({ ...data, visuals: [{ ...data.visuals[0], explains: data.visuals[0].explains.slice(1) }] }), /id="quicker"/);
   // Review technical topics separately. The constitution stays read-only.
   const [body, rules] = html.split('<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden>');
-  const [specs, architecture] = body.split('<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>');
+  const [specs, others] = body.split('<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>');
+  const [architecture, visuals] = others.split('<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden>');
+  assert.equal(visuals.match(/<article /g).length, 1);
   assert.equal(architecture.match(/<article /g).length, 2);
   // The closed card shows what the agent chose here too.
   assert.match(architecture.split('<div class="body">')[0], /<b>Chosen by the agent<\/b><ul><li>The nightly copy stays on the same server\./);
@@ -930,4 +937,70 @@ test('the dashboard escapes the model, the effort and the test path', async (t) 
   assert.doesNotMatch(html, /<b>Model<\/b>|<i>high<\/i>|title="e2e\/"x"/);
   assert.match(html, /Built by <b>&lt;b&gt;Model&lt;\/b&gt;<\/b> · &lt;i&gt;high&lt;\/i&gt; effort/);
   assert.match(html, /title="e2e\/&quot;x&quot;\.spec\.ts">✓ E2E/);
+});
+
+test('a visual shows its table, its chain and its pictures, and escapes them', () => {
+  const data = load(path.join(repo, 'examples', 'sample'));
+  const [animation, table] = render(data).split('<section id="visuals"')[1].match(/<article .*?<\/article>/gs);
+  // Pictures under each other are one animation. The last one shows everything and stands there first.
+  assert.match(animation, /<img src="data:image\/svg\+xml;base64,[^"]+" alt="First step" hidden><img [^>]+ alt="Second step" hidden><img [^>]+ alt="Third step"><figcaption>Third step<\/figcaption><button><span>Play<\/span> <small>5 s<\/small><\/button>/);
+  assert.match(animation, /<li>Confirms<\/li><li data-card="s-3"><a href="#s-3"><svg.*?<\/svg>Spec item C<\/a><\/li><li data-card="a-topic-0"><a href="#a-topic-0"><svg.*?<\/svg>Architecture topic<\/a>/s);
+  assert.match(table, /<thead><tr[^>]*><th class="no"><\/th><th>Person A<\/th><th>Person B<\/th><\/tr><\/thead><tbody><tr data-row="First thing to do · ✓ · –"><th>First thing to do<\/th><td class="yes">✓<\/td><td class="no">–<\/td><\/tr>/);
+  // What the agent chose in the specs stands open: the visual confirms it too.
+  assert.match(table, /<details class="files" open><summary>Chosen by the agent · 4<\/summary><b>Spec item A<\/b><ul><li>A choice of the agent<\/li>/);
+  const show = (...body) => render({ ...data, visuals: [{ ...data.visuals[1], body }] }).match(/<div class="show">(.*?)<\/div>\n    <ul class="explains">/s)[1];
+  assert.equal(show('```', 'shopper → <b>shop</b>', 'shop → bank → shop', '```'),
+    '<div class="chain"><p><span>shopper</span><em><i>→</i><span>&lt;b&gt;shop&lt;/b&gt;</span></em></p><p><span>shop</span><em><i>→</i><span>bank</span></em><em><i>→</i><span>shop</span></em></p></div>');
+  // Text that is no plain chain keeps its spaces.
+  assert.equal(show('```', 'shop → bank', '     → post', '```'), '<pre>shop → bank\n     → post</pre>');
+  assert.equal(show('| A |', '| :--- |', '| <i>x |', '- Point'), '<div class="table"><table><thead><tr data-row="A"><th>A</th></tr></thead><tbody><tr data-row="&lt;i&gt;x"><th>&lt;i&gt;x</th></tr></tbody></table></div><ul><li>Point</li></ul>');
+  // A picture that was not read is left out.
+  assert.equal(show('![A](missing.svg)', '- Point'), '<ul><li>Point</li></ul>');
+  // A visual waits for a spec that cannot be confirmed yet, and says why.
+  data.features[1].question = true;
+  data.features[1].questions = ['which color?'];
+  const waiting = render(data).match(/<article id="v-1".*?<\/article>/s)[0];
+  assert.match(waiting, /<aside><p>Spec item A · Which color\?<\/p><\/aside>/);
+  assert.doesNotMatch(waiting, /data-key=/);
+});
+
+test('the confirmation of a visual follows what it shows, its pictures and the specs it explains', () => {
+  const data = load(path.join(repo, 'examples', 'sample'));
+  const key = () => render(data, { project: 'one' }).match(/id="v-0" data-revision="([a-f0-9]+)"/)[1];
+  const original = key();
+  // The text of a spec has its own confirmation, and a new title changes nothing.
+  data.features[3].details = ['- Another detail.'];
+  data.features[3].title = data.visuals[0].explains[0].title = 'New title';
+  assert.equal(key(), original);
+  const { data: picture } = data.visuals[0].pictures['step-2.svg'];
+  data.visuals[0].pictures['step-2.svg'].data = `${picture}AAAA`;
+  assert.notEqual(key(), original);
+  data.visuals[0].pictures['step-2.svg'].data = picture;
+  assert.equal(key(), original);
+  data.visuals[0].explains.pop();
+  assert.notEqual(key(), original);
+});
+
+test('update adds and renews the guide for visuals and leaves the visuals alone', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const folder = path.join(dir, 'simplesdd', 'visuals');
+  const guide = path.join(folder, 'README.md');
+  const fresh = fs.readFileSync(guide, 'utf8');
+  assert.doesNotMatch((await cli(dir, 'update')).out, /visuals/);
+  fs.writeFileSync(path.join(folder, 'mine.md'), '# Mine\n');
+  fs.writeFileSync(guide, 'old');
+  assert.match((await cli(dir, 'update')).out, /~ simplesdd\/visuals\/README\.md/);
+  assert.equal(fs.readFileSync(guide, 'utf8'), fresh);
+  fs.rmSync(guide);
+  assert.match((await cli(dir, 'update')).out, /\+ simplesdd\/visuals\/README\.md/);
+  assert.equal(fs.readFileSync(guide, 'utf8'), fresh);
+  assert.equal(fs.readFileSync(path.join(folder, 'mine.md'), 'utf8'), '# Mine\n');
+  // A file in place of the folder: nothing is half done.
+  fs.rmSync(folder, { recursive: true });
+  fs.writeFileSync(folder, '');
+  fs.writeFileSync(path.join(dir, 'simplesdd', 'WORKFLOW.md'), 'old');
+  assert.match((await cli(dir, 'update')).err, /simplesdd\/visuals must be a folder/);
+  assert.equal(fs.readFileSync(path.join(dir, 'simplesdd', 'WORKFLOW.md'), 'utf8'), 'old');
+  assert.match((await cli(dir, 'check')).out, /visuals: This must be a folder|This must be a folder/);
 });

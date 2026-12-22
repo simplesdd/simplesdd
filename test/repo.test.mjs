@@ -23,7 +23,7 @@ test('the version is the same everywhere', () => {
 
 test('the example holds the same WORKFLOW.md as the template', () => {
   for (const project of ['invoice-app', 'pet-store', 'sample']) {
-    assert.equal(read('examples', project, 'simplesdd', 'WORKFLOW.md'), read('simplesdd', 'WORKFLOW.md'));
+    for (const file of ['WORKFLOW.md', 'visuals/README.md']) assert.equal(read('examples', project, 'simplesdd', ...file.split('/')), read('simplesdd', ...file.split('/')), file);
   }
 });
 
@@ -69,7 +69,7 @@ test('the name is never written with a hyphen', () => {
 });
 
 test('the user confirms a spec: no file says approve', () => {
-  const files = ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'AGENTS.md', 'package.json', 'simplesdd/WORKFLOW.md', 'lib/dashboard.mjs', 'lib/cli.mjs',
+  const files = ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'AGENTS.md', 'package.json', 'simplesdd/WORKFLOW.md', 'simplesdd/visuals/README.md', 'lib/dashboard.mjs', 'lib/cli.mjs',
     'docs/index.html', 'docs/dashboard.html', 'docs/daily.svg', 'docs/daily-mobile.svg', 'skills/simplesdd-init/SKILL.md'];
   for (const file of files) {
     // AGENTS.md names the word once, in the rule that forbids it.
@@ -183,6 +183,7 @@ test('the docs say what confirmation gives you and what the dashboard shows', ()
       '**A spec group is on top.** One sentence says what its spec items are for.',
       '**Chosen by the agent** lists what your agent decided and you did not ask for. To change one, say so in chat.',
       '**Under each spec item** you see which AI model built it and at which effort.',
+      '**A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it.',
     ]) assert.ok(text.includes(words), `${file}: ${words}`);
     // The three notes that stood under the diagram are gone.
     assert.doesNotMatch(text, /Twenty prompts|You never type a spec|(Approval|Confirmation) is optional/);
@@ -465,4 +466,12 @@ test('under the title the site shows the install command with a tab per package 
   // The commands are the ones the docs give.
   assert.ok(read('README.md').includes('\nnpx simplesdd init\n'));
   assert.ok(read('README.md').includes('\nnpx simplesdd@latest update\n'));
+});
+
+test('the workflow and the guide for visuals say when to offer one, how to write it and how to keep it true', () => {
+  const workflow = read('simplesdd', 'WORKFLOW.md');
+  assert.match(workflow, /\n## Visuals\n\n\*\*Offer a visual when it is easier to check than the text\.\*\*/);
+  assert.match(workflow, /Read `visuals\/README\.md` before you make or change a visual\./);
+  const guide = read('simplesdd', 'visuals', 'README.md');
+  for (const rule of ['One file per visual', 'Explain only what the user can check here', 'Few words', 'One meaning per colour, the same in every visual', 'Keep it true']) assert.ok(guide.includes(`\n**${rule}.**`), rule);
 });
