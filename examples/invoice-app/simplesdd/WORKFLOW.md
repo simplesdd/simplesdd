@@ -90,7 +90,7 @@ Parent: Shopping for pet food
 
 **Details.** The rest of the exact behaviour, one short sentence per line. Everything the user asked for stands in a spec, also a colour, a size or a text. For a calculation, give an example with real numbers, like “5 of 25 is 20 %”, and check that the product shows the same. Leave other length limits and error messages to the code.
 
-**One fact, one place.** Write each fact once, also within one spec. Elsewhere point to it by title, like “until ordering closes (see Closing time)”. A fact about the whole product, like who can get in, stands in the architecture. Never leave a sentence that is true only sometimes: put the exception beside it.
+**One fact, one place.** Write each fact once, also within one spec. Elsewhere point to it by its exact title, like “until ordering closes (see Closing time)”: the dashboard makes it a link. A fact about the whole product, like who can get in, stands in the architecture. Never leave a sentence that is true only sometimes: put the exception beside it.
 
 **Behaviour that already exists.** Check every line in the code or the running product, never in an old note. Describe what a person can do there, not every case in the code. You cannot know who chose it, so leave out “Chosen by the agent” and put what may surprise the user in the summary. In older files, keep extra columns and checkboxes, write `-` in extra cells of new rows, and delete a question once it is answered.
 

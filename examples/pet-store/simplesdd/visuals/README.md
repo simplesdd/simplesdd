@@ -20,10 +20,10 @@ Explains: Refunds
 
 **Pick the simplest form that shows it.**
 
-- **A table** puts cases side by side: who can do what, what happens at each step, which answers give which result. At most four columns, a few words in a cell.
+- **A table** puts cases side by side: who can do what, what happens at each step, which answers give which result. At most four columns and eight rows, a few words in a cell. ✓ and – say yes and no, nothing else.
 - **A chain** in a code block shows a path of three to five places, one path per line: `shopper → shop → payment company`. The dashboard draws the boxes and the arrows.
 - **A picture** shows branches, places and sizes. Put an SVG, PNG or JPG file in this folder and name it alone on a line: `![Where an order goes](order-path.svg)`.
-- **An animation** is three to six pictures on lines right under each other. Each picture shows a moment that a person can really see: what one click changes stands in one picture. The last one shows the end of the path. The user sees it first, and Play shows the way there. An exception gets its own visual. The words in the brackets stand under each picture.
+- **An animation** is three to six pictures on lines right under each other. Each picture shows a moment that a person can really see: what one click changes stands in one picture. The last one shows the end of the path. The user sees it first, and Play shows the way there. An exception gets its own visual. If the last picture alone says it all, show only that one. The words in the brackets stand under each picture.
 
 **Explain only what the user can check here.** The user confirms these specs without opening them. Name a spec only if the visual shows everything that its summary promises: go through the summary sentence by sentence. Show nothing from a spec that you do not name, or nobody corrects it later. Name each spec item: a spec group confirms only its own summary. The dashboard lists under the visual what the agent chose in these specs. Show such a choice in the visual too when it changes an amount, a time or who does something there.
 

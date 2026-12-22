@@ -237,16 +237,17 @@ test('a click on a tab shows its panel and hides the other one', () => {
   const { tabs, panels } = openTabs('');
   assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], [false, true]);
   tabs[2].onclick();
-  assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], [true, false]);
+  // The search of the browser still finds the text in there.
+  assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], ['until-found', false]);
   assert.deepEqual(tabs.map((t) => t.attrs['aria-selected']), ['false', 'false', 'true']);
   tabs[2].onkeydown({ key: 'ArrowRight' });
-  assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], [false, true]);
+  assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], [false, 'until-found']);
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, -1, -1]);
 });
 
 test('the address #constitution opens the Constitution tab', () => {
   const { tabs, panels } = openTabs('#constitution');
-  assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], [true, false]);
+  assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], ['until-found', false]);
   assert.equal(tabs[2].attrs['aria-selected'], 'true');
   assert.equal(openTabs('#architecture').panels.architecture.hidden, false);
 });
@@ -256,7 +257,7 @@ test('the title of a spec group folds its spec items, and the address of a folde
   const html = render(load(example), { project: 'shop' });
   const id = html.match(/<button class="fold" aria-expanded="true" aria-controls="([^"]+)">/)[1];
   assert.ok(html.includes(`<ul class="tree" id="${id}">`), 'the list that the title controls');
-  const item = { tagName: 'ARTICLE', id: 's-1', querySelector: () => null, scrollIntoView() {} };
+  const item = { tagName: 'ARTICLE', id: 's-1', querySelector: () => null, closest() { return this; }, scrollIntoView() {} };
   const list = { id, hidden: false, contains: (el) => el === item };
   const title = {
     attrs: { 'aria-expanded': 'true', 'aria-controls': id },
@@ -275,13 +276,55 @@ test('the title of a spec group folds its spec items, and the address of a folde
   runInNewContext(script, { document, localStorage, window: { addEventListener: (name, fn) => (handlers[name] = fn) }, location });
   assert.equal(list.hidden, false);
   title.onclick();
-  assert.deepEqual([list.hidden, title.attrs['aria-expanded']], [true, 'false']);
+  assert.deepEqual([list.hidden, title.attrs['aria-expanded']], ['until-found', 'false']);
   title.onclick();
   assert.deepEqual([list.hidden, title.attrs['aria-expanded']], [false, 'true']);
   title.onclick();
   location.hash = '#s-1';
   handlers.hashchange();
   assert.deepEqual([list.hidden, title.attrs['aria-expanded']], [false, 'true']);
+});
+
+// A link on a card in a folded group leads to a topic in the other tab.
+test('a link opens a card at its title, Back returns to the link, and the search of the browser opens what is hidden', () => {
+  const html = render(load(example), { project: 'shop' });
+  const handlers = {};
+  const moves = [];
+  const node = (id, card) => ({ id, closest: (selector) => (selector === 'article' ? card ?? parts[id] : null), querySelector: () => null, scrollIntoView({ block }) { moves.push([this.id, block]); } });
+  const opener = (id) => ({ id: 'tab-' + id, attrs: { 'aria-controls': id }, getAttribute(name) { return this.attrs[name]; }, setAttribute(name, value) { this.attrs[name] = String(value); } });
+  const tabs = [opener('specs'), opener('architecture')];
+  const title = opener('kids-0');
+  const parts = { specs: { id: 'specs' }, architecture: { id: 'architecture' } };
+  parts['s-1'] = node('s-1');
+  parts['a-topic-0'] = node('a-topic-0');
+  const link = node('', parts['s-1']);
+  parts['link-0'] = link;
+  parts['kids-0'] = { id: 'kids-0', hidden: 'until-found', contains: (el) => el === link };
+  const document = {
+    querySelector: (selector) => selector === 'main' ? { dataset: { project: 'shop' } } : [...tabs, title].find((el) => selector === `[aria-controls="${el.attrs['aria-controls']}"]`) ?? null,
+    querySelectorAll: (selector) => selector === '[role=tab]' ? tabs : selector === 'article a' ? [link] : selector === '.tree[hidden]' && parts['kids-0'].hidden ? [parts['kids-0']] : [],
+    getElementById: (id) => parts[id] ?? null,
+  };
+  const location = { hash: '' };
+  const history = { replaceState: (state, _, hash) => { location.hash = hash; } };
+  const localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], { document, localStorage, history, location, window: { addEventListener: (name, fn) => (handlers[name] = fn) } });
+  const hidden = () => ['specs', 'architecture', 'kids-0'].map((id) => parts[id].hidden);
+
+  link.onclick();
+  assert.equal(location.hash, '#link-0');
+  location.hash = '#a-topic-0';
+  handlers.hashchange();
+  assert.deepEqual([hidden(), moves.at(-1)], [['until-found', false, 'until-found'], ['a-topic-0', 'start']]);
+  location.hash = '#link-0';
+  handlers.hashchange();
+  assert.deepEqual([hidden(), moves.at(-1)], [[false, 'until-found', false], ['link-0', 'center']]);
+
+  handlers.beforematch({ target: parts.architecture });
+  assert.deepEqual(hidden(), ['until-found', false, false]);
+  parts['kids-0'].hidden = 'until-found';
+  handlers.beforematch({ target: parts['kids-0'] });
+  assert.deepEqual([parts['kids-0'].hidden, title.attrs['aria-expanded']], [false, 'true']);
 });
 
 test('an unrelated project or a broken index cannot discard valid confirmations', () => {

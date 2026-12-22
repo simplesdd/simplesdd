@@ -842,9 +842,9 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   // The line stands there only when a visual saves clicks.
   assert.doesNotMatch(render({ ...data, visuals: [{ ...data.visuals[0], explains: data.visuals[0].explains.slice(1) }] }), /id="quicker"/);
   // Review technical topics separately. The constitution stays read-only.
-  const [body, rules] = html.split('<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden>');
-  const [specs, others] = body.split('<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>');
-  const [architecture, visuals] = others.split('<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden>');
+  const [body, rules] = html.split('<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">');
+  const [specs, others] = body.split('<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden="until-found">');
+  const [architecture, visuals] = others.split('<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden="until-found">');
   assert.equal(visuals.match(/<article /g).length, 1);
   assert.equal(architecture.match(/<article /g).length, 2);
   // The closed card shows what the agent chose here too.
@@ -965,6 +965,45 @@ test('a visual shows its table, its chain and its pictures, and escapes them', (
   const waiting = render(data).match(/<article id="v-1".*?<\/article>/s)[0];
   assert.match(waiting, /<aside><p>Spec item A · Which color\?<\/p><\/aside>/);
   assert.doesNotMatch(waiting, /data-key=/);
+});
+
+test('a title after "see" links to its card, in any language, and no confirmation changes', () => {
+  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const keys = (html) => [...html.matchAll(/ data-revision="([^"]+)" data-snapshot="([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  const [group, item, other] = data.features;
+  [group.title, item.title, other.title] = ['Orders', 'Closing "time"', 'Closing "time" at night'];
+  const card = (index) => render(data).match(new RegExp(`<article id="s-${index}".*?</article>`, 's'))[0].replace(/ data-snapshot="[^"]*"/, '');
+  const link = (index, name) => `<a class="see" href="#s-${index}" title="${data.features[index].summary.join(' ').trim()}">${name}</a>`;
+  // Each language has its own word, and quotes may stand around the title.
+  item.details = ['- Until closing (žr. Orders).', '- Žr. Closing "time" at night, Orders.', '- Orders (see “Orders”), see Order.', '- `žr. Orders` and <b>.'];
+  other.details = [];
+  const html = card(1);
+  assert.ok(html.includes(`Until closing (žr. ${link(0, 'Orders')}).`));
+  assert.ok(html.includes(`Žr. ${link(2, 'Closing &quot;time&quot; at night')}, ${link(0, 'Orders')}.`), 'the longest title wins, and a list of titles has one word');
+  assert.ok(html.includes(`<li>Orders (see “${link(0, 'Orders')}”), see Order.</li>`), 'a title alone and a part of a title stay text');
+  assert.ok(html.includes('<code>žr. Orders</code> and &lt;b&gt;.'));
+  // The links stand on the page only: the text that a reader confirms holds none.
+  const before = keys(render(data));
+  assert.ok(before.every(([, text]) => !text.includes('href')));
+  other.title = 'Night';
+  assert.deepEqual(keys(render(data))[1], before[1]);
+});
+
+test('check names a "(see Title)" that leads nowhere', async (t) => {
+  const dir = sandbox(t);
+  fs.cpSync(path.join(repo, 'examples', 'sample'), dir, { recursive: true });
+  const spec = path.join(dir, 'simplesdd', 'specs', 'area.md');
+  const text = fs.readFileSync(spec, 'utf8');
+  const line = 'A detail that points to another spec item (see Spec item B)';
+  assert.ok(text.includes(line));
+  const check = async (words) => {
+    write(spec, text.replace(line, words));
+    return (await cli(dir, 'check')).out;
+  };
+  assert.match(await check('A detail (see Old name)'), /specs\/area\.md:\d+ +"\(see Old name\)" leads nowhere: no spec, topic or visual has this title/);
+  // The word that this project uses, a title that goes on, and what is no title.
+  assert.match(await check('A detail (žr. Spec item B) and (žr. Spec item Bee)'), /"\(žr\. Spec item Bee\)" leads nowhere/);
+  assert.match(await check('(see Architecture topic, Spec item B), (see “Spec item C”), (see the bank), (see README.md), (see `Old`)'), /no problems/);
 });
 
 test('the confirmation of a visual follows what it shows, its pictures and the specs it explains', () => {

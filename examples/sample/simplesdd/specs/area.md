@@ -18,7 +18,7 @@ Parent: Spec group
 
 ### Details
 - A detail of the spec item
-- One more detail of the spec item
+- A detail that points to another spec item (see Spec item B)
 
 ## Spec item B
 <!-- id: spec-item-b -->

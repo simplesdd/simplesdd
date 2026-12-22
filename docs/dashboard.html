@@ -116,7 +116,8 @@ ul>.step,ol>.step{list-style:none}
 .chain span{border:1px solid var(--guide);border-radius:9px;background:var(--card);color:var(--ink);padding:4px 11px}
 .chain i{font-style:normal;color:var(--muted)}
 .seen{display:inline-flex;align-items:center;gap:5px;color:var(--brand);font-weight:600;text-decoration:none}
-.seen:hover,.explains a:hover{text-decoration:underline}
+.see{color:var(--brand);text-decoration:none}
+.see:hover,.seen:hover,.explains a:hover{text-decoration:underline}
 .visual{padding:0 22px 18px}
 .visual .head{padding:16px 92px 12px 0}
 .visual>button{right:18px}
@@ -215,7 +216,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="269cfe5b861c2cc00cb8ce1b2546518371c180aecb31c6a6ff3502dd2bd9bed7" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-a&quot;,&quot;title&quot;:&quot;Spec item A&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;chosen&quot;:[&quot;- A choice of the agent&quot;,&quot;- One more choice of the agent&quot;],&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- One more detail of the spec item&quot;]}" aria-labelledby="name-1">
+  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="9bfa8cf204d0dab3d351caae1764a631f8fa52efc3b4a6bb82b4308b89f7a7e0" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-item-a&quot;,&quot;title&quot;:&quot;Spec item A&quot;,&quot;parent&quot;:&quot;Spec group&quot;,&quot;summary&quot;:&quot;Spec item description&quot;,&quot;chosen&quot;:[&quot;- A choice of the agent&quot;,&quot;- One more choice of the agent&quot;],&quot;details&quot;:[&quot;- A detail of the spec item&quot;,&quot;- A detail that points to another spec item (see Spec item B)&quot;]}" aria-labelledby="name-1">
     <details class="spec">
       <summary>
         <span class="title" id="name-1">Spec item A</span>
@@ -223,11 +224,11 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <div class="chosen"><b>Chosen by the agent</b><ul><li>A choice of the agent</li><li>One more choice of the agent</li></ul></div>
         <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/a.spec.ts">✓ E2E</span><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Visual with a table</a></span>
       </summary>
-      <div class="body"><ul><li>A detail of the spec item</li><li>One more detail of the spec item</li></ul>
+      <div class="body"><ul><li>A detail of the spec item</li><li>A detail that points to another spec item (see <a class="see" href="#s-2" title="Spec item description">Spec item B</a>)</li></ul>
         <details class="files"><summary>Files</summary>specs/area.md · src/a/ · e2e/a.spec.ts</details>
       </div>
     </details>
-    <button data-key="269cfe5b861c2cc00cb8ce1b2546518371c180aecb31c6a6ff3502dd2bd9bed7" aria-label="Confirm Spec item A" aria-pressed="false" title="Confirm Spec item A">
+    <button data-key="9bfa8cf204d0dab3d351caae1764a631f8fa52efc3b4a6bb82b4308b89f7a7e0" aria-label="Confirm Spec item A" aria-pressed="false" title="Confirm Spec item A">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -278,7 +279,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     </button>
   </article></li></ul></li></ul>
 </section>
-<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden>
+<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden="until-found">
 <p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 1</p>
 <div id="review-architecture"></div>
 <div class="topics"><article id="a-topic-0" data-revision="4fbeec00d2570267d0e3df8273d08f66d5e613e8728417bae1b4064841876020" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;architecture-topic&quot;,&quot;title&quot;:&quot;Architecture topic&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Architecture topic description&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- A detail of the architecture topic&quot;,&quot;- One more detail of the architecture topic&quot;]}" aria-labelledby="name-topic-0">
@@ -302,7 +303,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     </button>
   </article></div>
 </section>
-<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden>
+<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden="until-found">
 <p class="guide">Visuals confirmed · <b id="visuals-confirmed">0</b> of 2</p>
 <div id="review-visuals"></div>
 <div class="topics"><article id="v-0" data-revision="7b3247a7befc9dc97f2c19c840445075278693eb8f4f38adb94edc3808464653" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;visual-with-an-animation&quot;,&quot;title&quot;:&quot;Visual with an animation&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;First step&quot;,&quot;Second step&quot;,&quot;Third step&quot;],&quot;explains&quot;:[&quot;Architecture topic&quot;,&quot;Spec item C&quot;],&quot;prints&quot;:[&quot;651ee47571219a2f7586263264128b47dd4e8fcf2b5505493037acbfe112612d&quot;,&quot;511ea81e108826d292e2c384e1f6d44a93b47dcf35caff57316800297ac8326e&quot;,&quot;db52363533dd03317b53899c0464d6d78ac13d6b8438b7b6c5e1ede3309ee43a&quot;]}" class="visual" data-explains="s-3 a-topic-0" aria-labelledby="name-v-0">
@@ -349,7 +350,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     </button>
   </article></div>
 </section>
-<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden>
+<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
 <div class="guide">
 <p><b>You control these rules.</b> Your agent must ask before changing a rule or making an exception.</p>
 <div id="rules-diff" class="diff"></div>
@@ -762,7 +763,7 @@ for (const button of document.querySelectorAll('.command button')) {
 // A spec group folds: its title hides and shows the spec items under it.
 function fold(button, open) {
   button.setAttribute('aria-expanded', open);
-  document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+  document.getElementById(button.getAttribute('aria-controls')).hidden = open ? false : 'until-found';
 }
 for (const button of document.querySelectorAll('.fold')) {
   button.onclick = () => fold(button, button.getAttribute('aria-expanded') !== 'true');
@@ -805,7 +806,7 @@ function show(tab, focus) {
     const on = other === tab;
     other.setAttribute('aria-selected', on);
     other.tabIndex = on ? 0 : -1;
-    document.getElementById(other.getAttribute('aria-controls')).hidden = !on;
+    document.getElementById(other.getAttribute('aria-controls')).hidden = on ? false : 'until-found';
   }
   if (focus) tab.focus();
 }
@@ -816,25 +817,33 @@ tabs.forEach((tab, i) => {
     if (step) show(tabs[(i + step + tabs.length) % tabs.length], true);
   };
 });
-// The Back button of the browser leads from a visual to the card that linked to it.
-for (const link of document.querySelectorAll('.seen')) {
-  link.onclick = () => history.replaceState(null, '', '#' + link.closest('article').id);
-}
+// The search of the browser, Ctrl+F, also finds text in the other tabs and in folded groups. This opens the place.
+window.addEventListener('beforematch', ({ target }) => {
+  const opener = document.querySelector('[aria-controls="' + target.id + '"]');
+  if (tabs.includes(opener)) show(opener);
+  else if (opener) fold(opener, true);
+});
+// The Back button of the browser leads from a card to the link that opened it.
+[...document.querySelectorAll('article a')].forEach((link, i) => {
+  link.id = 'link-' + i;
+  link.onclick = () => history.replaceState(null, '', '#' + link.id);
+});
 // Links to topics, specs, visuals and tabs can also be opened directly.
 function reveal() {
   const target = document.getElementById(location.hash.slice(1));
   const tab = tabs.find(t => t.getAttribute('aria-controls') === target?.id);
   if (tab) return show(tab);
-  if (target?.tagName !== 'ARTICLE') return;
-  const panel = { s: 'specs', a: 'architecture', v: 'visuals' }[target.id[0]];
+  const card = target?.closest('article');
+  if (!card) return;
+  const panel = { s: 'specs', a: 'architecture', v: 'visuals' }[card.id[0]];
   show(tabs.find(t => t.getAttribute('aria-controls') === panel));
   // A spec item in a folded group: open every group above it.
   for (const list of document.querySelectorAll('.tree[hidden]')) {
     if (list.contains(target)) fold(document.querySelector('[aria-controls="' + list.id + '"]'), true);
   }
-  const spec = target.querySelector('.spec');
+  const spec = target === card ? card.querySelector('.spec') : target.closest('.body')?.parentElement;
   if (spec) spec.open = true;
-  target.scrollIntoView({block: panel === 'visuals' ? 'start' : 'center'});
+  target.scrollIntoView({block: target === card ? 'start' : 'center'});
 }
 window.addEventListener('hashchange', reveal);
 // A second click on the same link changes no address.
