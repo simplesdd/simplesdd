@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SimpleSDD · Simple spec-driven development for vibe coders</title>
-<meta name="description" content="You keep vibe coding as usual. The specs keep up with the code automatically. You confirm specs when you want.">
+<meta name="description" content="You vibe code as usual. The specs update automatically. You confirm specs and control your project.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://simplesdd.dev/">
@@ -12,20 +12,20 @@
 <meta property="og:site_name" content="SimpleSDD">
 <meta property="og:url" content="https://simplesdd.dev/">
 <meta property="og:title" content="SimpleSDD · Simple spec-driven development for vibe coders">
-<meta property="og:description" content="You keep vibe coding as usual. The specs keep up with the code automatically. You confirm specs when you want.">
+<meta property="og:description" content="You vibe code as usual. The specs update automatically. You confirm specs and control your project.">
 <meta property="og:image" content="https://simplesdd.dev/og.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="SimpleSDD with the example dashboard.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{color-scheme:light;--bg:#fcfdfb;--ink:#152e30;--muted:#526569;--accent:#087354;--link:#314dc1;--line:#dce5e2;--tint:#eff5f2}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101819;--ink:#edf8f7;--muted:#b0c5c6;--line:#344546;--accent:#79e3bc;--link:#a7bcff;--tint:#192526}}
+:root{color-scheme:light;--bg:#fcfdfb;--ink:#152e30;--muted:#526569;--accent:#087354;--link:#314dc1;--line:#dce5e2;--tint:#eff5f2;--pen:#087354}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101819;--ink:#edf8f7;--muted:#b0c5c6;--line:#344546;--accent:#79e3bc;--link:#a7bcff;--tint:#192526;--pen:#2c9c79}}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1060px;padding:0 28px;color:var(--ink);background:var(--bg);font:17px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
 a{color:var(--link);text-underline-offset:4px;text-decoration:none}
 a:hover{text-decoration:underline}
-header,footer,nav,.brand,.command,figcaption{display:flex;align-items:center;gap:22px}
+header,footer,nav,.brand,.command{display:flex;align-items:center;gap:22px}
 header,footer,.command{justify-content:space-between}
 header,footer{padding:22px 0;font-size:15px;font-weight:600}
 .brand{font-size:20px;letter-spacing:-.6px;gap:9px;color:var(--ink);font-weight:750}
@@ -34,10 +34,9 @@ nav a{color:var(--ink)}
 :focus-visible{outline:3px solid var(--link);outline-offset:4px}
 section,figure{scroll-margin:24px}
 .hero{text-align:center}
-.under{max-width:900px;margin:28px auto 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:40px;align-items:start}
-.compat{grid-area:2/1;margin-top:24px}
+.compat{max-width:900px;margin:44px auto 0;text-align:center}
 .compat p{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--muted)}
-.compat ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.compat ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .compat li{font-size:14px;font-weight:600;padding:3px 12px;border:1px solid var(--line);border-radius:99px;background:var(--tint);white-space:nowrap}
 .compat li:last-child{border-color:transparent;background:none;color:var(--muted);font-weight:400;padding:3px 2px}
 h1,h2{line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
@@ -50,29 +49,22 @@ h1 b{font-weight:inherit;white-space:nowrap}
 .pm button,.pm button:hover{color:var(--muted);background:none;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 10px}
 .pm button:hover{color:var(--ink)}
 .pm button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
-.get .command{margin:0;padding:12px 12px 12px 20px;background:none}
-.update{margin:12px 0 0;font-size:15px;color:var(--muted)}
-.update span{white-space:nowrap}
-.update code{color:var(--ink)}
-.update button,.update button:hover{color:var(--link);background:none;padding:2px 8px;font-size:14px}
-.update button:hover{text-decoration:underline;text-underline-offset:4px}
-.intro{grid-area:1/1;list-style:none;margin:0;padding:0;font-size:19px;border:1px solid var(--line);border-radius:14px}
-.intro li{display:flex;gap:.5em;padding:14px 18px}
-.intro li+li{border-top:1px solid var(--line)}
-.intro svg{flex:none;width:.95em;height:.95em;margin-top:.33em;fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.get p:not(.pm){margin:0;padding:12px 20px 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.get .command{flex-wrap:nowrap;margin:0;padding:3px 12px 12px 20px;background:none}
+.get .command button{flex:none}
+.get .command+p{border-top:1px solid var(--line)}
 figure{max-width:900px;margin:36px auto 0}
 figure img{display:block;width:100%;height:auto}
-.shot img{border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 40px #17382c0d}
-figcaption{padding:14px 4px 0;color:var(--muted);font-size:15px;justify-content:space-between}
-figcaption a{font-weight:650}
-section{max-width:750px;margin:52px auto}
-section.notes{margin:26px auto 0}
-section.notes p{margin:0 0 10px}
-.under .notes{grid-area:1/2/3/3;max-width:none;margin:0}
-.under .notes p{margin:0 0 18px;font-size:15.5px;line-height:1.5;color:var(--muted)}
-.under .notes p:last-child{margin:0}
-.under .notes strong{display:block;margin-bottom:6px;font-size:17px;line-height:1.3;color:var(--ink)}
-h2{font-size:34px;margin:0 0 20px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
+.shots figure{margin:0}
+.shots figure:nth-child(-n+2){grid-column:1/-1}
+.shots img{border-radius:14px;border:1px solid var(--line);box-shadow:0 14px 40px #17382c0d}
+figcaption{padding:12px 4px 0;font-size:15.5px;line-height:1.5;color:var(--muted)}
+figcaption strong{color:var(--ink)}
+.more{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:28px 0 0;font-size:16px;color:var(--muted)}
+.more a{font-weight:650}
+section{max-width:900px;margin:72px auto}
+h2{font-size:34px;margin:0 0 24px;text-align:center}
 code,pre{font: .92em/1.6 ui-monospace,Consolas,monospace;background:var(--tint);border-radius:5px;padding:2px 4px}
 .command,pre{background:var(--tint);border-radius:12px;padding:16px 20px;margin:12px 0}
 .command{flex-wrap:wrap;gap:8px}
@@ -85,148 +77,104 @@ summary{font-weight:620;cursor:pointer}
 summary:hover,summary::marker{color:var(--accent)}
 .scroll{overflow:auto}
 table{width:100%;font-size:14px;border-collapse:collapse}
-td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top;min-width:145px}
+td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+.cmp :is(td,th){min-width:145px}
+.cmds{font-size:15.5px}
+.cmds :is(td,th){padding:14px 12px;vertical-align:middle}
+.cmds thead th{padding:0 12px 10px;font-size:14px;font-weight:600;color:var(--muted)}
+.cmds tbody th{font-weight:650}
+.cmds :is(th,td):nth-child(n+3){width:1px;text-align:center;white-space:nowrap}
+.cmds tbody th{width:190px}
+.cmds td span{display:inline-block;width:66px;font-size:13.5px;color:var(--muted)}
+.cmds td br+span{margin-top:10px}
+.cmds code{padding:4px 8px;font-weight:600;white-space:nowrap}
+.cmds q{display:inline-block;padding:4px 12px;border-radius:13px;background:#efece2;color:#29261b;quotes:none}
+.cmds .yes{color:var(--accent);font-size:19px;font-weight:700}
+.cmds .no{color:var(--muted)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 footer{border-top:1px solid var(--line);flex-wrap:wrap}
 .quiet,footer{color:var(--muted);font-size:14px}
-.demo{position:relative;display:grid;grid-template-columns:minmax(0,5fr) 56px minmax(0,11fr);background:linear-gradient(100deg,#eef1f9 35%,#e6f4ee);color:#1d2b2c;border-radius:22px;padding:16px;font-size:15px;line-height:1.45}
-.demo[hidden],.toggle[hidden]{display:none}
+.flow{display:grid;grid-template-columns:minmax(0,1fr)}
+.demo{grid-area:2/1;display:grid;grid-template-columns:minmax(0,5fr) 56px minmax(0,11fr);background:linear-gradient(100deg,#eef1f9 35%,#e6f4ee);color:#1d2b2c;border-radius:22px;padding:16px;font-size:15px;line-height:1.45}
 .demo :where(p){margin:0}
-.defs{position:absolute;width:0;height:0}
-.win{display:flex;flex-direction:column;height:206px;background:white;border:1px solid #dfe5e3;border-radius:14px;box-shadow:0 1px 2px #14282a0f,0 10px 26px #14282a12;overflow:hidden;transition:opacity .6s,transform .6s,box-shadow .6s}
-.bar{position:relative;display:flex;align-items:center;gap:7px;flex:none;height:34px;padding:0 12px;font-size:12.5px;font-weight:650;border-bottom:1px solid #edf0ee}
+.win{display:flex;flex-direction:column;height:206px;background:white;border:1px solid #dfe5e3;border-radius:14px;box-shadow:0 1px 2px #14282a0f,0 10px 26px #14282a12;overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;flex:none;height:34px;padding:0 12px;font-size:12.5px;font-weight:650;border-bottom:1px solid #edf0ee}
 .chat{height:auto;background:#faf9f5;border-color:#e7e3d7}
-.link{display:grid;justify-items:center;align-content:start;padding-top:88px;color:#8794ab}
-.link svg{width:36px;height:22px}
-.link.fire{animation:fire .9s ease-out}
-.out{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:10px;padding:10px;background:#ffffff8c;border:1px solid #cfd8e6;border-radius:20px;transition:opacity .6s,box-shadow .6s}
 .chat .bar{border-color:#ece8dd;color:#3d3929}
 .spark{flex:none;width:15px;height:15px;color:#d97757}
-.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:9px;flex:1;min-height:0;padding:10px 12px 8px;overflow:hidden;transition:opacity .45s}
-.msgs>*{display:none;flex:none}
-.msgs>.on{display:block;animation:pop .45s cubic-bezier(.2,.7,.2,1)}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;gap:9px;flex:1;padding:10px 12px 8px}
 .me{align-self:flex-end;max-width:90%;background:#efece2;color:#29261b;border-radius:13px;padding:7px 12px}
-.input{display:flex;align-items:flex-end;gap:8px;margin:0 10px 10px;padding:5px 5px 5px 12px;background:white;border:1px solid #e3dfd2;border-radius:12px;box-shadow:0 2px 7px #3d39290f}
-.input span{flex:1;min-height:26px;padding:2px 0}
-.input span:after{content:'';display:inline-block;width:1.5px;height:16px;margin-left:1px;background:#29261b;vertical-align:-3px;animation:blink 1s steps(2) infinite}
-.send{flex:none;width:26px;height:26px;transition:transform .15s}
-.send rect{fill:#ead2c8;transition:fill .25s}
-.input.has .send rect{fill:#d97757}
-.input.sent .send{transform:scale(.82)}
+.input{display:flex;align-items:center;justify-content:space-between;margin:0 10px 10px;padding:5px 5px 5px 12px;background:white;border:1px solid #e3dfd2;border-radius:12px;box-shadow:0 2px 7px #3d39290f}
+.input:before{content:'';width:1.5px;height:16px;background:#29261b}
+.send{flex:none;width:26px;height:26px}
+.link{display:grid;justify-items:center;align-content:start;padding-top:88px;color:#8794ab}
+.link svg{width:36px;height:22px}
+.out{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:10px;padding:10px;background:#ffffff8c;border:1px solid #cfd8e6;border-radius:20px}
 .page .bar{gap:5px;background:#f5f7f6}
 .page .bar i{width:8px;height:8px;border-radius:50%;background:#d3dad8}
 .page .bar span{flex:1;margin-left:7px;padding:2px 10px;background:white;border:1px solid #e4e9e7;border-radius:7px;font-size:11.5px;font-weight:500;color:#687a7c}
-.page .bar:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#405cc3;transform-origin:0 0;transform:scaleX(0)}
-.page.load .bar:after{animation:load .7s ease-out}
-.site{display:flex;align-items:flex-start;justify-content:center;flex:1;padding:33px 14px 0;transition:opacity .45s}
-.btn{display:grid;place-items:center;width:104px;height:40px;margin-right:72px;border-radius:11px;background:#405cc3;opacity:0;transform:translateY(8px) scale(.94);transition:opacity .5s,transform .5s cubic-bezier(.2,.7,.2,1),width .6s cubic-bezier(.3,0,.2,1),margin-right .6s cubic-bezier(.3,0,.2,1)}
-.btn.on{opacity:1;transform:none}
-.btn.mid{width:140px;margin-right:36px}
-.btn.big{width:176px;margin-right:0}
-.btn.ping{animation:halo 1.6s ease-out}
-.btn i{width:48px;height:8px;border-radius:6px;background:#ffffffd9}
+.site{display:flex;align-items:flex-start;justify-content:center;flex:1;padding:33px 14px 0}
+.btn{position:relative;display:grid;place-items:center;width:140px;height:40px;margin-right:36px;border-radius:11px;background:#405cc3}
+.btn i{width:48px;height:8px;margin-right:36px;border-radius:6px;background:#ffffffd9}
+.btn:after{content:'';position:absolute;top:0;right:0;bottom:0;width:36px;box-sizing:border-box;border:2px dashed #7c3aed;border-left:0;border-radius:0 11px 11px 0;background:white}
 .dash{background:#f6f8f8;border-color:#cfe1d9}
 .dash .bar{background:white}
-.list{position:relative;flex:1;padding:12px}
-.list:before{content:'';position:absolute;inset:12px 12px auto;height:84px;border:1.5px dashed #c9d7d1;border-radius:11px;transition:opacity .35s}
-.list.full:before{opacity:0}
-.file{display:flex;align-items:center;gap:6px;font:500 12.5px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#56696c;white-space:nowrap;opacity:0;transition:opacity .45s}
-.file.on{opacity:1;animation:write .6s cubic-bezier(.3,0,.2,1) backwards}
+.file{display:flex;align-items:center;gap:6px;font:500 12.5px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#56696c;white-space:nowrap}
 .file svg{flex:none;width:15px;height:15px}
-.slot{position:relative;transition:opacity .45s}
-.spec{position:relative;z-index:1;background:white;border:1px solid #dce4e5;border-radius:11px;padding:11px 13px 14px;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .5s,transform .5s cubic-bezier(.2,.7,.2,1),background .4s,border-color .4s}
-.spec.changed{background:#fff8dc;border-color:#e9cf7a}
-.spec.on{opacity:1;transform:none}
-.name{min-height:28px;padding-right:76px;font-size:17px;font-weight:700}
+.list{flex:1;padding:12px}
+.spec{position:relative;background:white;border:1px solid #dce4e5;border-radius:11px;padding:11px 13px 14px}
+.name{min-height:28px;padding-right:40px;font-size:17px;font-weight:700}
 .sum{margin-top:3px;font-size:16px;color:#45585b}
-.spec.on :is(.name,.sum){animation:write .6s cubic-bezier(.3,0,.2,1) backwards}
-.spec.on .sum{animation-delay:.15s}
-.spell{display:none;position:relative;z-index:-1;--bold:#7c3aed;background:none;color:inherit;border-radius:6px;padding:0 4px;margin:0 -4px;transition:color .4s,background .4s,font-size .35s,opacity .3s,padding .35s,margin .35s}
-.spell.on{display:inline-block;animation:cast .6s cubic-bezier(.3,0,.2,1) backwards,ink 1.8s,shine 1.8s}
-.spell:before,.btn:before{content:'';position:absolute;left:-9px;top:-8px;width:13px;height:13px;background:#8b5cf6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0}
-.spell.on:before{animation:twinkle .6s cubic-bezier(.3,0,.2,1) backwards,thick 1.8s}
-.spell:after{content:attr(data-bold);position:absolute;inset:0 -6px;text-align:center;white-space:nowrap;color:var(--bold);font-weight:650;opacity:0;transition:opacity .4s}
-.spell.on:after{animation:thick 1.8s}
-.spell.del{background:#fdeceb;color:#b42318;padding:0 2px;margin:0;text-decoration:line-through}
-.spell.ins{background:#dcf2e8;color:transparent;margin:0 0 0 3px}
-.spell.ins:after{opacity:1}
-.spell.later{--bold:#087354}
-.spell.later.on{animation:cast .6s cubic-bezier(.3,0,.2,1) backwards}
-.spell.later:before{display:none}
-.spell.later.on:after{animation:none}
-.spell.fade{font-size:0;opacity:0;padding:0;margin:0}
-.check{position:absolute;right:10px;top:9px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:#087354}
-.check b{opacity:0;transform:translateX(6px);transition:opacity .35s,transform .35s}
-.check svg{width:28px;height:28px;opacity:.64;transition:transform .15s,opacity .3s}
-.check circle{fill:#e9eded;transition:fill .3s}
-.check path{stroke:#7b848b;transition:stroke .3s,opacity .3s}
-.check .again{opacity:0}
-.spec.changed .check:not(.done) svg{opacity:1}
-.spec.changed .check:not(.done) circle{fill:#f2c94c}
-.spec.changed .check:not(.done) path{stroke:#6b4a00;opacity:0}
-.spec.changed .check:not(.done) .again{opacity:1}
-.check.press svg{transform:scale(.8)}
-.check.done b{opacity:1;transform:none}
-.check.done svg{opacity:1}
-.check.done circle{fill:#087354}
-.check.done path{stroke:white}
-.check.done:after{content:'';position:absolute;right:-4px;top:-4px;width:36px;height:36px;border:2px solid #087354;border-radius:50%;opacity:0;animation:ring .7s ease-out}
-.link{transition:opacity .6s}
-.demo.ask :is(.link,.out){opacity:.42}
-.demo.still *,.demo.still *:before,.demo.still *:after,.demo.last *,.demo.last *:before,.demo.last *:after{transition:none!important;animation:none!important}
-.demo.last{position:absolute;z-index:2;pointer-events:none;transition:opacity .8s}
-.demo.still .btn{position:relative}
-.demo.still .btn i{margin-right:36px}
-.demo.still .btn:after{content:'';position:absolute;top:0;right:0;bottom:0;width:36px;box-sizing:border-box;border:2px dashed #7c3aed;border-left:0;border-radius:0 11px 11px 0;background:white}
-.demo.still .btn:before{left:auto;right:33px;top:-15px;opacity:1}
-.demo.still .spell.on{padding:0 4px;margin:0 3px}
-.demo.still .spell.on:after{content:'';inset:-1px -2px -6px;border:2px dashed #7c3aed;border-radius:7px;opacity:1}
-.demo.still .spell.on:before{left:-13px;top:-11px;opacity:1}
-.flow{position:relative}
-.toggle{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;margin:14px auto 0;min-width:112px;padding:5px 15px;color:var(--muted);border:1px solid var(--line);border-radius:99px}
-.toggle,.toggle:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 24%,transparent) calc(var(--at,0)*100%),transparent 0) var(--bg)}
-.toggle:hover{background-color:var(--tint)}
-.toggle small{font-size:inherit;font-weight:400;font-variant-numeric:tabular-nums}
-.toggle:before{content:'';border-left:8px solid;border-top:5px solid transparent;border-bottom:5px solid transparent}
-.toggle.on:before{width:9px;height:9px;border:0;background:currentColor}
-.toggle.end:before{clip-path:polygon(0 50%,50% 0,50% 34%,100% 34%,100% 66%,50% 66%,50% 100%)}
-.toggle.end small{display:none}
-@keyframes pop{from{opacity:0;transform:translateY(8px)}}
-@keyframes blink{50%{opacity:.15}}
-@keyframes fire{0%{opacity:.3;transform:scale(.6)}35%{opacity:1;color:#405cc3;transform:scale(1.35)}}
-@keyframes load{0%{transform:scaleX(0)}70%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
-@keyframes halo{from{box-shadow:0 0 0 9px #405cc340}to{box-shadow:0 0 0 0 #405cc300}}
-@keyframes write{from{opacity:.3;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
-@keyframes cast{from{opacity:.3;clip-path:inset(-14px 100% -14px -14px)}to{opacity:1;clip-path:inset(-14px)}}
-@keyframes ink{0%,45%{color:transparent}}
-@keyframes thick{0%,45%{opacity:1}}
-@keyframes shine{0%,45%{background:#ebe4ff;box-shadow:0 0 14px 5px #8b5cf659}}
-@keyframes twinkle{from{transform:scale(0) rotate(-45deg)}}
-@keyframes ring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.3)}}
+.new{position:relative;display:inline-block;padding:0 4px;margin:0 3px;background:none;color:inherit}
+.new:after{content:'';position:absolute;inset:-1px -2px -6px;border:2px dashed #7c3aed;border-radius:7px}
+.new:before,.btn:before{content:'';position:absolute;left:-13px;top:-11px;width:13px;height:13px;background:#8b5cf6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.btn:before{left:auto;right:33px;top:-15px}
+.check{position:absolute;right:10px;top:9px;width:28px;height:28px;opacity:.64}
+.intro{--x:calc(60.81% + 181px);display:contents;list-style:none}
+.intro li{position:relative;z-index:1;grid-area:1/1;color:var(--pen);font:700 23px/27px "Ink Free","Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive}
+.intro li:nth-child(1){justify-self:start;padding:0 0 18px 74px}
+.intro li:nth-child(2){padding:0 calc(100% - var(--x) + 34px) 18px 0;text-align:right}
+.intro li:nth-child(3){grid-row:3;justify-self:end;padding:14px 84px 0 0;text-align:right}
+.pen{position:absolute;left:0;bottom:0;width:1px;height:1px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.intro li:nth-child(2) .pen{left:var(--x)}
+.intro li:nth-child(3) .pen{left:100%;top:0}
+.pen .slim{display:none}
 @media(max-width:600px){
 body{padding:0 16px;font-size:16px}
 header,nav,footer{font-size:14px;gap:12px}
 .brand{font-size:17px}
-nav a:last-child{display:none}
-@media(max-width:359px){nav a:first-child{display:none}}
+nav a:is(:first-child,:last-child){display:none}
 .compat li{font-size:13px;padding:2px 10px}
 h1{font-size:clamp(32px,8.5vw,46px);margin-top:20px}
 .sub{font-size:18px}
 .get{margin-top:20px}
-.get .command{padding:10px 10px 10px 14px}
+.get p:not(.pm){padding:10px 14px 0}
+.get .command{padding:3px 10px 10px 14px}
 .get .command code{font-size:min(17px,4.1vw)}
-.update{font-size:min(13.5px,3.8vw)}
-figure{margin-top:24px}.flow,.under{max-width:400px}.shot img{border-radius:10px}
-figcaption{display:block;font-size:14px}figcaption>*{display:block}
-section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,pre{padding:12px}
+figure{margin-top:24px}
+section{margin:52px 0}h2{font-size:28px;margin-bottom:18px}pre{padding:12px}
 }
 @media(max-width:780px){
-.flow:has(.demo:not([hidden])){max-width:400px}
-.flow:has(.demo:not([hidden]))+.under{max-width:400px}
-.under{display:block;margin-top:22px}
-.under .notes{margin-top:26px}
-.intro{font-size:17px}
-.intro li{padding:12px 14px}
+.flow{max-width:400px}
+.compat{margin-top:36px}
+.shots{grid-template-columns:minmax(0,1fr);gap:28px}
+.cmds,.cmds tbody,.cmds tr{display:block}
+.cmds thead{display:none}
+.cmds tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:16px 0}
+.cmds :is(tbody th,td){width:auto;border:0;padding:0}
+.cmds :is(th,td):nth-child(-n+2){grid-column:1/-1}
+.cmds td{margin-top:8px}
+.cmds :is(th,td):nth-child(n+3){width:auto;text-align:left;font-size:14px}
+.cmds td:nth-child(3):after{content:' New project'}
+.cmds td:nth-child(4):after{content:' Existing project'}
+.intro li{font-size:21px;line-height:25px}
+.intro li:nth-child(2){grid-row:3;justify-self:start;max-width:44%;padding:46px 0 0;text-align:left}
+.intro li:nth-child(3){max-width:55%;padding:46px 0 0;text-wrap:balance}
+.intro li:nth-child(1) .pen{bottom:4px}
+.intro li:nth-child(2) .pen{left:0;top:0}
+.pen .wide{display:none}
+.pen .slim{display:inline}
+.spec{padding-bottom:22px}
 .demo{grid-template-columns:minmax(0,1fr);gap:5px;padding:10px}
 .link{height:44px;padding-top:0;align-content:center}
 .link svg{transform:rotate(90deg)}
@@ -240,137 +188,98 @@ section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,p
 </head>
 <body>
 <header><a class="brand" href="index.html"><img src="favicon.svg" width="32" height="32" alt="">SimpleSDD</a>
-<nav><a href="#how">How it works</a><a href="#why">Why</a><a href="#install">Install</a><a href="https://github.com/simplesdd/simplesdd">GitHub ↗</a></nav></header>
+<nav><a href="#how">How it works</a><a href="#screenshots">Screenshots</a><a href="#commands">Commands</a><a href="https://github.com/simplesdd/simplesdd">GitHub ↗</a></nav></header>
 <main>
 <div class="hero">
 <h1>Simple <b>spec-driven</b> development<span>for vibe coders</span></h1>
 <p class="sub">For new and existing projects</p>
 <div class="get">
 <p class="pm" role="tablist" aria-label="Package manager"><button role="tab" id="pm-npm" aria-controls="get" aria-selected="true" data-run="npx">npm</button><button role="tab" id="pm-pnpm" aria-controls="get" aria-selected="false" tabindex="-1" data-run="pnpm dlx">pnpm</button><button role="tab" id="pm-yarn" aria-controls="get" aria-selected="false" tabindex="-1" data-run="yarn dlx">yarn</button><button role="tab" id="pm-bun" aria-controls="get" aria-selected="false" tabindex="-1" data-run="bunx">bun</button></p>
-<div class="command" id="get" role="tabpanel" aria-labelledby="pm-npm"><code><span class="run">npx</span> @simplesdd/cli init</code><button>Copy</button></div>
+<div id="get" role="tabpanel" aria-labelledby="pm-npm">
+<p>Install</p>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli init</code><button>Copy</button></div>
+<p>Open the dashboard</p>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli dashboard</code><button>Copy</button></div>
 </div>
-<p class="update">Update: <span><code><span class="run">npx</span> @simplesdd/cli@latest update</code><button>Copy</button></span></p>
+</div>
 </div>
 <figure class="flow" id="how">
-<picture><source media="(max-width:600px)" srcset="daily-mobile.svg" width="400" height="818"><img src="daily.svg" width="800" height="400" alt="Typical daily use, natural vibe coding: chat with your AI agent, your agent updates the code, you try the result and chat again. The spec is updated automatically. When you want, confirm it in the dashboard with one click on its checkmark. If the spec changes later, confirm it again."></picture>
-<div class="demo" hidden role="img" aria-label="You ask Claude Code: “Add a button”. A sample button appears on the blank page. In the same moment the spec Button appears in the file /specs/button.md: “The page has a button”. You ask: “Make it bigger”. The button gets wider, and the spec now says: “The page has a big button”. The picture marks in violet what this prompt changed: the new part of the button and the new word “big”. Play shows this as an animation and goes on. When you want, you confirm the spec with one click on its checkmark. You ask: “Even bigger”. The button gets wider again. The confirmed spec turns yellow and shows what changed: “big” is struck out, “huge” is new, and your confirmation is gone: a round arrow stands in place of the checkmark. You confirm the spec again, and it says: “The page has a huge button”.">
-<svg class="defs"><symbol id="spark" viewBox="0 0 24 24"><path d="M12 2.5v6.2M12 15.3v6.2M2.5 12h6.2M15.3 12h6.2M5.3 5.3l4.4 4.4M14.3 14.3l4.4 4.4M5.3 18.7l4.4-4.4M14.3 9.7l4.4-4.4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></symbol></svg>
+<ul class="intro">
+<li>You vibe code <br>as usual<svg class="pen" aria-hidden="true"><path d="M66-45C44-47 33-24 46 7M48.2-4.3L46 7 36 1.4"/></svg></li>
+<li>The specs update <br>automatically<svg class="pen" aria-hidden="true"><path class="wide" d="M-24-45C22-48 30 34 5 106M3 95L5 106 14.5 99.5"/><path class="slim" d="M48 40C34-14 100-40 170-60M158.7-62.3L170-60 164.3-50"/></svg></li>
+<li>You confirm specs <br>and control your project<svg class="pen" aria-hidden="true"><path class="wide" d="M-74 28C-5 30 23-16 16-86C12-124-9-154-45-162M-38-154.2L-45-162-34.9-164.9"/><path class="slim" d="M-66 40C-28 14-36-46-54-95M-56.8-83.9L-54-95-44.3-88.9"/></svg></li>
+</ul>
+<div class="demo" role="img" aria-label="You asked Claude Code: “Add a button”, and then: “Make it bigger”. The page shows a sample button, and its new part is marked. The spec Button in the file /specs/button.md says: “The page has a big button”. The new word “big” is marked the same way. A gray checkmark on the spec waits for your click.">
 <div class="win chat">
-<p class="bar"><svg class="spark"><use href="#spark"/></svg>Claude Code</p>
+<p class="bar"><svg class="spark" viewBox="0 0 24 24"><path d="M12 2.5v6.2M12 15.3v6.2M2.5 12h6.2M15.3 12h6.2M5.3 5.3l4.4 4.4M14.3 14.3l4.4 4.4M5.3 18.7l4.4-4.4M14.3 9.7l4.4-4.4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/></svg>Claude Code</p>
 <div class="msgs">
 <p class="me">Add a button</p>
 <p class="me">Make it bigger</p>
-<p class="me">Even bigger</p>
 </div>
-<p class="input"><span></span><svg class="send" viewBox="0 0 26 26"><rect width="26" height="26" rx="8"/><path d="M13 18.5v-10m-4.3 4.2L13 8.4l4.3 4.3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+<p class="input"><svg class="send" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="#ead2c8"/><path d="M13 18.5v-10m-4.3 4.2L13 8.4l4.3 4.3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 </div>
 <i class="link"><svg viewBox="0 0 40 24"><path d="M4 12h31m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
 <div class="out">
 <div class="win page">
 <p class="bar"><i></i><i></i><i></i><span>localhost:3000</span></p>
-<div class="site">
-<div class="btn"><i></i></div>
-</div>
+<div class="site"><div class="btn"><i></i></div></div>
 </div>
 <div class="win dash">
-<p class="bar"><span class="file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>/specs/button.md</span></span></p>
+<p class="bar file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>/specs/button.md</p>
 <div class="list">
-<div class="slot">
 <div class="spec">
 <p class="name">Button</p>
-<p class="sum">The page has a <mark class="spell">big</mark><mark class="spell later">huge</mark> button</p>
-<span class="check"><b>You</b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.5 12.5l3.6 3.6 7-8" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="again" d="M17.22 12a5.22 5.22 0 1 1-5.22-5.22c1.46 0 2.86.58 3.91 1.59l1.31 1.31M17.22 6.78v2.9h-2.9" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<p class="sum">The page has a <mark class="new">big</mark> button</p>
+<svg class="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#e9eded"/><path d="M6.5 12.5l3.6 3.6 7-8" fill="none" stroke="#7b848b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
 </div>
 </div>
 </div>
 </div>
-</div>
-<button class="toggle" hidden><span>Play</span><small></small></button>
 </figure>
-<div class="under">
-<ul class="intro">
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>You keep vibe coding as usual</li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>The specs keep up with the code automatically</li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>You confirm specs when you want</li>
-</ul>
 <div class="compat">
 <p>Works with any AI coding agent</p>
 <ul><li>Claude Code</li><li>Codex</li><li>Cursor</li><li>GitHub Copilot</li><li>Gemini CLI</li><li>Windsurf</li><li>and others</li></ul>
 </div>
-<section class="notes">
-<p><strong>Confirm the specs and you control your project.</strong> You do not read the code. You read what your product does, and you confirm it with one click.</p>
-<p><strong>The specs are always live.</strong> Your agent renews them with every change, so they never get old. A changed spec loses your confirmation.</p>
-<p><strong>The dashboard shows how many are confirmed.</strong> To open it, ask in chat, “Open my SimpleSDD dashboard.”</p>
-</section>
+<section id="screenshots">
+<h2>Screenshots</h2>
+<div class="shots">
+<figure><a href="dashboard.html"><picture><source media="(max-width:600px)" srcset="shot-specs-mobile.png" width="780" height="1780"><img src="shot-specs.png" width="1680" height="1712" loading="lazy" alt="The dashboard of a hair salon app. 11 of 19 specs are confirmed. “Booking a visit” has a green check mark. “Free times” is yellow: it changed since the confirmation, from 14 to 30 days. “Book a visit” is new and gray."></picture></a>
+<figcaption><strong>Confirm when you want.</strong> Green: you confirmed it. Gray: new. Yellow: changed, confirm it again.</figcaption></figure>
+<figure><a href="dashboard.html"><picture><source media="(max-width:600px)" srcset="shot-map-mobile.png" width="780" height="1950"><img src="shot-map.png" width="1680" height="1160" loading="lazy" alt="The same specs as a map. Four groups with lines to their spec items, and curved lines between specs that name each other. Eleven dots are green, three are yellow and five are gray."></picture></a>
+<figcaption><strong>See how the specs connect.</strong> Each dot is a spec. Click it to read it and confirm it.</figcaption></figure>
+<figure><a href="dashboard.html"><picture><img src="shot-visual.png" width="992" height="749" loading="lazy" alt="A diagram: Tuesday is full, 14:00 becomes free, Tom gets a message and has 30 minutes to book, then Eva. Under it: confirms Waiting list."></picture></a>
+<figcaption><strong>Confirm a picture,</strong> and its specs are confirmed too.</figcaption></figure>
+<figure><a href="dashboard.html"><picture><img src="shot-table.png" width="992" height="749" loading="lazy" alt="A table: what a visit for 35 € costs when the client comes, cancels early, cancels late or does not come. Under it: confirms Deposit and Refunds."></picture></a>
+<figcaption><strong>Confirm a table:</strong> one click for several specs.</figcaption></figure>
+<figure><a href="dashboard.html"><picture><img src="shot-architecture.png" width="992" height="749" loading="lazy" alt="Architecture topics: where the app runs, what is kept and who can get in. The first one is confirmed."></picture></a>
+<figcaption><strong>See what the app does not show:</strong> data, access, costs.</figcaption></figure>
+<figure><a href="dashboard.html"><picture><img src="shot-rules.png" width="992" height="749" loading="lazy" alt="Four rules of the project, like: never ask for more than the price the client saw when booking."></picture></a>
+<figcaption><strong>Set rules</strong> that your agent must follow.</figcaption></figure>
 </div>
-<figure class="shot" id="dashboard">
-<a href="dashboard.html"><picture><source media="(max-width:600px)" srcset="dashboard-mobile.png" width="585" height="1628"><img src="dashboard.png" width="1545" height="1481" alt="Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. A line under the tabs says that 2 visuals confirm 3 of these specs, one click each. One spec group holds three spec items. Two of them list what the agent chose, and each links to its visual. A button at the right of the tabs shows the specs as a map."></picture></a>
-<figcaption><a class="try" href="dashboard.html">Try the example dashboard →</a> <span>No sign-in</span></figcaption>
-</figure>
-<section class="notes">
-<p><strong>The top row</strong> shows how many specs you confirmed, how many spec items an end-to-end test covers, and which AI models built them.</p>
-<p><strong>A spec group is on top.</strong> One sentence says what its spec items are for. You confirm it like a spec item. Click its title to fold the group.</p>
-<p><strong>Click the title of a spec item</strong> to read the full spec. Click the gray check on the right to confirm it. It turns green and shows <strong>You</strong>. Click again to undo.</p>
-<p><strong>Chosen by the agent</strong> lists what your agent decided and you did not ask for. To change one, say so in chat.</p>
-<p><strong>Under each spec item</strong> you see which AI model built it and at which effort. <strong>✓ E2E</strong> means an end-to-end test covers it: a test that uses the product as a person would. <strong>No E2E</strong> means none does.</p>
-<p><strong>The tabs.</strong> <strong>Specs</strong> shows what your product does. <strong>Visuals</strong> shows tables and pictures that explain several specs at once. <strong>Architecture</strong> shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. <strong>Constitution</strong> shows the rules you set for your agent.</p>
-<p><strong>See the specs as a map.</strong> Click <strong>Map</strong> above the list. Each spec is a dot: green is confirmed, gray is new, yellow has changed since you confirmed it. A question mark means that you cannot confirm it yet. Gray lines join a spec to its group, blue lines to the specs that it names. Point at a dot to see what belongs together. Click it to read the spec and confirm it there.</p>
-<p><strong>A visual is the quickest to confirm.</strong> One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it, also the details that the visual leaves out. Your agent offers a visual when it helps. You can also ask: “Show me this as a table.” When one of its specs changes, the visual asks for a new confirmation and shows what changed.</p>
-<p><strong>Review changes.</strong> <strong>New</strong> means that you have not confirmed it yet. <strong>Changed</strong> means that the text changed since you confirmed it, and the card shows how. Confirmed items that disappeared are listed too.</p>
-<p><strong>Set your rules in chat.</strong> Type <code>simplesdd-constitution</code>. Your agent reads the project and suggests short, numbered rules. Reply “1 and 3” to save just those two.</p>
-<details><summary>How do I refresh the dashboard?</summary>
-<p>Ask in chat again, “Open my SimpleSDD dashboard.” Your agent runs this command. You can also run it in your project folder.</p>
-<div class="command"><code>npx @simplesdd/cli dashboard</code><button>Copy</button></div>
-<p>This browser saves the last text you confirmed for this page. Clearing browser data can remove confirmations and saved text. Confirming an item leaves the repo untouched.</p>
-<p>Older dashboards saved only the date of confirmation. You can compare changes once this dashboard has saved the text.</p></details>
-<details><summary>How do specs fit together?</summary>
-<p>In the Pet Store example, <strong>Shopping for pet food</strong> is a spec group. One sentence says what it is for. It has no details of its own. <strong>Store pickup</strong> is one spec item and holds the exact behaviour. Confirm each separately. Changing one keeps the other’s confirmation.</p>
-<p>One file holds one spec group and its spec items. A spec item that stands alone needs no group. Each <code>##</code> title must be unique in the project. For a spec item in a group, the agent puts <code>Parent:</code> and the group’s exact title before the summary.</p>
-<pre>## Store pickup
-&lt;!-- id: store-pickup --&gt;
-
-Parent: Shopping for pet food
-
-&gt; Shoppers can reserve a bag of food for free. The store holds it for 24 hours. A bag that nobody collects goes back on sale.
-
-### Chosen by the agent
-- A shopper can reserve one bag at a time.
-- Shoppers must leave a phone number.
-
-### Details
-- Food that is out of stock cannot be reserved.
-- The store uses the phone number only for that order.
-- Shoppers see the pickup deadline in the store’s local time.</pre>
-<p><code>### Chosen by the agent</code> lists what your agent decided and you may want to change: money, times, who sees what. If there is nothing to list, the heading is left out.</p>
-<p>The optional ID lets the dashboard follow a spec through a rename. The agent keeps one row per spec in <code>simplesdd/specs/INDEX.md</code>.</p>
-<pre>| Feature | Spec | Code | Built by | E2E |
-| :--- | :--- | :--- | :--- | :--- |
-| Store pickup | shopping.md | src/pickup/ | Fable 5.2 (high) | e2e/pickup.spec.ts |</pre>
-<p><strong>Built by</strong> is the AI model and the effort that last changed the code. <strong>E2E</strong> is the end-to-end test that covers the spec, or <code>-</code> when there is none. Your agent fills in both.</p>
-<a href="https://github.com/simplesdd/simplesdd/tree/main/examples/pet-store">See the Pet Store files →</a></details>
-<details><summary>How do I add, change or remove a rule?</summary>
-<p><strong>With your agent.</strong> Type <code>simplesdd-constitution</code> in the project chat. Your agent shows the exact wording before and after each proposed change. Pick changes by number, ask for a revision or say “none”.</p>
-<p><strong>In a terminal.</strong> Run <code>npx @simplesdd/cli constitution</code> in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type <code>yes</code> to save.</p>
-<p><strong>You decide.</strong> Your constitution starts empty. A good rule is a promise that holds in the whole product, whatever you build next: “Never sell more bags than the store has in stock.” Keep each rule short. There is no limit on the number of rules.</p>
-<p><strong>Your agent compares.</strong> With each proposal it says what in your product breaks the rule today. If you add the rule, the spec or the architecture topic says so until that is fixed.</p>
-<p>The workflow tells your agent to wait for your consent before changing a rule or making an exception. It does not lock the file.</p>
-<p><strong>Watch for changes.</strong> In the Constitution tab, choose “Remember these rules” to save a copy in this browser. An updated dashboard shows any changes to the rules, even if someone edited the file directly.</p></details>
-<details><summary>What goes in each file?</summary>
-<p><strong>Constitution.</strong> You decide what must always hold. Pet Store has a rule in <code>CONSTITUTION.md</code> that it can never sell more bags than it has in stock.</p>
-<p><strong>Specs.</strong> Your agent writes the exact behaviour in <code>specs/</code>. The store holds a bag for 24 hours, then puts it back on sale.</p>
-<p><strong>Architecture.</strong> <code>ARCHITECTURE.md</code> answers what you cannot see in the product: where it runs, what is kept, who can get in, which companies get data and what costs money. At Pet Store a copy of the data is made every night, and the server costs about 12 € a month. Your agent keeps it current and leaves out secrets.</p>
-<p>An architecture topic has the same format as a spec: a <code>##</code> title, an optional ID, a summary, <code>### Chosen by the agent</code> and <code>### Details</code>. It needs no parent or index.</p>
-<p><strong>Visuals.</strong> A table or a picture that explains several specs stands in <code>visuals/</code>, one file each. The file names the specs that it explains. Pet Store shows in one table what happens to a bag from reservation to pickup.</p>
-<p><strong>Decisions.</strong> What you tried and dropped stands in <code>decisions/INDEX.md</code>, one row for each choice, with the reason. Pet Store tried 48-hour holds. Walk-in shoppers found empty shelves, so the store switched to 24 hours.</p></details>
+<p class="more"><a class="try" href="dashboard.html">Try the example dashboard →</a> <span>No sign-in</span></p>
 </section>
-<section id="why">
-<h2>Why not Spec Kit or OpenSpec?</h2>
+<section id="commands">
+<h2>Commands</h2>
+<table class="cmds">
+<thead><tr><th scope="col">You want to</th><th scope="col">Do this</th><th scope="col">New project</th><th scope="col">Existing project</th></tr></thead>
+<tbody>
+<tr><th scope="row">Install SimpleSDD</th><td><span>Terminal</span><code>npx @simplesdd/cli init</code></td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><th scope="row">Create specs from your code</th><td><span>Chat</span><q>Write specs for what this project already does.</q></td><td class="no">–</td><td class="yes">✓</td></tr>
+<tr><th scope="row">Build something and get its spec</th><td><span>Chat</span><q>Add a button</q></td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><th scope="row">Open the dashboard</th><td><span>Terminal</span><code>npx @simplesdd/cli dashboard</code><br><span>Chat</span><q>Open my SimpleSDD dashboard.</q></td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><th scope="row">Set your rules</th><td><span>Chat</span><q>simplesdd-constitution</q></td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><th scope="row">Update SimpleSDD</th><td><span>Terminal</span><code>npx @simplesdd/cli@latest update</code></td><td class="yes">✓</td><td class="yes">✓</td></tr>
+</tbody>
+</table>
+<p class="quiet">The commands need Node.js 18 or newer. SimpleSDD never commits.</p>
+</section>
+<section id="questions">
+<h2>Questions</h2>
+<details><summary>Why not Spec Kit or OpenSpec?</summary>
 <p><strong>They start with a spec.</strong> The default feature workflows in Spec Kit and OpenSpec ask for a spec, a plan and a task list before the code.</p>
-<p><strong>When you vibe code,</strong> you often learn what you want by trying the result. A preview gives you something to change.</p>
 <p><strong>With SimpleSDD,</strong> you chat and try. Your agent writes and updates the specs and architecture. You confirm them when you want.</p>
-<p><strong>You set the rules.</strong> The dashboard shows what changed since your last confirmation. Your agent asks before making an exception to a project rule.</p>
-<details><summary>Compare SimpleSDD, Spec Kit and OpenSpec</summary><div class="scroll">
+<div class="scroll">
 <table class="cmp">
     <thead><tr><th scope="col"><span class="vh">What</span></th><th scope="col">SimpleSDD 0.1</th><th scope="col">Spec Kit 1.5</th><th scope="col">OpenSpec 2.4</th></tr></thead>
     <tbody>
@@ -391,14 +300,7 @@ Parent: Shopping for pet food
   </div>
   <p class="quiet">Checked on 2026-12-22 against <a href="https://github.com/github/spec-kit">Spec Kit</a> 1.5.1 and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> 2.4.2. Something wrong or out of date? <a href="https://github.com/simplesdd/simplesdd">Open a pull request</a>.</p>
 </details>
-</section>
-<section id="install">
-<h2>Install once</h2>
-<p>With Node.js 18 or newer, run this in your project folder or ask your agent to run it.</p>
-<div class="command"><code>npx @simplesdd/cli init</code><button>Copy</button></div>
-<p>Start a new chat in the same project and ask for a feature as usual.</p>
-<p><strong>One install.</strong> The dashboard comes with it. There is nothing more to install.</p>
-<details><summary>What files change?</summary>
+<details><summary>What does init change?</summary>
 <pre>simplesdd/
   WORKFLOW.md          Instructions for the agent
   CONSTITUTION.md      The rules you choose
@@ -408,10 +310,10 @@ Parent: Shopping for pet food
   decisions/INDEX.md   What you tried and dropped</pre>
 <p><code>init</code> adds two lines to <code>AGENTS.md</code>, creating it if needed. It also updates existing <code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> and <code>GEMINI.md</code> files unless they import <code>AGENTS.md</code> or already point to the workflow.</p>
 <p>Your agent adds files like <code>specs/shopping.md</code> as you work. SimpleSDD never commits.</p></details>
-<details><summary>How do I connect another agent?</summary>
+<details><summary>What if my agent does not use it?</summary>
 <p>If your agent skips <code>AGENTS.md</code>, ask it to add this line to its project instructions. Then start a new chat.</p>
 <pre>Before answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.</pre></details>
-<details><summary>Install with a prompt instead</summary>
+<details><summary>Can I install it without Node.js?</summary>
 <p>The prompt copies the Markdown files. The dashboard needs Node.js 18 or newer.</p>
 <pre id="prompt">Install SimpleSDD in this repo.
 1. If simplesdd/ already exists in the root of this repo, stop and ask me.
@@ -424,25 +326,22 @@ Parent: Shopping for pet food
 4. If this repo has a CLAUDE.md, .claude/CLAUDE.md or GEMINI.md that does not import AGENTS.md, add the same two lines to it.
 5. Do not commit. List the files you added or changed. Tell me I can type simplesdd-constitution in chat to draft my own project rules. Leave the rules empty until I choose them.</pre>
 <button>Copy prompt</button></details>
-</section>
-<section>
-<h2>Update or remove</h2>
-<details><summary>Update · npx @simplesdd/cli@latest update</summary>
-<div class="command"><code>npx @simplesdd/cli@latest update</code><button>Copy</button></div>
+<details><summary>What does update change?</summary>
 <p><strong>Replaces</strong> <code>simplesdd/WORKFLOW.md</code> and <code>simplesdd/visuals/README.md</code>, including local edits. Keep your rules in <code>CONSTITUTION.md</code>.</p>
 <p><strong>Repairs</strong> <code>simplesdd/specs/INDEX.md</code> if a required column is missing (<code>Spec</code>, <code>Code</code>, <code>Built by</code> or <code>E2E</code>), and <code>simplesdd/decisions/INDEX.md</code> if <code>Why</code> is missing. Existing rows and older columns stay. If either index, <code>CONSTITUTION.md</code> or <code>ARCHITECTURE.md</code> is missing, the command restores its starter file.</p>
 <p><strong>Leaves alone</strong> existing project rules, architecture, specs, visuals, decisions, agent instructions and app code.</p></details>
-<details><summary>Remove SimpleSDD and keep your code</summary>
+<details><summary>How do I remove SimpleSDD?</summary>
 <ol><li>Remove the <code>## SimpleSDD</code> heading and the instruction below it from each agent file that received them. Delete <code>AGENTS.md</code> only if SimpleSDD created it and nothing else is in it.</li>
 <li>Move <code>simplesdd/</code> outside the repo to keep your history, or delete it to remove the workflow, rules, architecture, specs and decisions.</li>
 <li>Optionally delete the dashboard file in <code>~/.cache/simplesdd/</code> and clear its browser data. Your app and tests stay in place.</li></ol></details>
+<p class="more"><a href="https://github.com/simplesdd/simplesdd#readme">Read the full guide on GitHub →</a></p>
 </section>
 </main>
 <footer>SimpleSDD 0.1.0 · MIT
 <a href="https://github.com/simplesdd/simplesdd/blob/main/INSTALL.md">Installation guide</a>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/CHANGELOG.md">Changelog</a></footer>
 <script>
-for (const button of document.querySelectorAll('button:not(.toggle, [role=tab])')) {
+for (const button of document.querySelectorAll('button:not([role=tab])')) {
   const label = button.textContent;
   button.onclick = async () => {
     const source = button.previousElementSibling;
@@ -477,201 +376,6 @@ for (const tab of tabs) {
     choose(next);
     next.focus();
   };
-}
-
-// The scene at the top shows the principle as one still picture, and as an animation after Play.
-// The picture: you asked for a button, then for a bigger one. The page and the spec changed together.
-// A violet dashed line marks what the second prompt changed: the new part of the button and the new word in the spec.
-// The animation tells the same and goes on: you confirm the spec, you ask once more,
-// the confirmed spec turns yellow and shows what changed, and you confirm it again.
-// A reader who turned motion off keeps the still diagram.
-const demo = document.querySelector('.demo');
-if (demo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const flow = demo.parentNode;
-  const toggle = flow.querySelector('.toggle');
-  const [label, time] = toggle.children;
-  const turns = [...demo.querySelectorAll('.msgs > *')];
-  const [input, typed, link, page, button, list, file, spec, check] =
-    ['.input', '.input span', '.link', '.page', '.btn', '.list', '.file', '.spec', '.check'].map((s) => demo.querySelector(s));
-  // The word of the second prompt, and the word that takes its place after the third prompt.
-  const [word, next] = demo.querySelectorAll('.spell');
-  // A bold copy of each word lies over the word. It shows while the word is new, and fades away with the mark of the word.
-  for (const el of [word, next]) el.dataset.bold = el.textContent;
-  flow.querySelector('picture').hidden = true;
-  demo.hidden = toggle.hidden = false;
-
-  let seen = true;
-  new IntersectionObserver(([entry]) => (seen = entry.isIntersecting)).observe(demo);
-  // The picture and the film take turns. Each start gets a new number. A wait of an older start ends with STOP.
-  let run = 0;
-  let filming = false;
-  const STOP = {};
-  // The film takes this long. Play shows it in seconds. The time the last frame stays does not count:
-  // the button is full while it stays.
-  const LENGTH = 11720;
-  time.textContent = `${Math.round(LENGTH / 1000)} s`;
-  // The time of the film that has passed. Play fills up with it.
-  let clock = 0;
-  // The clock stands still while the scene is off screen or in a hidden tab.
-  const wait = (ms) => new Promise((done, stop) => {
-    const mine = run;
-    const tick = setInterval(() => {
-      if (mine !== run) {
-        clearInterval(tick);
-        stop(STOP);
-      } else if (seen && !document.hidden) {
-        clock += 40;
-        toggle.style.setProperty('--at', Math.min(1, clock / LENGTH));
-        if ((ms -= 40) <= 0) {
-          clearInterval(tick);
-          done();
-        }
-      }
-    }, 40);
-  });
-  const start = (play) => {
-    run++;
-    play().catch((error) => {
-      if (error !== STOP) throw error;
-    });
-  };
-  // Plays a CSS animation again from its start.
-  const again = (el, name) => {
-    el.classList.remove(name);
-    void el.offsetWidth;
-    el.classList.add(name);
-  };
-  // Lays a copy of the last frame over the scene and lets it fade away.
-  const fade = (last) => {
-    const box = demo.getBoundingClientRect();
-    const base = flow.getBoundingClientRect();
-    last.className = 'demo last';
-    last.removeAttribute('role');
-    last.removeAttribute('aria-label');
-    last.setAttribute('aria-hidden', 'true');
-    last.style.cssText = `left:${box.left - base.left}px;top:${box.top - base.top}px;width:${box.width}px;height:${box.height}px`;
-    flow.append(last);
-    void last.offsetWidth;
-    last.style.opacity = 0;
-    setTimeout(() => last.remove(), 900);
-  };
-
-  // Takes the story off: an empty chat, a blank page and an empty list. A copy that still fades goes too.
-  function clear() {
-    typed.textContent = '';
-    flow.querySelector('.last')?.remove();
-    for (const el of demo.querySelectorAll('.on, .mid, .big, .done, .full, .changed, .del, .ins, .fade, .has, .sent, .fire, .load, .ping, .press')) {
-      el.classList.remove('on', 'mid', 'big', 'done', 'full', 'changed', 'del', 'ins', 'fade', 'has', 'sent', 'fire', 'load', 'ping', 'press');
-    }
-  }
-
-  // The still picture: the state after the second prompt. Nothing is confirmed.
-  async function show() {
-    filming = false;
-    label.textContent = 'Play';
-    toggle.classList.remove('on', 'end');
-    toggle.style.removeProperty('--at');
-    clear();
-    demo.classList.remove('ask');
-    demo.classList.add('still');
-    // The chat shows the first two prompts. They carry no mark.
-    turns.forEach((turn, i) => turn.classList.toggle('on', i < 2));
-    list.classList.add('full');
-    for (const el of [button, file, spec, word]) el.classList.add('on');
-    button.classList.add('mid');
-  }
-
-  // One round of the film: you ask, the agent works, the page and the spec change in the same moment.
-  async function round(n, change) {
-    const me = turns[n];
-    for (let i = 2; i < me.textContent.length + 2; i += 2) {
-      typed.textContent = me.textContent.slice(0, i);
-      input.classList.add('has');
-      await wait(40);
-    }
-    await wait(200);
-    input.classList.add('sent');
-    await wait(120);
-    input.classList.remove('has', 'sent');
-    typed.textContent = '';
-    me.classList.add('on');
-    demo.classList.remove('ask');
-    await wait(280);
-    again(link, 'fire');
-    again(page, 'load');
-    await wait(280);
-    change();
-    await wait(1480);
-  }
-
-  // When you want: you confirm the spec. No mouse pointer and no mark show.
-  // The checkmark gets a short press and turns green.
-  async function press() {
-    await wait(360);
-    check.classList.add('press');
-    await wait(160);
-    check.classList.remove('press');
-    check.classList.add('done');
-  }
-
-  // The story as an animation, once. Then its last frame fades into the still picture.
-  async function film() {
-    filming = true;
-    label.textContent = 'Stop';
-    toggle.classList.add('on');
-    clock = 0;
-    // The film starts with one cut: an empty chat, a blank page and an empty list.
-    // The page and the spec are pale from the first moment, until the first result appears.
-    // After that no window gets pale.
-    clear();
-    demo.classList.add('ask');
-    void demo.offsetWidth;
-    demo.classList.remove('still');
-    await wait(720);
-    // 1. The page gets its first thing. The spec appears.
-    await round(0, () => {
-      list.classList.add('full');
-      for (const el of [button, file, spec]) el.classList.add('on');
-      again(button, 'ping');
-    });
-    // 2. The button gets wider, to the right only. In the same step one new word appears in the spec and lights up.
-    await round(1, () => {
-      button.classList.add('mid');
-      again(word, 'on');
-    });
-    await press();
-    await wait(1400);
-    // 3. You ask once more. The button gets wider again. The confirmed spec turns yellow and shows what changed:
-    // the old word is struck out, the new word is marked, and a round arrow stands in place of the confirmation.
-    await round(2, () => {
-      button.classList.add('big');
-      spec.classList.add('changed');
-      word.classList.add('del');
-      next.classList.add('ins');
-      again(next, 'on');
-      check.classList.remove('done');
-    });
-    // You confirm again. The yellow and the marks of the change go away.
-    await press();
-    spec.classList.remove('changed');
-    word.classList.add('fade');
-    next.classList.remove('ins');
-    await wait(720);
-    // The animation is over. The button is full and says Back: a click goes back to the picture.
-    label.textContent = 'Back';
-    toggle.classList.add('end');
-    // The last frame stays for 5 seconds. Then it fades into the still picture:
-    // a copy of it lies over the scene and fades away, so the scene is never empty.
-    await wait(5000);
-    const last = demo.cloneNode(true);
-    start(show);
-    fade(last);
-  }
-
-  toggle.onclick = () => start(filming ? show : film);
-  // A press of the mouse leaves no focus ring on the button. The keyboard still shows it.
-  toggle.onmousedown = (event) => event.preventDefault();
-  start(show);
 }
 </script>
 </body></html>

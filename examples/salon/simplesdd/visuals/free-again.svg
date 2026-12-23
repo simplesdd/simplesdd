@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" font-family="system-ui,sans-serif" font-size="18" font-weight="600" text-anchor="middle">
+  <g fill="white" stroke="#c7d4d7" stroke-width="2">
+    <rect x="1" y="1" width="290" height="52" rx="14"/>
+    <rect x="339" y="1" width="180" height="144" rx="14"/>
+    <rect x="1" y="93" width="290" height="52" rx="14"/>
+    <rect x="1" y="185" width="290" height="52" rx="14"/>
+    <rect x="1" y="277" width="290" height="52" rx="14"/>
+  </g>
+  <g fill="#e2f5ee" stroke="#087354" stroke-width="2">
+    <rect x="339" y="185" width="180" height="52" rx="14"/>
+    <rect x="339" y="277" width="180" height="52" rx="14"/>
+  </g>
+  <g fill="#132e32">
+    <text x="146" y="33">Tuesday is full</text>
+    <text x="429" y="46">Waiting list</text>
+    <text x="429" y="80" font-weight="400">1. Tom</text>
+    <text x="429" y="110" font-weight="400">2. Eva</text>
+    <text x="146" y="125">14:00 becomes free</text>
+    <text x="146" y="217">Message to Tom: 30 minutes</text>
+    <text x="146" y="309">Message to Eva: 30 minutes</text>
+  </g>
+  <g fill="#087354">
+    <text x="429" y="217">Tom books it</text>
+    <text x="429" y="309">Eva books it</text>
+  </g>
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M298 27h33m-8-8l8 8-8 8M146 60v26m-8-8l8 8 8-8M146 152v26m-8-8l8 8 8-8M146 244v26m-8-8l8 8 8-8" stroke="#c7d4d7"/>
+    <path d="M298 211h33m-8-8l8 8-8 8M298 303h33m-8-8l8 8-8 8" stroke="#087354"/>
+  </g>
+  <text x="164" y="262" fill="#55666d" font-size="16" font-weight="400" text-anchor="start">Tom does not book it</text>
+</svg>

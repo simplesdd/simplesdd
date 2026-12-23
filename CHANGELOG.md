@@ -18,4 +18,4 @@
 - **Constitution.** Choose “Remember these rules” to check future edits against a copy in your browser. The dashboard leaves the project file untouched.
 - **Built by and E2E.** The spec index names the AI model and the effort that built each spec, and the end-to-end test that covers it. The dashboard shows both under the spec.
 - **Update.** `npx @simplesdd/cli@latest update` replaces the workflow and restores missing starter files. It adds the columns the spec index needs and does not have: `Spec`, `Code`, `Built by`, `E2E`. Older columns stay in place.
-- **Examples.** [Pet Store](examples/pet-store/) shows how one pickup rule changed from 48 to 24 hours. [Sample project](examples/sample/) holds generic names: the example dashboard shows it.
+- **Examples.** [Pet Store](examples/pet-store/) shows how one pickup rule changed from 48 to 24 hours. [Hair Salon](examples/salon/) has 19 specs in groups: the example dashboard shows it. [Sample project](examples/sample/) holds generic names.

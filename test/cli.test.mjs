@@ -718,7 +718,7 @@ test('the top row counts the confirmed specs, the end-to-end tests and the model
 
 test('the dashboard command names the examples of this package', async (t) => {
   const out = path.join(sandbox(t), 'page.html');
-  for (const [folder, name] of [['pet-store', 'Pet Store'], ['sample', 'Sample project']]) {
+  for (const [folder, name] of [['pet-store', 'Pet Store'], ['salon', 'Hair Salon'], ['sample', 'Sample project']]) {
     const r = await cli(repo, 'dashboard', '--dir', path.join('examples', folder), '--no-open', '--out', out);
     assert.equal(r.code, 0);
     assert.ok(fs.readFileSync(out, 'utf8').includes(`<span>${name} · example</span></header>`), folder);

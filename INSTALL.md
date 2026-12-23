@@ -86,27 +86,42 @@ If your agent skips `AGENTS.md`, ask it to add this line to its project instruct
 <details>
 <summary>What if I already have a project?</summary>
 
-Your agent writes specs for the features it touches and records the architecture it can verify from the project. If `simplesdd/` already exists, `init` stops. Use the update command below for an existing installation.
+`init` only adds files. To create specs from the code you already have, say in chat: “Write specs for what this project already does.” Without that, your agent writes specs for the features it touches. If `simplesdd/` already exists, `init` stops. Use the update command below for an existing installation.
 
 </details>
+
+## Commands
+
+| You want to | Do this | New project | Existing project |
+| :--- | :--- | :---: | :---: |
+| Install SimpleSDD | Terminal: `npx @simplesdd/cli init` | ✓ | ✓ |
+| Create specs from your code | Chat: “Write specs for what this project already does.” | – | ✓ |
+| Build something and get its spec | Chat: “Add a button” | ✓ | ✓ |
+| Open the dashboard | Terminal: `npx @simplesdd/cli dashboard`<br>Chat: “Open my SimpleSDD dashboard.” | ✓ | ✓ |
+| Set your rules | Chat: `simplesdd-constitution` | ✓ | ✓ |
+| Update SimpleSDD | Terminal: `npx @simplesdd/cli@latest update` | ✓ | ✓ |
+
+The commands need Node.js 18 or newer. SimpleSDD never commits.
 
 ## Simple spec-driven development for vibe coders
 
 For new and existing projects
 
-✓ You keep vibe coding as usual<br>
-✓ The specs keep up with the code automatically<br>
-✓ You confirm specs when you want
+✓ You vibe code as usual<br>
+✓ The specs update automatically<br>
+✓ You confirm specs and control your project
 
 ![Vibe code as usual: chat with your AI agent, try the result, change it. The spec is updated automatically. Confirm it in the dashboard when you want.](docs/daily.svg)
 
-**Confirm the specs and you control your project.** You do not read the code. You read what your product does, and you confirm it with one click.
+**Confirm when you want.** You do not read the code. You read what your product does, and you confirm it with one click.
 
 **The specs are always live.** Your agent renews them with every change, so they never get old. A changed spec loses your confirmation.
 
 **The dashboard shows how many are confirmed.** To open it, ask in chat, “Open my SimpleSDD dashboard.”
 
-[![Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. A line under the tabs says that 2 visuals confirm 3 of these specs, one click each. One spec group holds three spec items. Two of them list what the agent chose, and each links to its visual. A button at the right of the tabs shows the specs as a map.](docs/dashboard.png)](https://simplesdd.dev/dashboard.html)
+[![The dashboard of a hair salon app. 11 of 19 specs are confirmed. “Booking a visit” has a green check mark. “Free times” is yellow: it changed since the confirmation, from 14 to 30 days. “Book a visit” is new and gray.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
+
+[![The same specs as a map. Four groups with lines to their spec items, and curved lines between specs that name each other. Eleven dots are green, three are yellow and five are gray.](docs/shot-map.png)](https://simplesdd.dev/dashboard.html)
 
 [Try the example dashboard →](https://simplesdd.dev/dashboard.html) · No sign-in
 
