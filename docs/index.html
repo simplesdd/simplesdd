@@ -161,6 +161,20 @@ footer span{margin-right:auto}
 .new:before,.btn:before{content:'';position:absolute;left:-13px;top:-11px;width:13px;height:13px;background:#8b5cf6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .btn:before{left:auto;right:33px;top:-15px}
 .check{position:absolute;right:10px;top:9px;width:28px;height:28px}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:16px;background:linear-gradient(100deg,#eef1f9 35%,#e6f4ee);color:#1d2b2c;border-radius:22px;line-height:1.45}
+.files .win{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;height:auto}
+.files p{margin:0}
+.files :is(q,.who){text-wrap:pretty}
+.about{padding:18px 18px 20px}
+.about h3{margin:0;font-size:21px;line-height:28px;letter-spacing:-.02em}
+.about h3+p{font-size:16px;color:#45585b}
+.about q{display:block;margin-top:14px;padding:10px 13px;background:#f6f8f8;border:1px solid #dce4e5;border-radius:11px;font-size:15px;quotes:none}
+.who{padding:14px 18px 16px;border-top:1px solid #dfe5e3;background:#eef1fb;font-size:15px;color:#45585b}
+.who b{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:17px;color:#304bad}
+.who svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.who.you{background:#e1f3ec}
+.who.you b{color:#087354}
+.fix{margin:20px 0 0;text-align:center;text-wrap:balance}
 .intro{--x:calc(60.81% + 181px);display:contents;list-style:none}
 .intro li{position:relative;z-index:1;grid-area:1/1;font-size:20px;line-height:27px;font-weight:650;letter-spacing:-.01em}
 .intro li:nth-child(1){justify-self:start;padding:0 0 18px 74px}
@@ -189,6 +203,8 @@ section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
 }
 @media(max-width:780px){
 .flow{max-width:400px;margin:0 auto}
+.files{grid-template-columns:minmax(0,1fr);gap:8px;max-width:400px;margin:0 auto;padding:10px}
+.files .win{display:flex;grid-row:auto}
 .cmds,.cmds tbody,.cmds tr{display:block}
 .cmds thead{display:none}
 .cmds tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:16px 0}
@@ -317,6 +333,27 @@ header,nav{gap:8px}
 <li><a class="try" href="dashboard.html"><span>Try it →</span>Example dashboard</a></li>
 </ul>
 </section>
+<section id="files">
+<h2>Who writes what</h2>
+<ul class="files">
+<li class="win">
+<p class="bar file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>/CONSTITUTION.md</p>
+<div class="about"><h3>Constitution</h3><p>Rules that always hold</p><q>Never show ads, and never sell a phone number.</q></div>
+<p class="who you"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.8-4.3 4-6.3 8-6.3s7.2 2 8 6.3"/></svg>You decide</b>Your agent suggests. Nothing changes without your yes.</p>
+</li>
+<li class="win">
+<p class="bar file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>/specs/friends.md</p>
+<div class="about"><h3>Specs</h3><p>What your product does</p><q>People find a friend by phone number.</q></div>
+<p class="who"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v6.2M12 15.3v6.2M2.5 12h6.2M15.3 12h6.2M5.3 5.3l4.4 4.4M14.3 14.3l4.4 4.4M5.3 18.7l4.4-4.4M14.3 9.7l4.4-4.4"/></svg>Automatic</b>Your agent writes them. You confirm them when you want.</p>
+</li>
+<li class="win">
+<p class="bar file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>/ARCHITECTURE.md</p>
+<div class="about"><h3>Architecture</h3><p>Where it runs, what it costs</p><q>The app runs on one rented server.</q></div>
+<p class="who"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v6.2M12 15.3v6.2M2.5 12h6.2M15.3 12h6.2M5.3 5.3l4.4 4.4M14.3 14.3l4.4 4.4M5.3 18.7l4.4-4.4M14.3 9.7l4.4-4.4"/></svg>Automatic</b>Your agent writes it. You confirm it when you want.</p>
+</li>
+</ul>
+<p class="fix">Something is wrong or missing? Say it in chat, and your agent corrects the file.</p>
+</section>
 <section id="commands">
 <h2>Commands</h2>
 <table class="cmds">
@@ -327,6 +364,7 @@ header,nav{gap:8px}
 <tr><th scope="row">Build something and get its spec</th><td><div><span>Chat</span><q>Add a button</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
 <tr><th scope="row">Open the dashboard</th><td><div><span>Terminal</span><code><span class="run">npx</span> @simplesdd/cli dashboard</code></div><div><span>Chat</span><q>Open my SimpleSDD dashboard.</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
 <tr><th scope="row">Set your rules</th><td><div><span>Chat</span><q>simplesdd-constitution</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
+<tr><th scope="row">Add to the architecture</th><td><div><span>Chat</span><q>Where is my data kept?</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
 <tr><th scope="row">Update SimpleSDD</th><td><div><span>Terminal</span><code><span class="run">npx</span> @simplesdd/cli@latest update</code></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
 </tbody>
 </table>

@@ -99,6 +99,7 @@ If your agent skips `AGENTS.md`, ask it to add this line to its project instruct
 | Build something and get its spec | Chat: “Add a button” | ✓ | ✓ |
 | Open the dashboard | Terminal: `npx @simplesdd/cli dashboard`<br>Chat: “Open my SimpleSDD dashboard.” | ✓ | ✓ |
 | Set your rules | Chat: `simplesdd-constitution` | ✓ | ✓ |
+| Add to the architecture | Chat: “Where is my data kept?” | ✓ | ✓ |
 | Update SimpleSDD | Terminal: `npx @simplesdd/cli@latest update` | ✓ | ✓ |
 
 Run the commands in your project folder. They need Node.js 18 or newer. SimpleSDD never commits.
@@ -228,7 +229,7 @@ The workflow tells your agent to wait for your consent before changing a rule or
 
 **Specs.** Your agent writes the exact behaviour in `specs/`. The store holds a bag for 24 hours, then puts it back on sale.
 
-**Architecture.** `ARCHITECTURE.md` answers what you cannot see in the product: where it runs, what is kept, who can get in, which companies get data and what costs money. At Pet Store a copy of the data is made every night, and the server costs about 12 € a month. Your agent keeps it current and leaves out secrets.
+**Architecture.** `ARCHITECTURE.md` answers what you cannot see in the product: where it runs, what is kept, who can get in, which companies get data and what costs money. At Pet Store a copy of the data is made every night, and the server costs about 12 € a month. Your agent keeps it current and leaves out secrets. To add something, ask in chat: “Where is my data kept?”
 
 An architecture topic has the same format as a spec: a `##` title, an optional ID, a summary, `### Chosen by the agent` and `### Details`. It needs no parent or index.
 

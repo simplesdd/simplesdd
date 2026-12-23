@@ -45,7 +45,7 @@ test('the version in INSTALL.md is the version of the package', () => {
 
 test('the comparison table is the same in README.md and on the site', () => {
   const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
-  const readme = read('README.md').split('<summary>Compare SimpleSDD, Spec Kit and OpenSpec</summary>')[1].split('</details>')[0]
+  const readme = read('README.md').split('<summary>Why not Spec Kit or OpenSpec?</summary>')[1].split('</details>')[0]
     .split('\n')
     .filter((l) => l.startsWith('| ') && l.split('|').length === 6)
     .slice(2)
@@ -116,8 +116,8 @@ test('every guide links to the example dashboard, and it shows the chat app', ()
   assert.match(site, /class="try" href="dashboard\.html"/);
   for (const file of ['README.md', 'INSTALL.md']) {
     assert.ok(read(file).includes('(https://simplesdd.dev/dashboard.html)'), file);
-    assert.ok(read(file).includes('docs/daily.svg'), file);
   }
+  assert.ok(read('INSTALL.md').includes('docs/daily.svg'));
   assert.match(read('docs', 'dashboard.html'), /<span>Example<\/span><\/header>\n<h1>Chat App<\/h1>/);
 });
 
@@ -155,6 +155,40 @@ test('the site shows the scene, the pictures of the dashboard, the commands and 
   for (const [, id] of site.split('<nav>')[1].split('</nav>')[0].matchAll(/href="#([^"]+)"/g)) assert.ok(site.includes(` id="${id}"`), id);
 });
 
+test('README.md has the parts of the site, in the same order, with pictures of the site', () => {
+  const site = read('docs', 'index.html');
+  const readme = read('README.md');
+  const parts = [...site.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+  assert.deepEqual([...readme.matchAll(/<h2 align="center">([^<]+)<\/h2>/g)].map((m) => m[1]), parts);
+  // Each picture exists, and each file in docs/readme/ is in use.
+  const used = [...readme.matchAll(/(?:src|srcset|href)="(docs\/[^"]+)"/g)].map((m) => m[1]);
+  for (const file of used) assert.ok(fs.existsSync(path.join(repo, file)), file);
+  for (const file of fs.readdirSync(path.join(repo, 'docs', 'readme'))) assert.ok(used.includes(`docs/readme/${file}`), `nothing uses docs/readme/${file}`);
+  // The same screenshots, with the same words for screen readers.
+  const shots = [...site.matchAll(/<a href="(shot-[^"]+)"[^>]*><img [^>]*alt="([^"]*)">([^<]+)<\/a>/g)];
+  assert.ok(shots.length >= 7, `${shots.length} pictures`);
+  for (const [, file, alt, name] of shots) {
+    const small = readme.split(`<a href="docs/${file}"><img src="docs/readme/small-`)[1]?.split('</a>')[0];
+    assert.ok(small?.includes(` alt="${name}. ${alt}">`), file);
+  }
+  // Every question of the site has an answer in README.md.
+  for (const [, question] of site.split('id="questions"')[1].matchAll(/<summary>([^<]+)<\/summary>/g)) assert.ok(readme.includes(`<summary>${question}</summary>`), question);
+});
+
+test('the site and README.md say who writes the constitution, the specs and the architecture', () => {
+  const site = read('docs', 'index.html');
+  const text = (s) => s.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
+  const cards = [...site.split('<ul class="files">')[1].split('</ul>')[0].matchAll(/<p class="bar file">(.+)<\/p>\n<div class="about"><h3>(.+)<\/h3><p>(.+)<\/p><q>(.+)<\/q><\/div>\n<p class="who(?: you)?"><b>(.+)<\/b>(.+)<\/p>/g)].map((m) => m.slice(1).map(text));
+  assert.deepEqual(cards.map(([, title, , , who]) => [title, who]), [['Constitution', 'You decide'], ['Specs', 'Automatic'], ['Architecture', 'Automatic']]);
+  // The sentences stand in the Chat App example, in the file that the card names.
+  for (const [file, , , example] of cards) assert.ok(read('examples', 'chat', 'simplesdd', ...file.slice(1).split('/')).includes(example), `${file}: ${example}`);
+  // The picture in README.md says the same to a screen reader.
+  const alt = read('README.md').match(/<img src="docs\/readme\/files\.png" alt="([^"]+)">/)[1];
+  for (const [, title, what, , who] of cards) assert.ok(alt.includes(`${title}: ${what[0].toLowerCase()}${what.slice(1)}. ${who}`), title);
+  const fix = 'Something is wrong or missing? Say it in chat, and your agent corrects the file.';
+  assert.ok(site.includes(`<p class="fix">${fix}</p>`) && read('README.md').includes(fix));
+});
+
 test('one install covers the dashboard: the agent opens it on request', () => {
   assert.match(read('simplesdd', 'WORKFLOW.md'), /\*\*Open the dashboard on request\.\*\* .*`npx @simplesdd\/cli dashboard`/);
   for (const file of ['README.md', 'INSTALL.md']) {
@@ -182,7 +216,7 @@ test('the example dashboard page is built from the current code and the current 
 
 test('README.md and the site give the same reasons against a spec-first tool', () => {
   const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/\*\*|`/g, '').trim();
-  const readme = read('README.md').split('## Why not Spec Kit or OpenSpec?\n')[1].split('<details>')[0].split('\n').filter((l) => l.trim()).map(strip);
+  const readme = read('README.md').split('<summary>Why not Spec Kit or OpenSpec?</summary>')[1].split('| | SimpleSDD')[0].split('\n').filter((l) => l.trim()).map(strip);
   const site = [...read('docs', 'index.html').split('<summary>Why not Spec Kit or OpenSpec?</summary>')[1].split('<div class="scroll">')[0].matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => strip(m[1]));
   assert.equal(readme.length, 2);
   assert.deepEqual(site, readme);
@@ -332,7 +366,10 @@ test('the title and the subtitle are the same on the site and in the docs', () =
   // Right under the title stands one line on new and existing projects.
   const [, sub] = site.match(/<\/h1>\n<p class="sub">([^<]+)<\/p>\n/);
   assert.equal(sub, 'For new and existing projects');
-  assert.ok(read('README.md').startsWith(`# SimpleSDD · ${title}\n\n${sub}\n\n${lines}\n\n`), 'README.md');
+  // README.md shows the picture of the scene. Its text for screen readers starts with the subtitle.
+  const readme = read('README.md');
+  assert.ok(readme.includes(`<h1>${title.replace(` ${second}`, `<br>${second}`)}</h1>\n\n${sub}\n\n`), 'README.md');
+  assert.ok(readme.includes(`<img src="docs/readme/scene.png" alt="${subtitle} `), 'README.md');
   assert.ok(read('INSTALL.md').includes(`\n## ${title}\n\n${sub}\n\n${lines}\n\n`), 'INSTALL.md');
   // The title is one phrase and has no full stop. In the description of the package a full stop follows it.
   assert.doesNotMatch(title, /\.$/);
