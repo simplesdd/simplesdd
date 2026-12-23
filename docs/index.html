@@ -56,11 +56,17 @@ h1 b{font-weight:inherit;white-space:nowrap}
 .command code{grid-column:1;padding:0;background:none;font-size:16.5px;font-weight:bold}
 .command button{grid-area:1/2/3/3;min-width:76px;padding-inline:8px}
 figure{margin:0}
-.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;list-style:none;margin:0;padding:0}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px;list-style:none;margin:0;padding:0}
+.app{margin:-12px 0 28px;text-align:center;font-size:18px;color:var(--muted)}
+.app b{color:var(--ink)}
 .shots a{display:block;color:var(--ink);font-size:16px;font-weight:600;text-align:center;cursor:zoom-in}
 .shots a:hover{text-decoration:none}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;margin-bottom:12px;border:1px solid var(--line);border-radius:12px}
-.shots a:hover img{border-color:var(--accent)}
+/* A full picture starts with the name of the app. The small one shows its lower part. */
+.shots .low img{object-position:bottom}
+.shots a:hover :is(img,span){border-color:var(--accent)}
+.shots .try{cursor:pointer}
+.try span{display:grid;place-items:center;aspect-ratio:4/3;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--tint);color:var(--accent);font-size:20px}
 .viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px 88px;border:0;background:#0b1415;color:#edf8f7;text-align:center}
 .viewer[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .viewer img{display:block;min-height:0;object-fit:contain;max-width:min(100%,1100px);max-height:100%;border-radius:12px}
@@ -215,6 +221,7 @@ footer{gap:4px 20px}
 footer span{flex-basis:100%}
 }
 @media(max-width:359px){
+.shots a{font-size:15px}
 header,nav{gap:8px}
 .brand{gap:7px}
 .sum{font-size:14px}
@@ -293,15 +300,17 @@ header,nav{gap:8px}
 </section>
 <section id="screenshots">
 <h2>Screenshots</h2>
+<p class="app">Example project: <b>Chat App</b></p>
 <ul class="shots">
-<li><a href="shot-specs.png" data-narrow="shot-specs-mobile.png"><img src="shot-specs.png" width="1700" height="1416" loading="lazy" alt="The dashboard of a hair salon app. 11 of 19 specs are confirmed. “Booking a visit” has a green check mark. “Free times” is yellow: it changed since the confirmation, from 14 to 30 days. “Book a visit” is new and gray.">Specs</a><p hidden><strong>Confirm when you want.</strong> Green: you confirmed it. Gray: new. Yellow: changed, confirm it again.</p></li>
-<li><a href="shot-map.png" data-narrow="shot-map-mobile.png"><img src="shot-map.png" width="1700" height="1275" loading="lazy" alt="The same specs as a map. Four groups with lines to their spec items, and curved lines between specs that name each other. Eleven dots are green, three are yellow and five are gray.">Map</a><p hidden><strong>See how the specs connect.</strong> Each dot is a spec. In the dashboard, a click opens it.</p></li>
-<li><a href="shot-visual.png" data-narrow="shot-visual-mobile.png"><img src="shot-visual.png" width="992" height="749" loading="lazy" alt="A diagram: Tuesday is full, 14:00 becomes free, Tom gets a message and has 30 minutes to book, then Eva. Under it: confirms Waiting list.">Diagram</a><p hidden><strong>Confirm a picture,</strong> and its specs are confirmed too.</p></li>
-<li><a href="shot-table.png" data-narrow="shot-table-mobile.png"><img src="shot-table.png" width="992" height="749" loading="lazy" alt="A table: what a visit for 35 € costs when the client comes, cancels early, cancels late or does not come. Under it: confirms Deposit and Refunds.">Table</a><p hidden><strong>Confirm a table:</strong> one click for several specs.</p></li>
-<li><a href="shot-architecture.png" data-narrow="shot-architecture-mobile.png"><img src="shot-architecture.png" width="992" height="749" loading="lazy" alt="Architecture topics: where the app runs, what is kept and who can get in. The first one is confirmed.">Architecture</a><p hidden><strong>See what the app does not show:</strong> data, access, costs.</p></li>
-<li><a href="shot-rules.png" data-narrow="shot-rules-mobile.png"><img src="shot-rules.png" width="992" height="749" loading="lazy" alt="Four rules of the project, like: never ask for more than the price the client saw when booking.">Rules</a><p hidden><strong>Set rules</strong> that your agent must follow.</p></li>
+<li><a href="shot-specs.png" data-narrow="shot-specs-mobile.png"><img src="shot-specs.png" width="1700" height="1780" loading="lazy" alt="The dashboard of the example “Chat App”. 6 of 10 specs are confirmed. “Friends” and “Add a friend” have a green check mark. “Find a friend” is yellow: it changed since the confirmation, from “by name” to “by phone number”. “Remove a friend” is new and gray.">Specs</a><p hidden><strong>Confirm when you want.</strong> Green: you confirmed it. Gray: new. Yellow: changed, confirm it again.</p></li>
+<li class="low"><a href="shot-map.png" data-narrow="shot-map-mobile.png"><img src="shot-map-mobile.png" width="780" height="1258" loading="lazy" alt="The same specs as a map. Two groups, Friends and Chats, with lines to their spec items. Six dots are green, two are yellow and two are gray.">Map</a><p hidden><strong>See how the specs connect.</strong> Each dot is a spec.</p></li>
+<li><a href="shot-map-spec.png" data-narrow="shot-map-spec-mobile.png"><img src="shot-map-spec.png" width="1800" height="1372" loading="lazy" alt="The map with one spec open. “Block” has a blue frame, and its spec stands right under it. It is yellow and shows the words that changed.">Spec on the map</a><p hidden><strong>Click a dot</strong> to read its spec and confirm it there.</p></li>
+<li class="low"><a href="shot-visual.png" data-narrow="shot-visual-mobile.png"><img src="shot-visual.png" width="992" height="1178" loading="lazy" alt="A diagram: Tom sends Eva a request. When Eva says yes, they are friends and can write. When she says no, they cannot. Under it: confirms Add a friend and Send a message.">Diagram</a><p hidden><strong>Confirm a picture,</strong> and its specs are confirmed too.</p></li>
+<li class="low"><a href="shot-table.png" data-narrow="shot-table-mobile.png"><img src="shot-table.png" width="992" height="1048" loading="lazy" alt="A table: what a friend, somebody else and anybody blocked can do, like write a message or see the profile photo. Under it: confirms Send a message, Send a photo and Block.">Table</a><p hidden><strong>Confirm a table:</strong> one click for several specs.</p></li>
+<li class="low"><a href="shot-architecture.png" data-narrow="shot-architecture-mobile.png"><img src="shot-architecture.png" width="992" height="1176" loading="lazy" alt="Architecture topics: where the app runs, what is kept and who can get in. The first one is confirmed.">Architecture</a><p hidden><strong>See what the app does not show:</strong> data, access, costs.</p></li>
+<li class="low"><a href="shot-rules.png" data-narrow="shot-rules-mobile.png"><img src="shot-rules.png" width="992" height="1048" loading="lazy" alt="Four rules of the project, like: never let anybody write to a person who did not say yes.">Rules</a><p hidden><strong>Set rules</strong> that your agent must follow.</p></li>
+<li><a class="try" href="dashboard.html"><span>Try it →</span>Example dashboard</a></li>
 </ul>
-<p class="more"><a class="try" href="dashboard.html">Try the example dashboard →</a> <span>No sign-in</span></p>
 </section>
 <section id="commands">
 <h2>Commands</h2>
@@ -431,7 +440,7 @@ for (const tab of tabs) {
 
 // A click on a small screenshot opens it in full. Without this script the link opens the picture itself.
 const viewer = document.querySelector('.viewer');
-const shots = [...document.querySelectorAll('.shots a')];
+const shots = [...document.querySelectorAll('.shots a[data-narrow]')];
 let current = 0;
 const show = (index) => {
   current = (index + shots.length) % shots.length;

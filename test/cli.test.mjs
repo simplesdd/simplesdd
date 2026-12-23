@@ -205,7 +205,7 @@ test('a project in the older format shows every feature and its open question', 
   const data = load(path.join(repo, 'examples', 'invoice-app'));
   const html = render(data, { now: new Date(2026, 11, 20, 9, 5) });
   for (const f of data.features) assert.ok(html.includes(f.title), f.title);
-  assert.ok(html.includes('made 2026-12-20 09:05'));
+  assert.ok(html.includes('Made 2026-12-20 09:05'));
   assert.match(html, /<b id="confirmed">0<\/b> of 8 specs confirmed/);
   assert.match(html, /<p class="box open">The PDF leaves out the company logo/);
   assert.equal(html.split('<section id="architecture"')[0].match(/<button data-key=/g).length, 7);
@@ -647,8 +647,7 @@ test('Pet Store shows the spec group, its two spec items, a spec item that stand
   const data = load(path.join(repo, 'examples', 'pet-store'));
   assert.deepEqual(data.problems, []);
   const html = render(data, { example: 'Pet Store' });
-  assert.match(html, /<span>Pet Store · example<\/span>/);
-  assert.match(html, /<h1>Dashboard<\/h1>/);
+  assert.match(html, /<span>Example<\/span><\/header>\n<h1>Pet Store<\/h1>/);
   assert.match(html, /<b id="confirmed">0<\/b> of 4 specs confirmed/);
   const cards = html.split('<section id="architecture"')[0].match(/<article .*?<\/article>/gs);
   assert.equal(cards.length, 4);
@@ -718,10 +717,10 @@ test('the top row counts the confirmed specs, the end-to-end tests and the model
 
 test('the dashboard command names the examples of this package', async (t) => {
   const out = path.join(sandbox(t), 'page.html');
-  for (const [folder, name] of [['pet-store', 'Pet Store'], ['salon', 'Hair Salon'], ['sample', 'Sample project']]) {
+  for (const [folder, name] of [['pet-store', 'Pet Store'], ['chat', 'Chat App'], ['sample', 'Sample project']]) {
     const r = await cli(repo, 'dashboard', '--dir', path.join('examples', folder), '--no-open', '--out', out);
     assert.equal(r.code, 0);
-    assert.ok(fs.readFileSync(out, 'utf8').includes(`<span>${name} · example</span></header>`), folder);
+    assert.ok(fs.readFileSync(out, 'utf8').includes(`<span>Example</span></header>\n<h1>${name}</h1>`), folder);
   }
 });
 
@@ -863,14 +862,13 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   for (const d of data.decisions) assert.equal(html.includes(d.title), false, d.title);
 });
 
-test('the dashboard names the project and the time in one small line and escapes the name', () => {
+test('the title of the dashboard is the name of the project, escaped, and a small line above it has the time', () => {
   const data = load(path.join(repo, 'examples', 'pet-store'));
   data.name = '"><img src=x>';
   const html = render(data, { now: new Date(2026, 11, 20, 9, 5) });
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /<title>&quot;&gt;&lt;img src=x&gt; · SimpleSDD<\/title>/);
-  assert.match(html, />&quot;&gt;&lt;img src=x&gt; · made 2026-12-20 09:05<\/span><\/header>/);
-  assert.match(html, /<h1>Dashboard<\/h1>/);
+  assert.match(html, />Made 2026-12-20 09:05<\/span><\/header>\n<h1>&quot;&gt;&lt;img src=x&gt;<\/h1>/);
 });
 
 // A project with one spec in the current format. `cells` are the cells `Built by` and `E2E`.

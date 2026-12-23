@@ -119,9 +119,9 @@ For new and existing projects
 
 **The dashboard shows how many are confirmed.** To open it, ask in chat, “Open my SimpleSDD dashboard.”
 
-[![The dashboard of a hair salon app. 11 of 19 specs are confirmed. “Booking a visit” has a green check mark. “Free times” is yellow: it changed since the confirmation, from 14 to 30 days. “Book a visit” is new and gray.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
+[![The dashboard of the example “Chat App”. 6 of 10 specs are confirmed. “Friends” and “Add a friend” have a green check mark. “Find a friend” is yellow: it changed since the confirmation, from “by name” to “by phone number”. “Remove a friend” is new and gray.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
 
-[![The same specs as a map. Four groups with lines to their spec items, and curved lines between specs that name each other. Eleven dots are green, three are yellow and five are gray.](docs/shot-map.png)](https://simplesdd.dev/dashboard.html)
+[![The map with one spec open. “Block” has a blue frame, and its spec stands right under it. It is yellow and shows the words that changed.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
 
 [Try the example dashboard →](https://simplesdd.dev/dashboard.html) · No sign-in
 
@@ -137,7 +137,7 @@ For new and existing projects
 
 **The tabs.** **Specs** shows what your product does. **Visuals** shows tables and pictures that explain several specs at once. **Architecture** shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. **Constitution** shows the rules you set for your agent.
 
-**See the specs as a map.** Above the specs, switch from **List** to **Map**. Each spec is a dot: green is confirmed, gray is new, yellow has changed since you confirmed it. A question mark means that you cannot confirm it yet. Gray lines join a spec to its group, blue lines to the specs that it names. Point at a dot to see what belongs together. Click it to read the spec and confirm it there.
+**See the specs as a map.** Above the specs, switch from **List** to **Map**. Each spec is a dot: green is confirmed, gray is new, yellow has changed since you confirmed it. A question mark means that you cannot confirm it yet. Gray lines join a spec to its group, blue lines to the specs that it names. Point at a dot to see what belongs together. Click it: its spec opens beside it, and you can confirm it there.
 
 **A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it, also the details that the visual leaves out. Your agent offers a visual when it helps. You can also ask: “Show me this as a table.” When one of its specs changes, the visual asks for a new confirmation and shows what changed.
 

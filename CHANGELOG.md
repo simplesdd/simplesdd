@@ -3,6 +3,9 @@
 ## Not released yet
 
 - **List and Map.** A switch above the specs shows the list or the map. It stands on the left, where you start to read, in place of the button Map in the corner.
+- **A spec on the map.** A click on a dot draws a frame around it and opens its spec beside it. Before, the spec opened at the bottom of the window. A curved line ends beside a title and no longer runs behind it.
+- **The name of the project** is the title of the dashboard.
+- **Example.** [Chat App](examples/chat/) has 10 specs in two groups. The example dashboard shows it.
 
 ## 0.1.0 — 2026-12-23
 
@@ -22,4 +25,4 @@
 - **Constitution.** Choose “Remember these rules” to check future edits against a copy in your browser. The dashboard leaves the project file untouched.
 - **Built by and E2E.** The spec index names the AI model and the effort that built each spec, and the end-to-end test that covers it. The dashboard shows both under the spec.
 - **Update.** `npx @simplesdd/cli@latest update` replaces the workflow and restores missing starter files. It adds the columns the spec index needs and does not have: `Spec`, `Code`, `Built by`, `E2E`. Older columns stay in place.
-- **Examples.** [Pet Store](examples/pet-store/) shows how one pickup rule changed from 48 to 24 hours. [Hair Salon](examples/salon/) has 19 specs in groups: the example dashboard shows it. [Sample project](examples/sample/) holds generic names.
+- **Examples.** [Pet Store](examples/pet-store/) shows how one pickup rule changed from 48 to 24 hours. [Sample project](examples/sample/) holds generic names.

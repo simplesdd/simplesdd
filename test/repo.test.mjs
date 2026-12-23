@@ -22,7 +22,7 @@ test('the version is the same everywhere', () => {
 });
 
 test('the example holds the same WORKFLOW.md as the template', () => {
-  for (const project of ['invoice-app', 'pet-store', 'salon', 'sample']) {
+  for (const project of ['invoice-app', 'pet-store', 'chat', 'sample']) {
     for (const file of ['WORKFLOW.md', 'visuals/README.md']) assert.equal(read('examples', project, 'simplesdd', ...file.split('/')), read('simplesdd', ...file.split('/')), file);
   }
 });
@@ -100,14 +100,15 @@ test('the user confirms a spec: no file says approve', () => {
   assert.match(read('docs', 'daily.svg'), />1 of 3 confirmed</);
 });
 
-test('every guide links to the example dashboard, and it shows the hair salon', () => {
+test('every guide links to the example dashboard, and it shows the chat app', () => {
   const site = read('docs', 'index.html');
+  assert.ok(site.includes('Example project: <b>Chat App</b>'));
   assert.match(site, /class="try" href="dashboard\.html"/);
   for (const file of ['README.md', 'INSTALL.md']) {
     assert.ok(read(file).includes('(https://simplesdd.dev/dashboard.html)'), file);
     assert.ok(read(file).includes('docs/daily.svg'), file);
   }
-  assert.match(read('docs', 'dashboard.html'), /<span>Hair Salon · example<\/span>/);
+  assert.match(read('docs', 'dashboard.html'), /<span>Example<\/span><\/header>\n<h1>Chat App<\/h1>/);
 });
 
 test('the pictures of the dashboard are there, in their real size, and nothing in docs/ is left over', () => {
@@ -115,16 +116,16 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   const used = [...site.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]);
   for (const file of used) assert.ok(fs.existsSync(path.join(repo, 'docs', file)), file);
   // Each small screenshot is a link to the full one. A narrow screen may open a picture of its own.
-  const links = [...site.matchAll(/<li><a href="(shot-[^"]*\.png)"(?: data-narrow="([^"]*)")?><img src="([^"]*)"[^>]*>([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
-  assert.equal(links.length, 6);
+  const links = [...site.matchAll(/<li(?: class="low")?><a href="(shot-[^"]*\.png)"(?: data-narrow="([^"]*)")?><img src="([^"]*)"[^>]*>([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
+  assert.equal(links.length, 7);
   for (const [, full, narrow, small, label, words] of links) {
-    assert.equal(full, small);
+    assert.ok([full, narrow].includes(small), small);
     if (narrow) assert.ok(fs.existsSync(path.join(repo, 'docs', narrow)), narrow);
     assert.ok(label.trim() && words.trim(), full);
   }
   // The page reserves the real size of each picture.
   const shots = [...site.matchAll(/(?:src|srcset)="(shot-[^"]*\.png)" width="(\d+)" height="(\d+)"/g)];
-  assert.ok(shots.length >= 6, `${shots.length} pictures`);
+  assert.ok(shots.length >= 7, `${shots.length} pictures`);
   for (const [, file, width, height] of shots) {
     const png = fs.readFileSync(path.join(repo, 'docs', file));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [+width, +height], file);
@@ -160,12 +161,12 @@ test('the diagram shows the daily loop, the automatic spec update and the confir
   assert.doesNotMatch(svg, /Keep tweaking|special commands/);
 });
 
-test('the example dashboard page is built from the current code and the current hair salon', async () => {
+test('the example dashboard page is built from the current code and the current chat app', async () => {
   const { load } = await import('../lib/parse.mjs');
   const { render } = await import('../lib/dashboard.mjs');
   // The project id, the keys and the time differ from one build to the next.
   const plain = (html) => html.replace(/data-(project|revision|older|key)="[^"]*"/g, '').replace(/made \d{4}-\d\d-\d\d \d\d:\d\d/, '');
-  const fresh = render(load(path.join(repo, 'examples', 'salon')), { example: 'Hair Salon' });
+  const fresh = render(load(path.join(repo, 'examples', 'chat')), { example: 'Chat App' });
   assert.equal(plain(read('docs', 'dashboard.html')), plain(fresh), 'build docs/dashboard.html again: see AGENTS.md');
 });
 
@@ -193,7 +194,7 @@ test('the table of commands is the same in README.md, INSTALL.md and on the site
 
 test('the index has the same five columns in the workflow, the template, the example and the docs', () => {
   const header = '| Feature | Spec | Code | Built by | E2E |';
-  for (const file of ['simplesdd/WORKFLOW.md', 'simplesdd/specs/INDEX.md', 'examples/pet-store/simplesdd/specs/INDEX.md', 'examples/salon/simplesdd/specs/INDEX.md', 'examples/sample/simplesdd/specs/INDEX.md', 'README.md', 'INSTALL.md']) {
+  for (const file of ['simplesdd/WORKFLOW.md', 'simplesdd/specs/INDEX.md', 'examples/pet-store/simplesdd/specs/INDEX.md', 'examples/chat/simplesdd/specs/INDEX.md', 'examples/sample/simplesdd/specs/INDEX.md', 'README.md', 'INSTALL.md']) {
     assert.ok(read(...file.split('/')).includes(header), file);
   }
   const workflow = read('simplesdd', 'WORKFLOW.md');

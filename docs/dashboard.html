@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hair Salon · SimpleSDD</title>
+<title>Chat App · SimpleSDD</title>
 <style>
 html{scrollbar-gutter:stable}
 :root{color-scheme:light;--bg:#f6f8f8;--card:white;--ink:#132e32;--muted:#55666d;--line:#dce4e5;--guide:#c7d4d7;--good:#087354;--mint:#e2f5ee;--brand:#3353c5;--amber:#914407;--tick:#687078;--disc:#edf0f1;--sun:#ffdf8e;--m1:#3f5fd0;--m2:#8b5cf6;--m3:#d97706;--m4:#d6457a;--m5:#0e9aa7;--m0:#8a979b}
@@ -15,6 +15,7 @@ header,.brand,.stat{display:flex;align-items:center;gap:12px}
 header{justify-content:space-between}
 header,#note,.files{font-size:14px;color:var(--muted)}
 .brand{font-size:17px;font-weight:700;letter-spacing:-.4px;color:var(--ink);gap:8px}
+.brand :last-child{margin-left:-3px;font-weight:400;color:var(--muted)}
 .logo{background:#087354;color:white;border-radius:7px;display:grid;place-items:center;width:26px;height:26px}
 h1{font-size:36px;line-height:1.15;letter-spacing:-1.3px;margin:20px 0 14px}
 .stats{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;margin-bottom:18px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -54,7 +55,8 @@ main:has(#tab-constitution[aria-selected=true]) #rules-notice{display:none}
 .topics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 .again{display:none}
 .new .who{color:var(--muted);font-size:12px;font-weight:500}
-.changed,#peek:has(.changed){border-color:var(--amber);background:#fff8dc}
+.changed,#peek:has(.changed){background:#fff8dc}
+.changed{border-color:var(--amber)}
 .changed>button .tick{display:none}
 .changed>button .again{display:block}
 .changed>button svg{color:var(--amber);fill:transparent;opacity:1}
@@ -157,16 +159,16 @@ figcaption{min-height:1.5em;margin:10px 0}
 #map{position:relative;z-index:0;margin:0 calc(50% - min(50vw - 24px,780px))}
 #map .groups{columns:390px;column-gap:0;max-width:calc(var(--groups)*430px);margin:auto;padding-top:24px}
 #map .loose{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px;max-width:916px;margin:auto;padding:46px 0 12px}
-#map>svg{position:absolute;z-index:-1;inset:0;width:100%;height:100%;fill:none;stroke:var(--guide);stroke-width:1.5}
+#map>svg{position:absolute;z-index:-1;inset:0;overflow:visible;width:100%;height:100%;fill:none;stroke:var(--guide);stroke-width:1.5}
 #map .see{stroke:var(--brand);opacity:.4}
 #map>svg .near{stroke-width:2;opacity:1}
 #map.on a:not(.near) svg{opacity:.3}
-#map.on>svg path:not(.near){opacity:.12}
+#map.on>svg path:not(.near,.arrow){opacity:.12}
 #map.on a:not(.near) i{color:color-mix(in srgb,currentColor 35%,var(--bg))}
 @media(prefers-reduced-motion:no-preference){#map a svg,#map>svg path,#map i{transition:opacity .2s .12s,color .2s .12s}}
 @media print{#map>svg,#peek{display:none}}
 @media(max-width:828px){#map .see:not(.near){display:none}}
-#map a{display:flex;align-items:center;gap:5px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.4;text-wrap:balance;pointer-events:auto}
+#map a{position:relative;display:flex;align-items:center;gap:5px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.4;text-wrap:balance;pointer-events:auto}
 #map a>span{max-width:108px}
 #map i{padding-bottom:2px;font-style:normal;background:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #map a svg{position:relative;z-index:1;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--guide)}
@@ -180,7 +182,11 @@ figcaption{min-height:1.5em;margin:10px 0}
 #map .group svg{grid-row:2;width:28px;height:28px}
 #map a:hover i{color:var(--brand)}
 #map a:focus-visible{outline:0}
-#map .open svg,#map a:focus-visible svg{outline:2px solid var(--brand);outline-offset:2px}
+#map a:focus-visible svg{outline:2px solid var(--brand);outline-offset:2px}
+#map .open:before{content:'';position:absolute;z-index:-1;inset:-5px -9px;border:2px solid var(--brand);border-radius:17px;background:var(--card)}
+#map .group.open:before{top:calc(50% - 19px);left:0;right:0}
+#map .open i{background:none}
+#map .arrow{fill:var(--brand);stroke:none}
 .round{break-inside:avoid;margin-bottom:34px;display:grid;grid-template-columns:1fr 1fr;align-items:center;--r:62px}
 .round .group{grid-area:1/1/2/3;justify-self:center}
 .round ul{grid-area:1/1;list-style:none;margin:0;padding:0;pointer-events:none}
@@ -189,10 +195,13 @@ figcaption{min-height:1.5em;margin:10px 0}
 .round ul:not(:has(li:nth-child(4))) li{min-height:50px}
 .round ul:last-child li{justify-content:start;padding:0 0 0 calc(var(--r)*var(--out))}
 .round ul:not(:last-child) a{flex-direction:row-reverse;text-align:right}
-#peek{inset:auto 0 12px;width:min(100vw - 24px,916px);max-height:48vh;padding:0;border:0;border-radius:16px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;background:var(--card);color:inherit;box-shadow:0 8px 34px #0b1e2350}
-#peek article{border-color:transparent}
+#peek{position:absolute;inset:0 auto auto 0;margin:0;width:min(100% - 24px,440px);max-height:70vh;padding:0;border:2px solid var(--brand);border-radius:16px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;background:var(--card);color:inherit;box-shadow:0 10px 34px #0b1e2338}
+#peek article{border:0;box-shadow:none;background:none}
 #peek article>button{right:50px}
-#peek .spec>summary,#peek .head{padding-right:152px}
+#peek .spec>summary,#peek .head{padding-right:20px}
+#peek .title,#peek .fold{display:block}
+#peek .title{margin-right:132px}
+#peek .area,#peek .count{margin:2px 0 0}
 #peek .fold{pointer-events:none;visibility:hidden}
 #peek .title{visibility:visible}
 #peek .close{position:sticky;z-index:1;top:11px;float:right;width:36px;height:36px;margin:0 9px -36px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font:400 25px/1 system-ui}
@@ -230,20 +239,22 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   .body,aside{margin:0 14px 14px 30px}.body{padding-left:9px}
   .visual{padding:0 14px 14px}.visual>button{right:7px}.visual .head{padding:13px 62px 24px 0}.visual .title{margin-right:0}
   figure{padding:8px}
-  #map{margin:0 -8px}.round{--r:56px}#map .group{font-size:14px}#peek .spec>summary,#peek .head{padding-right:15px}#peek article>button{right:42px}#peek .title{margin-right:92px}#peek .close{top:8px;margin-right:4px}#view button{padding:9px 16px}
+  #map{margin:0 -8px}.round{--r:56px}#map .group{font-size:14px}#peek article>button{right:42px}#peek .title{margin-right:92px}#peek .close{top:8px;margin-right:4px}#view button{padding:9px 16px}
   .table th,.table td{padding:7px 8px;font-size:14px}
   article>button{right:7px;top:5px;flex-direction:column-reverse;gap:0;min-width:44px;min-height:44px;font-size:12px}
   article>button svg{width:34px;height:34px}
 }
+@media(max-width:420px){#map a>span{max-width:104px}}
+@media(max-width:380px){#map a>span{max-width:80px}#map .open:before{left:-5px;right:-5px}}
 </style>
 </head>
-<body><main data-project="d6f60b6fef92c5c06aee">
-<header><div class="brand"><span class="logo" aria-hidden="true">✓</span>SimpleSDD</div>
-<span>Hair Salon · example</span></header>
-<h1>Dashboard</h1>
-<div class="stats"><div class="stat"><i class="ring" id="ring" aria-hidden="true"></i><span aria-live="polite"><b id="confirmed">0</b> of 19 specs confirmed</span></div><div class="stat"><i class="ring" style="--part:73%" aria-hidden="true"></i><span><b>11</b> of 15 with E2E</span></div><div class="stat models">
-    <div class="bar" aria-hidden="true"><i style="flex:6;background:var(--m1)"></i><i style="flex:6;background:var(--m2)"></i><i style="flex:3;background:var(--m3)"></i></div>
-    <ul><li>Built by</li><li title="6 spec items"><i style="background:var(--m1)" aria-hidden="true"></i><b>Fable 5.2</b> 40%</li><li title="6 spec items"><i style="background:var(--m2)" aria-hidden="true"></i><b>Sonnet 5.5</b> 40%</li><li title="3 spec items"><i style="background:var(--m3)" aria-hidden="true"></i><b>Haiku 5.5</b> 20%</li></ul>
+<body><main data-project="82cb5f9455e2235b3d53">
+<header><div class="brand"><span class="logo" aria-hidden="true">✓</span>SimpleSDD <span>dashboard</span></div>
+<span>Example</span></header>
+<h1>Chat App</h1>
+<div class="stats"><div class="stat"><i class="ring" id="ring" aria-hidden="true"></i><span aria-live="polite"><b id="confirmed">0</b> of 10 specs confirmed</span></div><div class="stat"><i class="ring" style="--part:75%" aria-hidden="true"></i><span><b>6</b> of 8 with E2E</span></div><div class="stat models">
+    <div class="bar" aria-hidden="true"><i style="flex:4;background:var(--m1)"></i><i style="flex:2;background:var(--m2)"></i><i style="flex:2;background:var(--m3)"></i></div>
+    <ul><li>Built by</li><li title="4 spec items"><i style="background:var(--m1)" aria-hidden="true"></i><b>Sonnet 5.5</b> 50%</li><li title="2 spec items"><i style="background:var(--m2)" aria-hidden="true"></i><b>Fable 5.2</b> 25%</li><li title="2 spec items"><i style="background:var(--m3)" aria-hidden="true"></i><b>Haiku 5.5</b> 25%</li></ul>
   </div></div>
 <div class="tabs" role="tablist" aria-label="Dashboard">
   <button role="tab" id="tab-specs" aria-controls="specs" aria-selected="true">Specs</button>
@@ -253,93 +264,57 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 </div>
 <button id="rules-notice" hidden>Project rules changed · Review the changes</button>
 <section id="specs" role="tabpanel" aria-labelledby="tab-specs">
-<div class="views"><div id="view" role="group" aria-label="View"><button aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>List</button><button aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.4 4.3l7.8 2.4-5.4 5.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.4" cy="4.3" r="2.6"/><circle cx="12.2" cy="6.7" r="2"/><circle cx="6.8" cy="12.2" r="2"/></g></svg>Map</button></div><p class="guide" id="quicker"><a href="#visuals">3 visuals</a> confirm 6 of these specs, one click each</p></div>
+<div class="views"><div id="view" role="group" aria-label="View"><button aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>List</button><button aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.4 4.3l7.8 2.4-5.4 5.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.4" cy="4.3" r="2.6"/><circle cx="12.2" cy="6.7" r="2"/><circle cx="6.8" cy="12.2" r="2"/></g></svg>Map</button></div><p class="guide" id="quicker"><a href="#visuals">2 visuals</a> confirm 4 of these specs, one click each</p></div>
 <div id="review-specs"></div>
-<div id="map" hidden><svg aria-hidden="true"></svg><div class="groups" style="--groups:4"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+<div id="map" hidden><svg aria-hidden="true"></svg><div class="groups" style="--groups:2"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Booking a visit</i></span></a><ul><li style="--out:0.97"><a id="dot-s-1" href="#s-1" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Friends</i></span></a><ul><li style="--out:0.97"><a id="dot-s-1" href="#s-1" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Free times</i></span></a></li><li style="--out:0.97"><a id="dot-s-2" href="#s-2" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Find a friend</i></span></a></li><li style="--out:0.97"><a id="dot-s-2" href="#s-2" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Book a visit</i></span></a></li></ul><ul><li style="--out:0.97"><a id="dot-s-3" href="#s-3" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Add a friend</i></span></a></li></ul><ul><li style="--out:0.97"><a id="dot-s-3" href="#s-3" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Move a visit</i></span></a></li><li style="--out:0.97"><a id="dot-s-4" href="#s-4" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Remove a friend</i></span></a></li><li style="--out:0.97"><a id="dot-s-4" href="#s-4" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Cancel a visit</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-5" href="#s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Block</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-5" href="#s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Paying</i></span></a><ul><li style="--out:0.97"><a id="dot-s-6" href="#s-6" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Chats</i></span></a><ul><li style="--out:0.97"><a id="dot-s-6" href="#s-6" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Prices</i></span></a></li><li style="--out:0.97"><a id="dot-s-7" href="#s-7" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Send a message</i></span></a></li><li style="--out:0.97"><a id="dot-s-7" href="#s-7" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Deposit</i></span></a></li></ul><ul><li style="--out:1.00"><a id="dot-s-8" href="#s-8" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Send a photo</i></span></a></li></ul><ul><li style="--out:0.97"><a id="dot-s-8" href="#s-8" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Refunds</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-9" href="#s-9"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Sound</i></span></a></li><li style="--out:0.97"><a id="dot-s-9" href="#s-9" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Staying in touch</i></span></a><ul><li style="--out:0.97"><a id="dot-s-10" href="#s-10" data-group="s-9"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Waiting list</i></span></a></li><li style="--out:0.97"><a id="dot-s-11" href="#s-11" data-group="s-9"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Reminders</i></span></a></li></ul><ul><li style="--out:1.00"><a id="dot-s-12" href="#s-12" data-group="s-9"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Reviews</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-13" href="#s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Running the day</i></span></a><ul><li style="--out:0.97"><a id="dot-s-14" href="#s-14" data-group="s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Days off</i></span></a></li><li style="--out:0.97"><a id="dot-s-15" href="#s-15" data-group="s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Day calendar</i></span></a></li></ul><ul><li style="--out:1.00"><a id="dot-s-16" href="#s-16" data-group="s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Walk-in clients</i></span></a></li></ul></div></div><div class="loose"><a class="alone" id="dot-s-17" href="#s-17"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Opening hours</i></span></a><a class="alone" id="dot-s-18" href="#s-18"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Staff sign-in</i></span></a></div></div>
+      </svg><span><i>Mute</i></span></a></li></ul></div></div></div>
 <div id="peek" popover><button class="close" popovertarget="peek" popovertargetaction="hide" aria-label="Close">×</button></div>
 <div id="list">
-<ul class="tree"><li><article id="s-0" data-revision="94d075bff6715882cf0820fe6382bb7e0af41bdd3fbffcafe5d83c0fa3b71078" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;booking-a-visit&quot;,&quot;title&quot;:&quot;Booking a visit&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Clients can arrange their visit online, without a call to the salon.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
+<ul class="tree"><li><article id="s-0" data-revision="2aa2386c56be6ee5fe63507d948ca3ad385eaf932e83c30fed59a952320e6928" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;friends&quot;,&quot;title&quot;:&quot;Friends&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;People choose who can write to them.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
     <div class="head">
-        <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Booking a visit</span></button><span class="count">4 spec items</span>
-        <span class="teaser">Clients can arrange their visit online, without a call to the salon.</span>
+        <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Friends</span></button><span class="count">4 spec items</span>
+        <span class="teaser">People choose who can write to them.</span>
       </div>
-    <button data-key="94d075bff6715882cf0820fe6382bb7e0af41bdd3fbffcafe5d83c0fa3b71078" aria-label="Confirm Booking a visit" aria-pressed="false" title="Confirm Booking a visit">
+    <button data-key="2aa2386c56be6ee5fe63507d948ca3ad385eaf932e83c30fed59a952320e6928" aria-label="Confirm Friends" aria-pressed="false" title="Confirm Friends">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -347,19 +322,18 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="c4f73fc705b0a23da667addfee324106b5e43568e4206ce2ba2ae5bb8402c250" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;free-times&quot;,&quot;title&quot;:&quot;Free times&quot;,&quot;parent&quot;:&quot;Booking a visit&quot;,&quot;summary&quot;:&quot;Clients choose a service and see all free times of the next 30 days. They can pick one hairdresser or “Anyone”.&quot;,&quot;chosen&quot;:[&quot;- Clients can book a time until 1 hour before it starts.&quot;],&quot;details&quot;:[&quot;- Visits start every 30 minutes, like 9:00 and 9:30.&quot;,&quot;- A time is free only if the whole service fits in. Each service has its own length (see Prices).&quot;]}" aria-labelledby="name-1">
+  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="fa393b0a1655243501837daa19a74150eedc7fd9a42e14fd5c5b42afa13522de" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;find-a-friend&quot;,&quot;title&quot;:&quot;Find a friend&quot;,&quot;parent&quot;:&quot;Friends&quot;,&quot;summary&quot;:&quot;People find a friend by phone number.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The whole number is needed. A part of it finds nobody.&quot;]}" data-older="c677824547b300a6c1aa8e3d7e70533a077efed10ca495cb7ee341a54b9d22cd" aria-labelledby="name-1">
     <details class="spec">
       <summary>
-        <span class="title" id="name-1">Free times</span>
-        <span class="teaser">Clients choose a service and see all free times of the next 30 days. They can pick one hairdresser or “Anyone”.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>Clients can book a time until 1 hour before it starts.</li></ul></div>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/free-times.spec.ts">✓ E2E</span></span>
+        <span class="title" id="name-1">Find a friend</span>
+        <span class="teaser">People find a friend by phone number.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/find.spec.ts">✓ E2E</span></span>
       </summary>
-      <div class="body"><ul><li>Visits start every 30 minutes, like 9:00 and 9:30.</li><li>A time is free only if the whole service fits in. Each service has its own length (see <a class="see" href="#s-6" title="Clients see the price and the length of each service before they book. The owner can change both. A visit that is already booked keeps its price.">Prices</a>).</li></ul>
-        <details class="files"><summary>Files</summary>specs/booking.md · src/booking/times/ · e2e/free-times.spec.ts</details>
+      <div class="body"><ul><li>The whole number is needed. A part of it finds nobody.</li></ul>
+        <details class="files"><summary>Files</summary>specs/friends.md · src/friends/find/ · e2e/find.spec.ts</details>
       </div>
     </details>
-    <button data-key="c4f73fc705b0a23da667addfee324106b5e43568e4206ce2ba2ae5bb8402c250" aria-label="Confirm Free times" aria-pressed="false" title="Confirm Free times">
+    <button data-key="fa393b0a1655243501837daa19a74150eedc7fd9a42e14fd5c5b42afa13522de" aria-label="Confirm Find a friend" aria-pressed="false" title="Confirm Find a friend">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -368,19 +342,19 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-2" data-revision="91e2d7ff3e2cf27fc6fbbb34b9858285440a2b0cedaf73253eb195d624ec8c8e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;book-a-visit&quot;,&quot;title&quot;:&quot;Book a visit&quot;,&quot;parent&quot;:&quot;Booking a visit&quot;,&quot;summary&quot;:&quot;Clients book a free time with their name and phone number. They need no account. After the payment (see Deposit) they get a text message with a private link to their visit.&quot;,&quot;chosen&quot;:[&quot;- The app keeps the time for 10 minutes while the client pays.&quot;,&quot;- One phone number can have at most 3 booked visits at a time.&quot;],&quot;details&quot;:[&quot;- The link opens a page with the time, the hairdresser and the address.&quot;]}" aria-labelledby="name-2">
+<li><article id="s-2" data-revision="6a6f0c8cd8f365e8b18b88756d8e172c1f2690861a53a0b866c8d59c2409d4e2" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;add-a-friend&quot;,&quot;title&quot;:&quot;Add a friend&quot;,&quot;parent&quot;:&quot;Friends&quot;,&quot;summary&quot;:&quot;One person sends a request. When the other one says yes, they are friends.&quot;,&quot;chosen&quot;:[&quot;- A request without an answer goes away after 30 days.&quot;],&quot;details&quot;:[]}" aria-labelledby="name-2">
     <details class="spec">
       <summary>
-        <span class="title" id="name-2">Book a visit</span>
-        <span class="teaser">Clients book a free time with their name and phone number. They need no account. After the payment (see <a class="see" href="#s-7" title="Clients pay 10 € by card when they book online. They pay the rest in the salon.">Deposit</a>) they get a text message with a private link to their visit.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>The app keeps the time for 10 minutes while the client pays.</li><li>One phone number can have at most 3 booked visits at a time.</li></ul></div>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/book.spec.ts">✓ E2E</span></span>
+        <span class="title" id="name-2">Add a friend</span>
+        <span class="teaser">One person sends a request. When the other one says yes, they are friends.</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>A request without an answer goes away after 30 days.</li></ul></div>
+        <span class="meta"><span>Built by <b>Haiku 5.5</b> · medium effort</span><span class="e2e on" title="e2e/add.spec.ts">✓ E2E</span><a class="seen" href="#v-0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>How two people become friends</a></span>
       </summary>
-      <div class="body"><ul><li>The link opens a page with the time, the hairdresser and the address.</li></ul>
-        <details class="files"><summary>Files</summary>specs/booking.md · src/booking/new/ · e2e/book.spec.ts</details>
+      <div class="body">
+        <details class="files"><summary>Files</summary>specs/friends.md · src/friends/add/ · e2e/add.spec.ts</details>
       </div>
     </details>
-    <button data-key="91e2d7ff3e2cf27fc6fbbb34b9858285440a2b0cedaf73253eb195d624ec8c8e" aria-label="Confirm Book a visit" aria-pressed="false" title="Confirm Book a visit">
+    <button data-key="6a6f0c8cd8f365e8b18b88756d8e172c1f2690861a53a0b866c8d59c2409d4e2" aria-label="Confirm Add a friend" aria-pressed="false" title="Confirm Add a friend">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -389,71 +363,19 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-3" data-revision="8fe1f95a8ef2992c3e1b42d6f3eea9e1828acbf7f7ec9574f0db0899819813d4" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;move-a-visit&quot;,&quot;title&quot;:&quot;Move a visit&quot;,&quot;parent&quot;:&quot;Booking a visit&quot;,&quot;summary&quot;:&quot;Clients can move a visit to another free time until 24 hours before it starts. The deposit moves with it.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The service stays the same. The client can pick another hairdresser.&quot;,&quot;- The old time becomes free.&quot;]}" data-older="3733153efb57546423c556c0a10d62aa610103b6faf0ed4afd1ca1d320d9a0c4" aria-labelledby="name-3">
+<li><article id="s-3" data-revision="22519996b3a8bb8e67b9549e520c4ae25d8ad7c191e10e351855f0d77b869e9f" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;remove-a-friend&quot;,&quot;title&quot;:&quot;Remove a friend&quot;,&quot;parent&quot;:&quot;Friends&quot;,&quot;summary&quot;:&quot;People can remove a friend. The old messages stay, but the two can no longer write to each other (see Send a message).&quot;,&quot;chosen&quot;:[&quot;- The other person gets no message about it.&quot;],&quot;details&quot;:[]}" aria-labelledby="name-3">
     <details class="spec">
       <summary>
-        <span class="title" id="name-3">Move a visit</span>
-        <span class="teaser">Clients can move a visit to another free time until 24 hours before it starts. The deposit moves with it.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/move.spec.ts">✓ E2E</span></span>
-      </summary>
-      <div class="body"><ul><li>The service stays the same. The client can pick another hairdresser.</li><li>The old time becomes free.</li></ul>
-        <details class="files"><summary>Files</summary>specs/booking.md · src/booking/move/ · e2e/move.spec.ts</details>
-      </div>
-    </details>
-    <button data-key="8fe1f95a8ef2992c3e1b42d6f3eea9e1828acbf7f7ec9574f0db0899819813d4" aria-label="Confirm Move a visit" aria-pressed="false" title="Confirm Move a visit">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li>
-<li><article id="s-4" data-revision="e10f77a85a969469e9988dca668d924d271cf1c995ce503c7ed8b12148b873d8" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;cancel-a-visit&quot;,&quot;title&quot;:&quot;Cancel a visit&quot;,&quot;parent&quot;:&quot;Booking a visit&quot;,&quot;summary&quot;:&quot;Clients can cancel a visit until it starts. The cancelled time becomes free for somebody else.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Before the last click, the page says if the deposit comes back (see Refunds).&quot;,&quot;- If other clients wait for that day, they can book the time first (see Waiting list).&quot;]}" data-older="a65bfb851af933d083902b8686b3ebf3529136b564923a5d9c7497bfdd646421" aria-labelledby="name-4">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-4">Cancel a visit</span>
-        <span class="teaser">Clients can cancel a visit until it starts. The cancelled time becomes free for somebody else.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/cancel.spec.ts">✓ E2E</span></span>
-      </summary>
-      <div class="body"><ul><li>Before the last click, the page says if the deposit comes back (see <a class="see" href="#s-8" title="Clients get the whole deposit back if they cancel at least 24 hours before the visit. If they cancel later or do not come, the salon keeps it. If the salon cancels, they always get it back.">Refunds</a>).</li><li>If other clients wait for that day, they can book the time first (see <a class="see" href="#s-10" title="When a day is full, clients can join its waiting list. When a time becomes free, the first on the list gets a text message and has 30 minutes to book it. If they do not, the next one gets the message.">Waiting list</a>).</li></ul>
-        <details class="files"><summary>Files</summary>specs/booking.md · src/booking/cancel/ · e2e/cancel.spec.ts</details>
-      </div>
-    </details>
-    <button data-key="e10f77a85a969469e9988dca668d924d271cf1c995ce503c7ed8b12148b873d8" aria-label="Confirm Cancel a visit" aria-pressed="false" title="Confirm Cancel a visit">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li></ul></li>
-<li><article id="s-5" data-revision="7966909e7a5cd5f1d1ae8f1010c18bbee663c91270bae7b55cc6e78309334f34" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;paying&quot;,&quot;title&quot;:&quot;Paying&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Clients know what a visit costs, and the salon loses less when somebody does not come.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-5">
-    <div class="head">
-        <button class="fold" aria-expanded="true" aria-controls="kids-5"><span class="title" id="name-5">Paying</span></button><span class="count">3 spec items</span>
-        <span class="teaser">Clients know what a visit costs, and the salon loses less when somebody does not come.</span>
-      </div>
-    <button data-key="7966909e7a5cd5f1d1ae8f1010c18bbee663c91270bae7b55cc6e78309334f34" aria-label="Confirm Paying" aria-pressed="false" title="Confirm Paying">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article><ul class="tree" id="kids-5"><li><article id="s-6" data-revision="8523309196d08c585f3000fe6753e4a3493e59ea4aaa788f733cd324c3b793e6" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;prices&quot;,&quot;title&quot;:&quot;Prices&quot;,&quot;parent&quot;:&quot;Paying&quot;,&quot;summary&quot;:&quot;Clients see the price and the length of each service before they book. The owner can change both. A visit that is already booked keeps its price.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Each service has one line, like “Haircut, 60 minutes, 35 €”.&quot;]}" data-older="141a83ba584177606966455915a15ee3dc54401ac0b8f99bfe3b9dba91a0faae" aria-labelledby="name-6">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-6">Prices</span>
-        <span class="teaser">Clients see the price and the length of each service before they book. The owner can change both. A visit that is already booked keeps its price.</span>
+        <span class="title" id="name-3">Remove a friend</span>
+        <span class="teaser">People can remove a friend. The old messages stay, but the two can no longer write to each other (see <a class="see" href="#s-6" title="People can write only to their friends.">Send a message</a>).</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>The other person gets no message about it.</li></ul></div>
         <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e">No E2E</span></span>
       </summary>
-      <div class="body"><ul><li>Each service has one line, like “Haircut, 60 minutes, 35 €”.</li></ul>
-        <details class="files"><summary>Files</summary>specs/paying.md · src/prices/</details>
+      <div class="body">
+        <details class="files"><summary>Files</summary>specs/friends.md · src/friends/remove/</details>
       </div>
     </details>
-    <button data-key="8523309196d08c585f3000fe6753e4a3493e59ea4aaa788f733cd324c3b793e6" aria-label="Confirm Prices" aria-pressed="false" title="Confirm Prices">
+    <button data-key="22519996b3a8bb8e67b9549e520c4ae25d8ad7c191e10e351855f0d77b869e9f" aria-label="Confirm Remove a friend" aria-pressed="false" title="Confirm Remove a friend">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -462,39 +384,19 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-7" data-revision="561bce9fa57f7f477553a87b66b88e51dd70f6792de04e9c407242149be1cef1" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;deposit&quot;,&quot;title&quot;:&quot;Deposit&quot;,&quot;parent&quot;:&quot;Paying&quot;,&quot;summary&quot;:&quot;Clients pay 10 € by card when they book online. They pay the rest in the salon.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The deposit is the same for every service.&quot;,&quot;- Example: for a visit of 35 €, 25 € is left to pay in the salon.&quot;]}" data-older="266df005a24283a248c8b60126c736a301d2dd9d19ef799e4746266402885aad" aria-labelledby="name-7">
+<li><article id="s-4" data-revision="27d5dc3dd0a2661b723bc01100342644f4315c99ffba67aea15cca71d1bc1f4d" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;block&quot;,&quot;title&quot;:&quot;Block&quot;,&quot;parent&quot;:&quot;Friends&quot;,&quot;summary&quot;:&quot;People can block anybody. The blocked person cannot write to them (see Send a message).&quot;,&quot;chosen&quot;:[&quot;- The blocked person gets no message about it.&quot;],&quot;details&quot;:[&quot;- The blocked person cannot see their profile photo. Everybody else can.&quot;,&quot;- The blocked person cannot send them a request.&quot;,&quot;- People can unblock a person at any time.&quot;]}" aria-labelledby="name-4">
     <details class="spec">
       <summary>
-        <span class="title" id="name-7">Deposit</span>
-        <span class="teaser">Clients pay 10 € by card when they book online. They pay the rest in the salon.</span>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/deposit.spec.ts">✓ E2E</span><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>What a visit for 35 € costs</a></span>
+        <span class="title" id="name-4">Block</span>
+        <span class="teaser">People can block anybody. The blocked person cannot write to them (see <a class="see" href="#s-6" title="People can write only to their friends.">Send a message</a>).</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>The blocked person gets no message about it.</li></ul></div>
+        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/block.spec.ts">✓ E2E</span><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Who can do what</a></span>
       </summary>
-      <div class="body"><ul><li>The deposit is the same for every service.</li><li>Example: for a visit of 35 €, 25 € is left to pay in the salon.</li></ul>
-        <details class="files"><summary>Files</summary>specs/paying.md · src/payments/ · e2e/deposit.spec.ts</details>
+      <div class="body"><ul><li>The blocked person cannot see their profile photo. Everybody else can.</li><li>The blocked person cannot send them a request.</li><li>People can unblock a person at any time.</li></ul>
+        <details class="files"><summary>Files</summary>specs/friends.md · src/friends/block/ · e2e/block.spec.ts</details>
       </div>
     </details>
-    <button data-key="561bce9fa57f7f477553a87b66b88e51dd70f6792de04e9c407242149be1cef1" aria-label="Confirm Deposit" aria-pressed="false" title="Confirm Deposit">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li>
-<li><article id="s-8" data-revision="056a8c5b2684ab1698360147aec97e0aef9083530ac16505c1b38d17a134a27e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;refunds&quot;,&quot;title&quot;:&quot;Refunds&quot;,&quot;parent&quot;:&quot;Paying&quot;,&quot;summary&quot;:&quot;Clients get the whole deposit back if they cancel at least 24 hours before the visit. If they cancel later or do not come, the salon keeps it. If the salon cancels, they always get it back.&quot;,&quot;chosen&quot;:[&quot;- The money goes back to the same card, never in cash.&quot;],&quot;details&quot;:[&quot;- It arrives within 5 working days.&quot;]}" aria-labelledby="name-8">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-8">Refunds</span>
-        <span class="teaser">Clients get the whole deposit back if they cancel at least 24 hours before the visit. If they cancel later or do not come, the salon keeps it. If the salon cancels, they always get it back.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>The money goes back to the same card, never in cash.</li></ul></div>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/refunds.spec.ts">✓ E2E</span><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>What a visit for 35 € costs</a></span>
-      </summary>
-      <div class="body"><ul><li>It arrives within 5 working days.</li></ul>
-        <details class="files"><summary>Files</summary>specs/paying.md · src/payments/ · e2e/refunds.spec.ts</details>
-      </div>
-    </details>
-    <button data-key="056a8c5b2684ab1698360147aec97e0aef9083530ac16505c1b38d17a134a27e" aria-label="Confirm Refunds" aria-pressed="false" title="Confirm Refunds">
+    <button data-key="27d5dc3dd0a2661b723bc01100342644f4315c99ffba67aea15cca71d1bc1f4d" aria-label="Confirm Block" aria-pressed="false" title="Confirm Block">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -503,12 +405,12 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li></ul></li>
-<li><article id="s-9" data-revision="bd04b995f87d2760793f0224f563b4a01cbd312d4be139b5b3f3ef8f5761408e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;staying-in-touch&quot;,&quot;title&quot;:&quot;Staying in touch&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Clients hear from the salon at the right time, and can say how their visit was.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-9">
+<li><article id="s-5" data-revision="46f7763e703be9a83556c389936bee0dc7175fdc9ded535bb25fa247b1f27d76" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;chats&quot;,&quot;title&quot;:&quot;Chats&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Friends write to each other.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-5">
     <div class="head">
-        <button class="fold" aria-expanded="true" aria-controls="kids-9"><span class="title" id="name-9">Staying in touch</span></button><span class="count">3 spec items</span>
-        <span class="teaser">Clients hear from the salon at the right time, and can say how their visit was.</span>
+        <button class="fold" aria-expanded="true" aria-controls="kids-5"><span class="title" id="name-5">Chats</span></button><span class="count">4 spec items</span>
+        <span class="teaser">Friends write to each other.</span>
       </div>
-    <button data-key="bd04b995f87d2760793f0224f563b4a01cbd312d4be139b5b3f3ef8f5761408e" aria-label="Confirm Staying in touch" aria-pressed="false" title="Confirm Staying in touch">
+    <button data-key="46f7763e703be9a83556c389936bee0dc7175fdc9ded535bb25fa247b1f27d76" aria-label="Confirm Chats" aria-pressed="false" title="Confirm Chats">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -516,19 +418,18 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><ul class="tree" id="kids-9"><li><article id="s-10" data-revision="5157c7ea28c3463fcb705e5134cd001faea7fd2a177d80ec9f523ee72ca96aae" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;waiting-list&quot;,&quot;title&quot;:&quot;Waiting list&quot;,&quot;parent&quot;:&quot;Staying in touch&quot;,&quot;summary&quot;:&quot;When a day is full, clients can join its waiting list. When a time becomes free, the first on the list gets a text message and has 30 minutes to book it. If they do not, the next one gets the message.&quot;,&quot;chosen&quot;:[&quot;- Clients do not see how many others wait before them.&quot;],&quot;details&quot;:[&quot;- During these 30 minutes nobody else can book the time.&quot;,&quot;- If nobody on the list books it, everybody can.&quot;,&quot;- From 21:00 to 8:00 nobody on the list gets a message. The list goes on at 8:00.&quot;]}" aria-labelledby="name-10">
+  </article><ul class="tree" id="kids-5"><li><article id="s-6" data-revision="005dcf4753cf4ceec91af397f2ac655d178b1ec4b80867778c26c694c6cf94a8" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;send-a-message&quot;,&quot;title&quot;:&quot;Send a message&quot;,&quot;parent&quot;:&quot;Chats&quot;,&quot;summary&quot;:&quot;People can write only to their friends.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- A blue mark shows that the friend has read the message.&quot;,&quot;- Without internet the message waits on the phone and is sent later.&quot;]}" data-older="8be5c99c21f78c002fbd413679ccd431a781df6f1b8a19b78e8c2c7eb37026fc" aria-labelledby="name-6">
     <details class="spec">
       <summary>
-        <span class="title" id="name-10">Waiting list</span>
-        <span class="teaser">When a day is full, clients can join its waiting list. When a time becomes free, the first on the list gets a text message and has 30 minutes to book it. If they do not, the next one gets the message.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>Clients do not see how many others wait before them.</li></ul></div>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/waiting-list.spec.ts">✓ E2E</span><a class="seen" href="#v-0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>When a time becomes free</a></span>
+        <span class="title" id="name-6">Send a message</span>
+        <span class="teaser">People can write only to their friends.</span>
+        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/message.spec.ts">✓ E2E</span><a class="seen" href="#v-0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>How two people become friends</a><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Who can do what</a></span>
       </summary>
-      <div class="body"><ul><li>During these 30 minutes nobody else can book the time.</li><li>If nobody on the list books it, everybody can.</li><li>From 21:00 to 8:00 nobody on the list gets a message. The list goes on at 8:00.</li></ul>
-        <details class="files"><summary>Files</summary>specs/messages.md · src/messages/waiting/ · e2e/waiting-list.spec.ts</details>
+      <div class="body"><ul><li>A blue mark shows that the friend has read the message.</li><li>Without internet the message waits on the phone and is sent later.</li></ul>
+        <details class="files"><summary>Files</summary>specs/chats.md · src/chats/message/ · e2e/message.spec.ts</details>
       </div>
     </details>
-    <button data-key="5157c7ea28c3463fcb705e5134cd001faea7fd2a177d80ec9f523ee72ca96aae" aria-label="Confirm Waiting list" aria-pressed="false" title="Confirm Waiting list">
+    <button data-key="005dcf4753cf4ceec91af397f2ac655d178b1ec4b80867778c26c694c6cf94a8" aria-label="Confirm Send a message" aria-pressed="false" title="Confirm Send a message">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -537,18 +438,19 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-11" data-revision="22bc088865333a19475d98a39f5379323c5099ec787a9f2f6855ae84175a94f4" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;reminders&quot;,&quot;title&quot;:&quot;Reminders&quot;,&quot;parent&quot;:&quot;Staying in touch&quot;,&quot;summary&quot;:&quot;Clients get a text message 2 days before their visit, at 10:00. It says when and where the visit is and has the link to it.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- There is still time to cancel for free (see Refunds).&quot;,&quot;- A visit that is booked after that time gets no reminder.&quot;]}" data-older="e4308b0f9e4c1d7f77e9f37e2f8f104794d0b590b0456f9fb5ce9532255cc0fa" aria-labelledby="name-11">
+<li><article id="s-7" data-revision="d65c0a8ace47f14ff0ac9dc84b323e7105a99724196fedcdba5d6212c3bd7818" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;send-a-photo&quot;,&quot;title&quot;:&quot;Send a photo&quot;,&quot;parent&quot;:&quot;Chats&quot;,&quot;summary&quot;:&quot;People can send photos only to their friends.&quot;,&quot;chosen&quot;:[&quot;- The app makes big photos smaller before it sends them.&quot;],&quot;details&quot;:[&quot;- The photo comes from the phone, or people take a new one.&quot;]}" aria-labelledby="name-7">
     <details class="spec">
       <summary>
-        <span class="title" id="name-11">Reminders</span>
-        <span class="teaser">Clients get a text message 2 days before their visit, at 10:00. It says when and where the visit is and has the link to it.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/reminders.spec.ts">✓ E2E</span></span>
+        <span class="title" id="name-7">Send a photo</span>
+        <span class="teaser">People can send photos only to their friends.</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>The app makes big photos smaller before it sends them.</li></ul></div>
+        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/photo.spec.ts">✓ E2E</span><a class="seen" href="#v-1"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Who can do what</a></span>
       </summary>
-      <div class="body"><ul><li>There is still time to cancel for free (see <a class="see" href="#s-8" title="Clients get the whole deposit back if they cancel at least 24 hours before the visit. If they cancel later or do not come, the salon keeps it. If the salon cancels, they always get it back.">Refunds</a>).</li><li>A visit that is booked after that time gets no reminder.</li></ul>
-        <details class="files"><summary>Files</summary>specs/messages.md · src/messages/ · e2e/reminders.spec.ts</details>
+      <div class="body"><ul><li>The photo comes from the phone, or people take a new one.</li></ul>
+        <details class="files"><summary>Files</summary>specs/chats.md · src/chats/photo/ · e2e/photo.spec.ts</details>
       </div>
     </details>
-    <button data-key="22bc088865333a19475d98a39f5379323c5099ec787a9f2f6855ae84175a94f4" aria-label="Confirm Reminders" aria-pressed="false" title="Confirm Reminders">
+    <button data-key="d65c0a8ace47f14ff0ac9dc84b323e7105a99724196fedcdba5d6212c3bd7818" aria-label="Confirm Send a photo" aria-pressed="false" title="Confirm Send a photo">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -557,53 +459,18 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-12" data-revision="a2eb1bde93603ebc0088bf675e6845336bf03464b30ef05e3f21a3e642cc9837" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;reviews&quot;,&quot;title&quot;:&quot;Reviews&quot;,&quot;parent&quot;:&quot;Staying in touch&quot;,&quot;summary&quot;:&quot;Clients can give 1 to 5 stars and a comment after their visit. Everybody can read the reviews. Only the owner can answer them, and nobody can delete them.&quot;,&quot;chosen&quot;:[&quot;- A text message asks for the review the day after the visit, at 10:00.&quot;,&quot;- A review shows only the first name of the client.&quot;],&quot;details&quot;:[&quot;- The average of each hairdresser stands beside the name when clients pick a hairdresser.&quot;,&quot;- Example: 5, 5 and 4 stars show as 4.7.&quot;]}" aria-labelledby="name-12">
+<li><article id="s-8" data-revision="a2ae31dfb1978230736bcbf375829792e09db0c51d1cce0ed0e2ee0ee0bc3387" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;sound&quot;,&quot;title&quot;:&quot;Sound&quot;,&quot;parent&quot;:&quot;Chats&quot;,&quot;summary&quot;:&quot;The phone makes a sound when a message comes, but not in a muted chat (see Mute). At night, from 22:00 to 7:00, it stays quiet.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" data-older="80fb8cc07d4a17b1cbef657b6e2bce8e1df797a5838a4f9150bdf70ce1a5067e" aria-labelledby="name-8">
     <details class="spec">
       <summary>
-        <span class="title" id="name-12">Reviews</span>
-        <span class="teaser">Clients can give 1 to 5 stars and a comment after their visit. Everybody can read the reviews. Only the owner can answer them, and nobody can delete them.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>A text message asks for the review the day after the visit, at 10:00.</li><li>A review shows only the first name of the client.</li></ul></div>
-        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e">No E2E</span><a class="seen" href="#v-2"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Who can do what</a></span>
+        <span class="title" id="name-8">Sound</span>
+        <span class="teaser">The phone makes a sound when a message comes, but not in a muted chat (see <a class="see" href="#s-9" title="People can mute a chat. Its messages still come, but without a sound (see Sound).">Mute</a>). At night, from 22:00 to 7:00, it stays quiet.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e">No E2E</span></span>
       </summary>
-      <div class="body"><ul><li>The average of each hairdresser stands beside the name when clients pick a hairdresser.</li><li>Example: 5, 5 and 4 stars show as 4.7.</li></ul>
-        <details class="files"><summary>Files</summary>specs/messages.md · src/reviews/</details>
+      <div class="body">
+        <details class="files"><summary>Files</summary>specs/chats.md · src/chats/sound/</details>
       </div>
     </details>
-    <button data-key="a2eb1bde93603ebc0088bf675e6845336bf03464b30ef05e3f21a3e642cc9837" aria-label="Confirm Reviews" aria-pressed="false" title="Confirm Reviews">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li></ul></li>
-<li><article id="s-13" data-revision="9fede3e0101ab1189e86b036b28e36c08777ed8377224c330fcc4623fe80f631" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;running-the-day&quot;,&quot;title&quot;:&quot;Running the day&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Everybody in the salon knows who comes next, also when the plan changes.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-13">
-    <div class="head">
-        <button class="fold" aria-expanded="true" aria-controls="kids-13"><span class="title" id="name-13">Running the day</span></button><span class="count">3 spec items</span>
-        <span class="teaser">Everybody in the salon knows who comes next, also when the plan changes.</span>
-      </div>
-    <button data-key="9fede3e0101ab1189e86b036b28e36c08777ed8377224c330fcc4623fe80f631" aria-label="Confirm Running the day" aria-pressed="false" title="Confirm Running the day">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article><ul class="tree" id="kids-13"><li><article id="s-14" data-revision="893934f1dd93785e0960993ccc0b63d37efb0b8ef68bd0dd6d207388eadd1ad0" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;days-off&quot;,&quot;title&quot;:&quot;Days off&quot;,&quot;parent&quot;:&quot;Running the day&quot;,&quot;summary&quot;:&quot;Hairdressers can mark days off for themselves. The owner can do it for everybody.&quot;,&quot;chosen&quot;:[&quot;- Visits that are already booked on that day are cancelled, and the clients get a text message.&quot;,&quot;- Before that, the app shows these visits and asks once more.&quot;],&quot;details&quot;:[&quot;- Nobody can book a hairdresser on a day off.&quot;,&quot;- The clients get the deposit back (see Refunds).&quot;]}" aria-labelledby="name-14">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-14">Days off</span>
-        <span class="teaser">Hairdressers can mark days off for themselves. The owner can do it for everybody.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>Visits that are already booked on that day are cancelled, and the clients get a text message.</li><li>Before that, the app shows these visits and asks once more.</li></ul></div>
-        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · medium effort</span><span class="e2e on" title="e2e/days-off.spec.ts">✓ E2E</span><a class="seen" href="#v-2"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Who can do what</a></span>
-      </summary>
-      <div class="body"><ul><li>Nobody can book a hairdresser on a day off.</li><li>The clients get the deposit back (see <a class="see" href="#s-8" title="Clients get the whole deposit back if they cancel at least 24 hours before the visit. If they cancel later or do not come, the salon keeps it. If the salon cancels, they always get it back.">Refunds</a>).</li></ul>
-        <details class="files"><summary>Files</summary>specs/day.md · src/calendar/days-off/ · e2e/days-off.spec.ts</details>
-      </div>
-    </details>
-    <button data-key="893934f1dd93785e0960993ccc0b63d37efb0b8ef68bd0dd6d207388eadd1ad0" aria-label="Confirm Days off" aria-pressed="false" title="Confirm Days off">
+    <button data-key="a2ae31dfb1978230736bcbf375829792e09db0c51d1cce0ed0e2ee0ee0bc3387" aria-label="Confirm Sound" aria-pressed="false" title="Confirm Sound">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -612,18 +479,19 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-15" data-revision="13596eb9d2a75e6b4b0b4f3096cf1c727543cf0eead32a4993b4da7951b93a51" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;day-calendar&quot;,&quot;title&quot;:&quot;Day calendar&quot;,&quot;parent&quot;:&quot;Running the day&quot;,&quot;summary&quot;:&quot;Hairdressers see their own visits of the day. The owner sees the visits of everybody.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Each visit shows the time, the service, the client’s name and the phone number.&quot;,&quot;- A new or cancelled visit shows within 1 minute.&quot;]}" data-older="0b57833868785d1c73f4055cd70eed73e592bffa099f46fed9baa00434b36a20" aria-labelledby="name-15">
+<li><article id="s-9" data-revision="2578424d8ef29cc787e490700f2a9b683caa5bfcdf0f2a10d1c20fcc66a602cb" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;mute&quot;,&quot;title&quot;:&quot;Mute&quot;,&quot;parent&quot;:&quot;Chats&quot;,&quot;summary&quot;:&quot;People can mute a chat. Its messages still come, but without a sound (see Sound).&quot;,&quot;chosen&quot;:[&quot;- The sound comes back after 8 hours.&quot;],&quot;details&quot;:[]}" aria-labelledby="name-9">
     <details class="spec">
       <summary>
-        <span class="title" id="name-15">Day calendar</span>
-        <span class="teaser">Hairdressers see their own visits of the day. The owner sees the visits of everybody.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · high effort</span><span class="e2e on" title="e2e/calendar.spec.ts">✓ E2E</span><a class="seen" href="#v-2"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Who can do what</a></span>
+        <span class="title" id="name-9">Mute</span>
+        <span class="teaser">People can mute a chat. Its messages still come, but without a sound (see <a class="see" href="#s-8" title="The phone makes a sound when a message comes, but not in a muted chat (see Mute). At night, from 22:00 to 7:00, it stays quiet.">Sound</a>).</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>The sound comes back after 8 hours.</li></ul></div>
+        <span class="meta"><span>Built by <b>Sonnet 5.5</b> · low effort</span><span class="e2e on" title="e2e/mute.spec.ts">✓ E2E</span></span>
       </summary>
-      <div class="body"><ul><li>Each visit shows the time, the service, the client’s name and the phone number.</li><li>A new or cancelled visit shows within 1 minute.</li></ul>
-        <details class="files"><summary>Files</summary>specs/day.md · src/calendar/ · e2e/calendar.spec.ts</details>
+      <div class="body">
+        <details class="files"><summary>Files</summary>specs/chats.md · src/chats/sound/ · e2e/mute.spec.ts</details>
       </div>
     </details>
-    <button data-key="13596eb9d2a75e6b4b0b4f3096cf1c727543cf0eead32a4993b4da7951b93a51" aria-label="Confirm Day calendar" aria-pressed="false" title="Confirm Day calendar">
+    <button data-key="2578424d8ef29cc787e490700f2a9b683caa5bfcdf0f2a10d1c20fcc66a602cb" aria-label="Confirm Mute" aria-pressed="false" title="Confirm Mute">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -631,85 +499,23 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article></li>
-<li><article id="s-16" data-revision="1576e4de07087336985db358695a69b3e4e8f48bc74c259abe568da0db132de7" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;walk-in-clients&quot;,&quot;title&quot;:&quot;Walk-in clients&quot;,&quot;parent&quot;:&quot;Running the day&quot;,&quot;summary&quot;:&quot;Staff can add a client who comes in without a booking. The app offers the next free time of today. A walk-in client pays no deposit.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Staff write down the client’s name and phone number.&quot;,&quot;- The client pays the whole price in the salon.&quot;,&quot;- Walk-in clients can also rate their visit (see Reviews).&quot;]}" data-older="9c6ea5412f10539a306b153177c11079a9d9fa52f04545c511d57c246003f736" aria-labelledby="name-16">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-16">Walk-in clients</span>
-        <span class="teaser">Staff can add a client who comes in without a booking. The app offers the next free time of today. A walk-in client pays no deposit.</span>
-        <span class="meta"><span>Built by <b>Haiku 5.5</b> · medium effort</span><span class="e2e">No E2E</span></span>
-      </summary>
-      <div class="body"><ul><li>Staff write down the client’s name and phone number.</li><li>The client pays the whole price in the salon.</li><li>Walk-in clients can also rate their visit (see <a class="see" href="#s-12" title="Clients can give 1 to 5 stars and a comment after their visit. Everybody can read the reviews. Only the owner can answer them, and nobody can delete them.">Reviews</a>).</li></ul>
-        <details class="files"><summary>Files</summary>specs/day.md · src/calendar/walk-in/</details>
-      </div>
-    </details>
-    <button data-key="1576e4de07087336985db358695a69b3e4e8f48bc74c259abe568da0db132de7" aria-label="Confirm Walk-in clients" aria-pressed="false" title="Confirm Walk-in clients">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li></ul></li>
-<li><article id="s-17" data-revision="d8b147a9c849534f7b7d3d4ed1af3420cb053cb81f0e58f70f2459331b788b92" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;opening-hours&quot;,&quot;title&quot;:&quot;Opening hours&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;The salon is open from Tuesday to Saturday, 9:00 to 19:00. The owner can change the days and the hours.&quot;,&quot;chosen&quot;:[&quot;- Visits that are already booked stay, also outside the new hours.&quot;],&quot;details&quot;:[&quot;- Every new visit ends when the salon closes, or earlier.&quot;,&quot;- To close for one day, the owner marks a day off for everybody (see Days off).&quot;]}" aria-labelledby="name-17">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-17">Opening hours</span>
-        <span class="teaser">The salon is open from Tuesday to Saturday, 9:00 to 19:00. The owner can change the days and the hours.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>Visits that are already booked stay, also outside the new hours.</li></ul></div>
-        <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e">No E2E</span></span>
-      </summary>
-      <div class="body"><ul><li>Every new visit ends when the salon closes, or earlier.</li><li>To close for one day, the owner marks a day off for everybody (see <a class="see" href="#s-14" title="Hairdressers can mark days off for themselves. The owner can do it for everybody.">Days off</a>).</li></ul>
-        <details class="files"><summary>Files</summary>specs/opening-hours.md · src/calendar/hours/</details>
-      </div>
-    </details>
-    <button data-key="d8b147a9c849534f7b7d3d4ed1af3420cb053cb81f0e58f70f2459331b788b92" aria-label="Confirm Opening hours" aria-pressed="false" title="Confirm Opening hours">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li>
-<li><article id="s-18" data-revision="15bb9c1e4635eea26c5da95257688e0bdeef043aa563f8a8bf2b99bd724e45a2" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;staff-sign-in&quot;,&quot;title&quot;:&quot;Staff sign-in&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Hairdressers and the owner sign in with their phone number and a code from a text message. The owner adds new hairdressers and removes those who leave.&quot;,&quot;chosen&quot;:[&quot;- Staff stay signed in for 30 days on the same phone.&quot;],&quot;details&quot;:[&quot;- After the sign-in, today’s visits open (see Day calendar).&quot;,&quot;- The code has 6 digits and works for 10 minutes.&quot;,&quot;- A hairdresser who is removed is signed out at once.&quot;]}" aria-labelledby="name-18">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-18">Staff sign-in</span>
-        <span class="teaser">Hairdressers and the owner sign in with their phone number and a code from a text message. The owner adds new hairdressers and removes those who leave.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>Staff stay signed in for 30 days on the same phone.</li></ul></div>
-        <span class="meta"><span>Built by <b>Fable 5.2</b> · high effort</span><span class="e2e on" title="e2e/sign-in.spec.ts">✓ E2E</span></span>
-      </summary>
-      <div class="body"><ul><li>After the sign-in, today’s visits open (see <a class="see" href="#s-15" title="Hairdressers see their own visits of the day. The owner sees the visits of everybody.">Day calendar</a>).</li><li>The code has 6 digits and works for 10 minutes.</li><li>A hairdresser who is removed is signed out at once.</li></ul>
-        <details class="files"><summary>Files</summary>specs/sign-in.md · src/staff/ · e2e/sign-in.spec.ts</details>
-      </div>
-    </details>
-    <button data-key="15bb9c1e4635eea26c5da95257688e0bdeef043aa563f8a8bf2b99bd724e45a2" aria-label="Confirm Staff sign-in" aria-pressed="false" title="Confirm Staff sign-in">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li></ul>
+  </article></li></ul></li></ul>
 </div>
 </section>
 <section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden="until-found">
-<p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 4</p>
+<p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 5</p>
 <div id="review-architecture"></div>
-<div class="topics"><article id="a-topic-0" data-revision="de04ff4cd4d9146bf0ca5bf8eae1a7c717521454c8273eb2eb17945354e617cb" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;where-the-app-runs&quot;,&quot;title&quot;:&quot;Where the app runs&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;The app runs on one rented server. The server and the nightly copy cost about 15 € a month. When the server stops, nobody can book online and the day calendar does not open.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The price was looked up in December 2026.&quot;,&quot;- A new version of the app is online about 3 minutes after the agent sends it.&quot;]}" aria-labelledby="name-topic-0">
+<div class="topics"><article id="a-topic-0" data-revision="e90ee1e8e7593e81a4169fb8ad678bb1200d2103362c7105d8de334a6589d11a" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;where-the-app-runs&quot;,&quot;title&quot;:&quot;Where the app runs&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;The app runs on one rented server. The server and the nightly copy cost about 15 euros a month. When the server stops, nobody can send a message.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The price was looked up in December 2026.&quot;,&quot;- People get the app and each new version from the App Store or Google Play.&quot;]}" aria-labelledby="name-topic-0">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-0">Where the app runs</span>
-        <span class="teaser">The app runs on one rented server. The server and the nightly copy cost about 15 € a month. When the server stops, nobody can book online and the day calendar does not open.</span>
+        <span class="teaser">The app runs on one rented server. The server and the nightly copy cost about 15 euros a month. When the server stops, nobody can send a message.</span>
       </summary>
-      <div class="body"><ul><li>The price was looked up in December 2026.</li><li>A new version of the app is online about 3 minutes after the agent sends it.</li></ul>
+      <div class="body"><ul><li>The price was looked up in December 2026.</li><li>People get the app and each new version from the App Store or Google Play.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="de04ff4cd4d9146bf0ca5bf8eae1a7c717521454c8273eb2eb17945354e617cb" aria-label="Confirm Where the app runs" aria-pressed="false" title="Confirm Where the app runs">
+    <button data-key="e90ee1e8e7593e81a4169fb8ad678bb1200d2103362c7105d8de334a6589d11a" aria-label="Confirm Where the app runs" aria-pressed="false" title="Confirm Where the app runs">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -717,18 +523,18 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-1" data-revision="0ea14bf7f6472e91e3fb01ada3c880fe0fc389b1ccd6661bb94416d64d018414" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;what-is-kept&quot;,&quot;title&quot;:&quot;What is kept&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Visits, reviews, names and phone numbers stand in one database on the server. A copy is made every night: if the server breaks, the visits booked after the last copy are lost. The app never keeps card numbers.&quot;,&quot;chosen&quot;:[&quot;- A client’s name and phone number are deleted 2 years after the last visit.&quot;],&quot;details&quot;:[&quot;- The copy goes to a second server and stays there for 30 days.&quot;,&quot;- It is made at 3:00 by `ops/backup.sh`.&quot;]}" aria-labelledby="name-topic-1">
+  </article><article id="a-topic-1" data-revision="4230d3b2a9c435ef11969f9b4baee115585aea8498221f318fd81974eb5bf8a7" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;what-is-kept&quot;,&quot;title&quot;:&quot;What is kept&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Messages, photos, names and phone numbers stand on the server. A copy is made every night: if the server breaks, the messages sent after the last copy are lost.&quot;,&quot;chosen&quot;:[&quot;- When somebody deletes their account, their name, number and profile photo are deleted after 30 days. Their messages stay.&quot;],&quot;details&quot;:[&quot;- The copy goes to a second server and stays there for 30 days. So a deleted name can stand there for 30 days more.&quot;,&quot;- It is made at 3:00 by `ops/backup.sh`.&quot;]}" aria-labelledby="name-topic-1">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-1">What is kept</span>
-        <span class="teaser">Visits, reviews, names and phone numbers stand in one database on the server. A copy is made every night: if the server breaks, the visits booked after the last copy are lost. The app never keeps card numbers.</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>A client’s name and phone number are deleted 2 years after the last visit.</li></ul></div>
+        <span class="teaser">Messages, photos, names and phone numbers stand on the server. A copy is made every night: if the server breaks, the messages sent after the last copy are lost.</span>
+        <div class="chosen"><b>Chosen by the agent</b><ul><li>When somebody deletes their account, their name, number and profile photo are deleted after 30 days. Their messages stay.</li></ul></div>
       </summary>
-      <div class="body"><ul><li>The copy goes to a second server and stays there for 30 days.</li><li>It is made at 3:00 by <code>ops/backup.sh</code>.</li></ul>
+      <div class="body"><ul><li>The copy goes to a second server and stays there for 30 days. So a deleted name can stand there for 30 days more.</li><li>It is made at 3:00 by <code>ops/backup.sh</code>.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="0ea14bf7f6472e91e3fb01ada3c880fe0fc389b1ccd6661bb94416d64d018414" aria-label="Confirm What is kept" aria-pressed="false" title="Confirm What is kept">
+    <button data-key="4230d3b2a9c435ef11969f9b4baee115585aea8498221f318fd81974eb5bf8a7" aria-label="Confirm What is kept" aria-pressed="false" title="Confirm What is kept">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -736,18 +542,17 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-2" data-revision="b659b1d465bddac49976dc12696f31cb6d0650f627316c33a623c6f3082b647d" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;who-can-get-in&quot;,&quot;title&quot;:&quot;Who can get in&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Everybody can see the prices and the free times. A client opens a visit with the private link from the text message. In the app, only staff can see the phone numbers of clients (see Staff sign-in).&quot;,&quot;chosen&quot;:[&quot;- The link has no password. Whoever has it can move or cancel the visit.&quot;],&quot;details&quot;:[]}" aria-labelledby="name-topic-2">
+  </article><article id="a-topic-2" data-revision="37a790ccf779ec07b71616aab12254f73087913ac2d711507736a9709be831f4" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;who-can-get-in&quot;,&quot;title&quot;:&quot;Who can get in&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;People join with their phone number. A code comes by SMS, so nobody can join with the number of somebody else.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- On a new phone, people ask for a new code.&quot;]}" aria-labelledby="name-topic-2">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-2">Who can get in</span>
-        <span class="teaser">Everybody can see the prices and the free times. A client opens a visit with the private link from the text message. In the app, only staff can see the phone numbers of clients (see <a class="see" href="#s-18" title="Hairdressers and the owner sign in with their phone number and a code from a text message. The owner adds new hairdressers and removes those who leave.">Staff sign-in</a>).</span>
-        <div class="chosen"><b>Chosen by the agent</b><ul><li>The link has no password. Whoever has it can move or cancel the visit.</li></ul></div>
+        <span class="teaser">People join with their phone number. A code comes by SMS, so nobody can join with the number of somebody else.</span>
       </summary>
-      <div class="body">
+      <div class="body"><ul><li>On a new phone, people ask for a new code.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="b659b1d465bddac49976dc12696f31cb6d0650f627316c33a623c6f3082b647d" aria-label="Confirm Who can get in" aria-pressed="false" title="Confirm Who can get in">
+    <button data-key="37a790ccf779ec07b71616aab12254f73087913ac2d711507736a9709be831f4" aria-label="Confirm Who can get in" aria-pressed="false" title="Confirm Who can get in">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -755,17 +560,35 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-3" data-revision="15a2ed223a4b716099296f04d5a98b559830f105b03cd30ece3a5a88512b28e6" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;payments-and-messages&quot;,&quot;title&quot;:&quot;Payments and messages&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;One company takes the card payments, for about 0.40 € each, and another sends the text messages, for about 0.05 € each. When the payment company is down, nobody can book online. When the message company is down, booking works, but no messages go out.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The payment company gets the card number. The message company gets the phone number and the text:&quot;,&quot;&quot;,&quot;```text&quot;,&quot;client → app → payment company → bank account of the salon&quot;,&quot;app → message company → phone of the client&quot;,&quot;```&quot;,&quot;&quot;,&quot;- When the message company is down, staff cannot sign in. Those who are already signed in still see the day calendar.&quot;,&quot;- The prices were looked up in December 2026.&quot;]}" aria-labelledby="name-topic-3">
+  </article><article id="a-topic-3" data-revision="6dc762b879a9c662c7ac01ca67f2b1f151850d0c3961277769b6a3107f4d2004" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;who-can-read-the-messages&quot;,&quot;title&quot;:&quot;Who can read the messages&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;In the app, only the two people in a chat see its messages. The owner of the app can read them on the server.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Nobody else has the key to the server.&quot;]}" aria-labelledby="name-topic-3">
     <details class="spec">
       <summary>
-        <span class="title" id="name-topic-3">Payments and messages</span>
-        <span class="teaser">One company takes the card payments, for about 0.40 € each, and another sends the text messages, for about 0.05 € each. When the payment company is down, nobody can book online. When the message company is down, booking works, but no messages go out.</span>
+        <span class="title" id="name-topic-3">Who can read the messages</span>
+        <span class="teaser">In the app, only the two people in a chat see its messages. The owner of the app can read them on the server.</span>
       </summary>
-      <div class="body"><ul><li>The payment company gets the card number. The message company gets the phone number and the text:</li></ul><div class="chain"><p><span>client</span><em><i>→</i><span>app</span></em><em><i>→</i><span>payment company</span></em><em><i>→</i><span>bank account of the salon</span></em></p><p><span>app</span><em><i>→</i><span>message company</span></em><em><i>→</i><span>phone of the client</span></em></p></div><ul><li>When the message company is down, staff cannot sign in. Those who are already signed in still see the day calendar.</li><li>The prices were looked up in December 2026.</li></ul>
+      <div class="body"><ul><li>Nobody else has the key to the server.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="15a2ed223a4b716099296f04d5a98b559830f105b03cd30ece3a5a88512b28e6" aria-label="Confirm Payments and messages" aria-pressed="false" title="Confirm Payments and messages">
+    <button data-key="6dc762b879a9c662c7ac01ca67f2b1f151850d0c3961277769b6a3107f4d2004" aria-label="Confirm Who can read the messages" aria-pressed="false" title="Confirm Who can read the messages">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article><article id="a-topic-4" data-revision="5fab550d394a70294fd26cafac5b5c108e2c85b1fb7c3f62f718c8b4588f3e97" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;other-companies&quot;,&quot;title&quot;:&quot;Other companies&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Apple and Google wake the phone when a message comes (see Sound). They see that a message came, but not its text. A company for SMS sends the codes and sees the phone numbers: one code costs about 5 cents.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- When Apple or Google does not work, the phone makes no sound. The message is there when the friend opens the app.&quot;,&quot;- When the company for SMS does not work, nobody can join or change to a new phone. Everybody else can write as usual.&quot;,&quot;- The price was looked up in December 2026.&quot;,&quot;- The way of a message that wakes the phone:&quot;,&quot;&quot;,&quot;```text&quot;,&quot;server → Apple or Google → phone of the friend&quot;,&quot;```&quot;]}" aria-labelledby="name-topic-4">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-topic-4">Other companies</span>
+        <span class="teaser">Apple and Google wake the phone when a message comes (see <a class="see" href="#s-8" title="The phone makes a sound when a message comes, but not in a muted chat (see Mute). At night, from 22:00 to 7:00, it stays quiet.">Sound</a>). They see that a message came, but not its text. A company for SMS sends the codes and sees the phone numbers: one code costs about 5 cents.</span>
+      </summary>
+      <div class="body"><ul><li>When Apple or Google does not work, the phone makes no sound. The message is there when the friend opens the app.</li><li>When the company for SMS does not work, nobody can join or change to a new phone. Everybody else can write as usual.</li><li>The price was looked up in December 2026.</li><li>The way of a message that wakes the phone:</li></ul><div class="chain"><p><span>server</span><em><i>→</i><span>Apple or Google</span></em><em><i>→</i><span>phone of the friend</span></em></p></div>
+        <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
+      </div>
+    </details>
+    <button data-key="5fab550d394a70294fd26cafac5b5c108e2c85b1fb7c3f62f718c8b4588f3e97" aria-label="Confirm Other companies" aria-pressed="false" title="Confirm Other companies">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -776,18 +599,22 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   </article></div>
 </section>
 <section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden="until-found">
-<p class="guide">Visuals confirmed · <b id="visuals-confirmed">0</b> of 3</p>
+<p class="guide">Visuals confirmed · <b id="visuals-confirmed">0</b> of 2</p>
 <div id="review-visuals"></div>
-<div class="topics"><article id="v-0" data-revision="fe8d62803f3eb0075678ab221e4a86830245525f71663fac00113c47392ff335" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;when-a-time-becomes-free&quot;,&quot;title&quot;:&quot;When a time becomes free&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;Tuesday is full. Tom and Eva are on the waiting list. When 14:00 becomes free, Tom gets the message first, then Eva.&quot;],&quot;explains&quot;:[&quot;Waiting list&quot;],&quot;prints&quot;:[&quot;bc9e4f90496e6ff09d11a1a2cdc7630a06c447190727cc3d1a70ceef43b6cc8b&quot;]}" class="visual" data-explains="s-10" aria-labelledby="name-v-0">
-    <div class="head"><span class="title" id="name-v-0">When a time becomes free</span></div>
-    <div class="show"><figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMzMwIiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjMzMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICA8ZyBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjYzdkNGQ3IiBzdHJva2Utd2lkdGg9IjIiPgogICAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjI5MCIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgICA8cmVjdCB4PSIzMzkiIHk9IjEiIHdpZHRoPSIxODAiIGhlaWdodD0iMTQ0IiByeD0iMTQiLz4KICAgIDxyZWN0IHg9IjEiIHk9IjkzIiB3aWR0aD0iMjkwIiBoZWlnaHQ9IjUyIiByeD0iMTQiLz4KICAgIDxyZWN0IHg9IjEiIHk9IjE4NSIgd2lkdGg9IjI5MCIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgICA8cmVjdCB4PSIxIiB5PSIyNzciIHdpZHRoPSIyOTAiIGhlaWdodD0iNTIiIHJ4PSIxNCIvPgogIDwvZz4KICA8ZyBmaWxsPSIjZTJmNWVlIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMiI+CiAgICA8cmVjdCB4PSIzMzkiIHk9IjE4NSIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgICA8cmVjdCB4PSIzMzkiIHk9IjI3NyIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMxMzJlMzIiPgogICAgPHRleHQgeD0iMTQ2IiB5PSIzMyI+VHVlc2RheSBpcyBmdWxsPC90ZXh0PgogICAgPHRleHQgeD0iNDI5IiB5PSI0NiI+V2FpdGluZyBsaXN0PC90ZXh0PgogICAgPHRleHQgeD0iNDI5IiB5PSI4MCIgZm9udC13ZWlnaHQ9IjQwMCI+MS4gVG9tPC90ZXh0PgogICAgPHRleHQgeD0iNDI5IiB5PSIxMTAiIGZvbnQtd2VpZ2h0PSI0MDAiPjIuIEV2YTwvdGV4dD4KICAgIDx0ZXh0IHg9IjE0NiIgeT0iMTI1Ij4xNDowMCBiZWNvbWVzIGZyZWU8L3RleHQ+CiAgICA8dGV4dCB4PSIxNDYiIHk9IjIxNyI+TWVzc2FnZSB0byBUb206IDMwIG1pbnV0ZXM8L3RleHQ+CiAgICA8dGV4dCB4PSIxNDYiIHk9IjMwOSI+TWVzc2FnZSB0byBFdmE6IDMwIG1pbnV0ZXM8L3RleHQ+CiAgPC9nPgogIDxnIGZpbGw9IiMwODczNTQiPgogICAgPHRleHQgeD0iNDI5IiB5PSIyMTciPlRvbSBib29rcyBpdDwvdGV4dD4KICAgIDx0ZXh0IHg9IjQyOSIgeT0iMzA5Ij5FdmEgYm9va3MgaXQ8L3RleHQ+CiAgPC9nPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHBhdGggZD0iTTI5OCAyN2gzM20tOC04bDggOC04IDhNMTQ2IDYwdjI2bS04LThsOCA4IDgtOE0xNDYgMTUydjI2bS04LThsOCA4IDgtOE0xNDYgMjQ0djI2bS04LThsOCA4IDgtOCIgc3Ryb2tlPSIjYzdkNGQ3Ii8+CiAgICA8cGF0aCBkPSJNMjk4IDIxMWgzM20tOC04bDggOC04IDhNMjk4IDMwM2gzM20tOC04bDggOC04IDgiIHN0cm9rZT0iIzA4NzM1NCIvPgogIDwvZz4KICA8dGV4dCB4PSIxNjQiIHk9IjI2MiIgZmlsbD0iIzU1NjY2ZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij5Ub20gZG9lcyBub3QgYm9vayBpdDwvdGV4dD4KPC9zdmc+Cg==" alt="Tuesday is full. Tom and Eva are on the waiting list. When 14:00 becomes free, Tom gets the message first, then Eva."></figure></div>
-    <ul class="explains"><li>Confirms</li><li data-card="s-10"><a href="#s-10"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+<div class="topics"><article id="v-0" data-revision="db5ffe576042b230dad2a7d2469525707a5cff3b507f43ddbd623141263b92e0" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;how-two-people-become-friends&quot;,&quot;title&quot;:&quot;How two people become friends&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;Tom sends Eva a request. When Eva says yes, they are friends and can write to each other. When Eva says no, they are not friends and cannot write.&quot;],&quot;explains&quot;:[&quot;Add a friend&quot;,&quot;Send a message&quot;],&quot;prints&quot;:[&quot;46a9033ab8d37c15be15f1dacfa84ebaa9525acf955359098ccc00cd89fcde47&quot;]}" class="visual" data-explains="s-2 s-6" aria-labelledby="name-v-0">
+    <div class="head"><span class="title" id="name-v-0">How two people become friends</span></div>
+    <div class="show"><figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMzMwIiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjMzMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICA8ZyBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjYzdkNGQ3IiBzdHJva2Utd2lkdGg9IjIiPgogICAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjUxOCIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgICA8cmVjdCB4PSIxIiB5PSI5MyIgd2lkdGg9IjI0MiIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgICA8cmVjdCB4PSIyNzciIHk9IjkzIiB3aWR0aD0iMjQyIiBoZWlnaHQ9IjUyIiByeD0iMTQiLz4KICAgIDxyZWN0IHg9IjEiIHk9IjE4NSIgd2lkdGg9IjI0MiIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgICA8cmVjdCB4PSIyNzciIHk9IjE4NSIgd2lkdGg9IjI0MiIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgICA8cmVjdCB4PSIyNzciIHk9IjI3NyIgd2lkdGg9IjI0MiIgaGVpZ2h0PSI1MiIgcng9IjE0Ii8+CiAgPC9nPgogIDxyZWN0IHg9IjEiIHk9IjI3NyIgd2lkdGg9IjI0MiIgaGVpZ2h0PSI1MiIgcng9IjE0IiBmaWxsPSIjZTJmNWVlIiBzdHJva2U9IiMwODczNTQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxnIGZpbGw9IiMxMzJlMzIiPgogICAgPHRleHQgeD0iMjYwIiB5PSIzMyI+VG9tIHNlbmRzIEV2YSBhIHJlcXVlc3Q8L3RleHQ+CiAgICA8dGV4dCB4PSIxMjIiIHk9IjEyNSI+RXZhIHNheXMgeWVzPC90ZXh0PgogICAgPHRleHQgeD0iMzk4IiB5PSIxMjUiPkV2YSBzYXlzIG5vPC90ZXh0PgogICAgPHRleHQgeD0iMTIyIiB5PSIyMTciPlRoZXkgYXJlIGZyaWVuZHM8L3RleHQ+CiAgPC9nPgogIDxnIGZpbGw9IiM1NTY2NmQiPgogICAgPHRleHQgeD0iMzk4IiB5PSIyMTciPlRoZXkgYXJlIG5vdCBmcmllbmRzPC90ZXh0PgogICAgPHRleHQgeD0iMzk4IiB5PSIzMDkiPlRoZXkgY2Fubm90IHdyaXRlPC90ZXh0PgogIDwvZz4KICA8dGV4dCB4PSIxMjIiIHk9IjMwOSIgZmlsbD0iIzA4NzM1NCI+VGhleSBjYW4gd3JpdGU8L3RleHQ+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTIyIDYwdjI2bS04LThsOCA4IDgtOE0zOTggNjB2MjZtLTgtOGw4IDggOC04TTEyMiAxNTJ2MjZtLTgtOGw4IDggOC04TTM5OCAxNTJ2MjZtLTgtOGw4IDggOC04TTM5OCAyNDR2MjZtLTgtOGw4IDggOC04IiBzdHJva2U9IiNjN2Q0ZDciLz4KICAgIDxwYXRoIGQ9Ik0xMjIgMjQ0djI2bS04LThsOCA4IDgtOCIgc3Ryb2tlPSIjMDg3MzU0Ii8+CiAgPC9nPgo8L3N2Zz4K" alt="Tom sends Eva a request. When Eva says yes, they are friends and can write to each other. When Eva says no, they are not friends and cannot write."></figure></div>
+    <ul class="explains"><li>Confirms</li><li data-card="s-2"><a href="#s-2"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Waiting list</a></li></ul>
-    <details class="files" open><summary>Chosen by the agent · 1</summary><b>Waiting list</b><ul><li>Clients do not see how many others wait before them.</li></ul></details>
-    <button data-key="fe8d62803f3eb0075678ab221e4a86830245525f71663fac00113c47392ff335" aria-label="Confirm When a time becomes free and what it explains" aria-pressed="false" title="Confirm When a time becomes free and what it explains">
+      </svg>Add a friend</a></li><li data-card="s-6"><a href="#s-6"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>Send a message</a></li></ul>
+    <details class="files" open><summary>Chosen by the agent · 1</summary><b>Add a friend</b><ul><li>A request without an answer goes away after 30 days.</li></ul></details>
+    <button data-key="db5ffe576042b230dad2a7d2469525707a5cff3b507f43ddbd623141263b92e0" aria-label="Confirm How two people become friends and what it explains" aria-pressed="false" title="Confirm How two people become friends and what it explains">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -796,46 +623,24 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article>
-<article id="v-1" data-revision="524de46faa766910b15b4ce7d596b847c143783c30dad2c6cf85e4f2b1a42341" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;what-a-visit-costs&quot;,&quot;title&quot;:&quot;What a visit for 35 € costs&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;What happens · When booking · Later · In total&quot;,&quot;The client comes · 10 € by card · 25 € in the salon · 35 €&quot;,&quot;The client cancels at least 24 hours before · 10 € by card · 10 € back · 0 €&quot;,&quot;The client cancels later · 10 € by card · nothing back · 10 €&quot;,&quot;The client does not come · 10 € by card · nothing back · 10 €&quot;,&quot;The salon cancels · 10 € by card · 10 € back · 0 €&quot;],&quot;explains&quot;:[&quot;Deposit&quot;,&quot;Refunds&quot;],&quot;prints&quot;:[]}" class="visual" data-explains="s-7 s-8" aria-labelledby="name-v-1">
-    <div class="head"><span class="title" id="name-v-1">What a visit for 35 € costs</span></div>
-    <div class="show"><div class="table"><table><thead><tr data-row="What happens · When booking · Later · In total"><th>What happens</th><th>When booking</th><th>Later</th><th>In total</th></tr></thead><tbody><tr data-row="The client comes · 10 € by card · 25 € in the salon · 35 €"><th>The client comes</th><td>10 € by card</td><td>25 € in the salon</td><td>35 €</td></tr><tr data-row="The client cancels at least 24 hours before · 10 € by card · 10 € back · 0 €"><th>The client cancels at least 24 hours before</th><td>10 € by card</td><td>10 € back</td><td>0 €</td></tr><tr data-row="The client cancels later · 10 € by card · nothing back · 10 €"><th>The client cancels later</th><td>10 € by card</td><td>nothing back</td><td>10 €</td></tr><tr data-row="The client does not come · 10 € by card · nothing back · 10 €"><th>The client does not come</th><td>10 € by card</td><td>nothing back</td><td>10 €</td></tr><tr data-row="The salon cancels · 10 € by card · 10 € back · 0 €"><th>The salon cancels</th><td>10 € by card</td><td>10 € back</td><td>0 €</td></tr></tbody></table></div></div>
-    <ul class="explains"><li>Confirms</li><li data-card="s-7"><a href="#s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+<article id="v-1" data-revision="33eb399f656639adb08b8c3876419fb08caa219f845b2fb26ac3b11d28e8acb8" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;who-can-do-what&quot;,&quot;title&quot;:&quot;Who can do what&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;– · A friend · Somebody else · Anybody blocked&quot;,&quot;Write a message · ✓ · – · –&quot;,&quot;Send a photo · ✓ · – · –&quot;,&quot;See the profile photo · ✓ · ✓ · –&quot;],&quot;explains&quot;:[&quot;Block&quot;,&quot;Send a message&quot;,&quot;Send a photo&quot;],&quot;prints&quot;:[]}" class="visual" data-explains="s-6 s-7 s-4" aria-labelledby="name-v-1">
+    <div class="head"><span class="title" id="name-v-1">Who can do what</span></div>
+    <div class="show"><div class="table"><table><thead><tr data-row="– · A friend · Somebody else · Anybody blocked"><th class="no"></th><th>A friend</th><th>Somebody else</th><th>Anybody blocked</th></tr></thead><tbody><tr data-row="Write a message · ✓ · – · –"><th>Write a message</th><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr><tr data-row="Send a photo · ✓ · – · –"><th>Send a photo</th><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr><tr data-row="See the profile photo · ✓ · ✓ · –"><th>See the profile photo</th><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td></tr></tbody></table></div></div>
+    <ul class="explains"><li>Confirms</li><li data-card="s-6"><a href="#s-6"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Deposit</a></li><li data-card="s-8"><a href="#s-8"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg>Send a message</a></li><li data-card="s-7"><a href="#s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Refunds</a></li></ul>
-    <details class="files" open><summary>Chosen by the agent · 1</summary><b>Refunds</b><ul><li>The money goes back to the same card, never in cash.</li></ul></details>
-    <button data-key="524de46faa766910b15b4ce7d596b847c143783c30dad2c6cf85e4f2b1a42341" aria-label="Confirm What a visit for 35 € costs and what it explains" aria-pressed="false" title="Confirm What a visit for 35 € costs and what it explains">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg>Send a photo</a></li><li data-card="s-4"><a href="#s-4"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article>
-<article id="v-2" data-revision="6f1c183e604a5d44d71bd84c387a5a496bdb2525c774382f3efedf594f8dc44e" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;who-can-do-what&quot;,&quot;title&quot;:&quot;Who can do what&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;– · Client · Hairdresser · Owner&quot;,&quot;See the visits of the day · – · their own · all&quot;,&quot;Mark a day off · – · for themselves · for everybody&quot;,&quot;Give 1 to 5 stars and a comment after a visit · ✓ · – · –&quot;,&quot;Read the reviews · ✓ · ✓ · ✓&quot;,&quot;Answer a review · – · – · ✓&quot;,&quot;Delete a review · – · – · –&quot;],&quot;explains&quot;:[&quot;Day calendar&quot;,&quot;Days off&quot;,&quot;Reviews&quot;],&quot;prints&quot;:[]}" class="visual" data-explains="s-15 s-14 s-12" aria-labelledby="name-v-2">
-    <div class="head"><span class="title" id="name-v-2">Who can do what</span></div>
-    <div class="show"><div class="table"><table><thead><tr data-row="– · Client · Hairdresser · Owner"><th class="no"></th><th>Client</th><th>Hairdresser</th><th>Owner</th></tr></thead><tbody><tr data-row="See the visits of the day · – · their own · all"><th>See the visits of the day</th><td class="no">–</td><td>their own</td><td>all</td></tr><tr data-row="Mark a day off · – · for themselves · for everybody"><th>Mark a day off</th><td class="no">–</td><td>for themselves</td><td>for everybody</td></tr><tr data-row="Give 1 to 5 stars and a comment after a visit · ✓ · – · –"><th>Give 1 to 5 stars and a comment after a visit</th><td class="yes">✓</td><td class="no">–</td><td class="no">–</td></tr><tr data-row="Read the reviews · ✓ · ✓ · ✓"><th>Read the reviews</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr data-row="Answer a review · – · – · ✓"><th>Answer a review</th><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr><tr data-row="Delete a review · – · – · –"><th>Delete a review</th><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr></tbody></table></div></div>
-    <ul class="explains"><li>Confirms</li><li data-card="s-15"><a href="#s-15"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Day calendar</a></li><li data-card="s-14"><a href="#s-14"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Days off</a></li><li data-card="s-12"><a href="#s-12"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Reviews</a></li></ul>
-    <details class="files" open><summary>Chosen by the agent · 4</summary><b>Days off</b><ul><li>Visits that are already booked on that day are cancelled, and the clients get a text message.</li><li>Before that, the app shows these visits and asks once more.</li></ul><b>Reviews</b><ul><li>A text message asks for the review the day after the visit, at 10:00.</li><li>A review shows only the first name of the client.</li></ul></details>
-    <button data-key="6f1c183e604a5d44d71bd84c387a5a496bdb2525c774382f3efedf594f8dc44e" aria-label="Confirm Who can do what and what it explains" aria-pressed="false" title="Confirm Who can do what and what it explains">
+      </svg>Block</a></li></ul>
+    <details class="files" open><summary>Chosen by the agent · 2</summary><b>Send a photo</b><ul><li>The app makes big photos smaller before it sends them.</li></ul><b>Block</b><ul><li>The blocked person gets no message about it.</li></ul></details>
+    <button data-key="33eb399f656639adb08b8c3876419fb08caa219f845b2fb26ac3b11d28e8acb8" aria-label="Confirm Who can do what and what it explains" aria-pressed="false" title="Confirm Who can do what and what it explains">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -853,10 +658,10 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 
 ## Rules
 
-1. **One at a time.** Never give two clients the same time with the same hairdresser.
-2. **Fair price.** Never ask for more than the price the client saw when booking.
-3. **Phone numbers.** Use a client’s phone number only for that client’s visits, never for advertising.
-4. **No surprises.** Never move or cancel a visit without telling the client.">Remember these rules</button></div>
+1. **No strangers.** Never let anybody write to a person who did not say yes.
+2. **Private.** Never show a chat to other people in the app.
+3. **No ads.** Never show ads, and never sell a phone number.
+4. **Messages stay.** Never delete a message without asking its sender.">Remember these rules</button></div>
 <div class="actions">
 <section><b>Draft with your agent</b>
 <p>Send this in your project chat. Your agent suggests rules based on the project. Pick the ones to save by number.</p>
@@ -866,7 +671,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <div class="command"><code>npx @simplesdd/cli constitution</code><button aria-label="Copy terminal command">Copy</button></div></section>
 </div>
 </div>
-<ol class="rules"><li><b>1</b><span><strong>One at a time.</strong> Never give two clients the same time with the same hairdresser.</span></li><li><b>2</b><span><strong>Fair price.</strong> Never ask for more than the price the client saw when booking.</span></li><li><b>3</b><span><strong>Phone numbers.</strong> Use a client’s phone number only for that client’s visits, never for advertising.</span></li><li><b>4</b><span><strong>No surprises.</strong> Never move or cancel a visit without telling the client.</span></li></ol>
+<ol class="rules"><li><b>1</b><span><strong>No strangers.</strong> Never let anybody write to a person who did not say yes.</span></li><li><b>2</b><span><strong>Private.</strong> Never show a chat to other people in the app.</span></li><li><b>3</b><span><strong>No ads.</strong> Never show ads, and never sell a phone number.</span></li><li><b>4</b><span><strong>Messages stay.</strong> Never delete a message without asking its sender.</span></li></ol>
 
 </section>
 <p id="note"></p>
@@ -1261,39 +1066,108 @@ const peek = (function map() {
   const lines = [];
   let chosen = null;
   let home = null;
+  let side = null;
+  const arrow = shape('arrow');
 
-  function join(a, b, kind, bent) {
-    if (!a || !b || a === b || lines.some(({ ends }) => ends.includes(a) && ends.includes(b))) return;
+  function shape(kind) {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('class', kind);
     cloud.firstElementChild.append(path);
-    lines.push({ ends: [a, b], path, bent });
+    return path;
+  }
+  function join(a, b, kind, bent) {
+    if (!a || !b || a === b || lines.some(({ ends }) => ends.includes(a) && ends.includes(b))) return;
+    lines.push({ ends: [a, b], path: shape(kind), bent });
   }
   // Inside a circle the lines are straight. A "(see Title)" line bends, to get around the dots of other specs.
   for (const dot of dots) join(byId('dot-' + dot.dataset.group), dot, 'tie', dot.matches('.group'));
   for (const link of document.querySelectorAll('#list .see')) join(byId('dot-' + link.closest('article').id), byId('dot-' + link.hash.slice(1)), 'see', true);
   function draw() {
     const { x, y } = cloud.getBoundingClientRect();
-    const middle = new Map(dots.map(dot => {
+    const places = new Map(dots.map(dot => {
       const box = dot.firstElementChild.getBoundingClientRect();
-      return [dot, [box.x + box.width / 2 - x, box.y + box.height / 2 - y]];
+      const title = dot.children[1]?.firstElementChild.getBoundingClientRect();
+      return [dot, { at: [box.x + box.width / 2 - x, box.y + box.height / 2 - y], title: title && { left: title.left - x, right: title.right - x, top: title.top - y, bottom: title.bottom - y } }];
     }));
+    const titles = [...places.values()].flatMap(({ title }) => title ?? []);
+    // A bent line ends at the mark, or beside the title when the title stands between the two marks.
+    const tip = (dot, other) => {
+      const { at, title } = places.get(dot);
+      const [towards] = places.get(other).at;
+      if (title && title.left > at[0] && towards > title.right) return [title.right + 4, at[1]];
+      if (title && title.right < at[0] && towards < title.left) return [title.left - 4, at[1]];
+      return at;
+    };
     for (const { ends, path, bent } of lines) {
-      const [[ax, ay], [bx, by]] = ends.map(dot => middle.get(dot)).sort((a, b) => a[0] - b[0]);
-      const others = dots.filter(dot => bent && !ends.includes(dot)).map(dot => middle.get(dot));
+      const [[ax, ay], [bx, by]] = ends.map((dot, at) => (bent ? tip(dot, ends[1 - at]) : places.get(dot).at)).sort((a, b) => a[0] - b[0]);
+      const others = dots.filter(dot => bent && !ends.includes(dot)).map(dot => places.get(dot).at);
       const bend = bent ? Math.min(.2, 80 / Math.hypot(bx - ax, by - ay)) : 0;
-      // Of a few curves inside the map, the one that passes the fewest dots of other specs.
-      const passed = ([cx, cy]) => others.filter(([ox, oy]) => {
-        for (let t = 0; t < 1; t += .025) {
-          if (Math.hypot((1 - t) ** 2 * ax + 2 * t * (1 - t) * cx + t * t * bx - ox, (1 - t) ** 2 * ay + 2 * t * (1 - t) * cy + t * t * by - oy) < 18) return true;
-        }
-      }).length;
+      // Of a few curves inside the map, the one that passes the fewest dots of other specs and the fewest titles.
+      const passed = ([cx, cy]) => {
+        const points = Array.from({ length: 40 }, (_, at) => at / 40).map(t => [(1 - t) ** 2 * ax + 2 * t * (1 - t) * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * t * (1 - t) * cy + t * t * by]);
+        return others.filter(([ox, oy]) => points.some(([px, py]) => Math.hypot(px - ox, py - oy) < 18)).length
+          + titles.filter(({ left, right, top, bottom }) => bent && points.some(([px, py]) => px > left && px < right && py > top && py < bottom)).length;
+      };
       const [[, best]] = [1, -1, .4, -.4, 1.7, -1.7, 2.6, -2.6].map(side => [(ax + bx) / 2 + (by - ay) * bend * side, (ay + by) / 2 - (bx - ax) * bend * side])
         .filter(([, cy]) => ay + 2 * cy + by >= 0).map(curve => [passed(curve), curve]).sort((a, b) => a[0] - b[0]);
       path.setAttribute('d', `M${ax} ${ay}Q${best} ${bx} ${by}`);
     }
   }
-  new ResizeObserver(draw).observe(cloud);
+  const show = () => panel.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  const again = () => { side = null; place(); };
+  new ResizeObserver(() => { draw(); again(); }).observe(cloud);
+  // In a very wide window the map moves with the page and keeps its size.
+  let width = innerWidth;
+  addEventListener('resize', () => { if (width !== (width = innerWidth)) again(); });
+  // A card that grows upwards out of the window comes back into it.
+  new ResizeObserver(() => {
+    const { top } = panel.getBoundingClientRect();
+    place();
+    if (chosen && top >= 0 && panel.getBoundingClientRect().top < 0) show();
+  }).observe(panel);
+
+  // The card stands beside its dot, on the side where it hides the least: a dot that belongs to it counts three times, the switch twice.
+  function place() {
+    if (!chosen || !panel.offsetHeight) return;
+    if (!side) panel.style.maxHeight = '';
+    const { offsetWidth: wide, offsetHeight: high } = panel;
+    const boxes = el => [...el.children].map(part => part.getBoundingClientRect());
+    const own = boxes(chosen);
+    const [left, top] = ['left', 'top'].map(edge => Math.min(...own.map(box => box[edge])));
+    const [right, bottom] = ['right', 'bottom'].map(edge => Math.max(...own.map(box => box[edge])));
+    const [across, down] = [(left + right) / 2, (top + bottom) / 2];
+    const end = document.body.getBoundingClientRect().right - wide - 12;
+    const spots = [across - wide / 2, across - 48, across - wide + 48].map(x => Math.max(12, Math.min(x, end)))
+      .flatMap(x => [['under', x, bottom + 20], ['over', x, top - high - 20]]);
+    spots.push(['right', right + 24, down - 48], ['left', left - wide - 24, down - 48]);
+    const cost = ([, x, y]) => {
+      const covers = box => box.left < x + wide && box.right > x && box.top < y + high && box.bottom > y;
+      const others = dots.filter(dot => dot !== chosen && boxes(dot).some(covers));
+      return (x < 12 || x > end || y + scrollY < 8 ? 100 : 0) + (covers(byId('view').getBoundingClientRect()) ? 2 : 0)
+        + others.reduce((sum, dot) => sum + (dot.classList.contains('near') ? 3 : 1), 0);
+    };
+    // A card that grows keeps its side and does not slide.
+    if (side) spots.forEach(spot => { spot[1] = parseFloat(panel.style.left) - scrollX; });
+    const [best] = spots.filter(([name]) => !side || name === side).map(spot => [cost(spot), spot]).sort((a, b) => a[0] - b[0]);
+    let [name, x, y] = best[1];
+    side = name;
+    // A card above its dot grows to the top of the page and then scrolls inside.
+    if (side === 'over') {
+      panel.style.maxHeight = `min(70vh, ${top + scrollY - 28}px)`;
+      y = top - 20 - panel.offsetHeight;
+    }
+    const foot = y + panel.offsetHeight;
+    panel.style.left = x + scrollX + 'px';
+    panel.style.top = y + scrollY + 'px';
+    // The arrow stands on the edge of the card and points at the dot.
+    const { left: fromX, top: fromY } = cloud.getBoundingClientRect();
+    const [atX, atY, step] = { under: [across, y, 'l8 -8 8 8'], over: [across, foot, 'l8 8 8 -8'], right: [x, down, 'l-8 8 8 8'], left: [x + wide, down, 'l8 8 -8 8'] }[side];
+    const flat = side === 'under' || side === 'over';
+    arrow.setAttribute('d', `M${atX - fromX - (flat ? 8 : 0)} ${atY - fromY - (flat ? 0 : 8)}${step}z`);
+    // Room for a card that ends below the page, and for the dot when the page scrolls to the card.
+    cloud.style.marginBottom = Math.max(0, foot + 16 - cloud.getBoundingClientRect().bottom) + 'px';
+    panel.style.scrollMargin = (flat ? bottom - top + 36 : 12) + 'px';
+  }
 
   // The spec under the mouse and its relations stay strong, the rest fades. An open card alone fades nothing.
   function light(dot) {
@@ -1317,8 +1191,9 @@ const peek = (function map() {
   // The real card moves into the panel, with its button and its links, and later back to its place in the list.
   function back() {
     if (home) home.prepend(panel.lastElementChild);
-    home = chosen = null;
-    panel.style.minHeight = '';
+    arrow.setAttribute('d', '');
+    home = chosen = side = null;
+    panel.style.minHeight = panel.style.maxHeight = '';
   }
   function peek(card) {
     const dot = !cloud.hidden && card && byId('dot-' + card.id);
@@ -1333,13 +1208,14 @@ const peek = (function map() {
       panel.showPopover?.({ source: dot });
       panel.scrollTop = 0;
       // The list of changes goes away with the click on Confirm. The card keeps its height, so the button stays under the mouse.
-      panel.style.minHeight = `min(48vh, ${panel.offsetHeight}px)`;
-      // When the card opens, it does not cover its dot.
-      cloud.style.marginBottom = panel.offsetHeight + 'px';
-      dot.style.scrollMargin = `20px 0 ${panel.offsetHeight + 32}px`;
-      dot.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-    } else panel.hidePopover?.();
-    light();
+      panel.style.minHeight = `min(70vh, ${panel.offsetHeight}px)`;
+      light();
+      place();
+      show();
+    } else {
+      panel.hidePopover?.();
+      light();
+    }
     return !!dot;
   }
   // A click beside the card, Esc and the close button all end here.
@@ -1349,10 +1225,11 @@ const peek = (function map() {
     peek();
   });
 
+  // The room under the map stays when a card closes: a page that moves under the finger opens the wrong spec.
   function turn(on) {
     peek();
-    cloud.hidden = !on;
     cloud.style.marginBottom = '';
+    cloud.hidden = !on;
     byId('list').hidden = on;
     asList.setAttribute('aria-pressed', !on);
     asMap.setAttribute('aria-pressed', on);

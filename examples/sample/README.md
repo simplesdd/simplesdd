@@ -1,6 +1,6 @@
 # Sample project
 
-A small project with generic names. Each text names what it is. The example dashboard on [simplesdd.dev](https://simplesdd.dev/dashboard.html) shows it.
+A small project with generic names. Each text names what it is.
 
 **One spec group.** [Spec group](simplesdd/specs/area.md#spec-group) says what its spec items are for.
 
