@@ -6,9 +6,9 @@ A small chat app for friends, built by vibe coding. Everybody knows such an app,
 
 **Two visuals.** [How two people become friends](simplesdd/visuals/new-friends.md) is a picture, [who can do what](simplesdd/visuals/who-can-do-what.md) a table. One click confirms a visual and every spec it explains.
 
-**What you cannot see in the app.** The [architecture](simplesdd/ARCHITECTURE.md) says where the app runs, what is kept, who can get in, who can read the messages and what other companies see.
+**What you cannot see in the app.** The [architecture](simplesdd/ARCHITECTURE.md) says where the app runs, what is saved, who can log in, who can read the messages and what other companies see.
 
-**Your rules and past choices.** Four [rules](simplesdd/CONSTITUTION.md) hold in the whole app. Two [decisions](simplesdd/decisions/INDEX.md) say what was tried and dropped.
+**Constitution and decisions.** The [constitution](simplesdd/CONSTITUTION.md) has four rules for the whole app. Two [decisions](simplesdd/decisions/INDEX.md) say what was tried and dropped.
 
 This example holds no code of the app. To open its dashboard from the repository root, run
 

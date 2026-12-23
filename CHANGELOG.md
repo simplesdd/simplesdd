@@ -5,7 +5,8 @@
 - **List and Map.** A switch above the specs shows the list or the map. It stands on the left, where you start to read, in place of the button Map in the corner.
 - **A spec on the map.** A click on a dot draws a frame around it and opens its spec beside it. Before, the spec opened at the bottom of the window. A curved line ends beside a title and no longer runs behind it.
 - **The name of the project** is the title of the dashboard.
-- **Example.** [Chat App](examples/chat/) has 10 specs in two groups. The example dashboard shows it.
+- **One name for one thing.** The command and the dashboard say “constitution” and not “project rules”, “specs” and not “features” or “spec items”, “project” and not “repo”.
+- **Example.** [Chat App](examples/chat/) has 8 specs in 2 groups. The example dashboard shows it.
 
 ## 0.1.0 — 2026-12-23
 

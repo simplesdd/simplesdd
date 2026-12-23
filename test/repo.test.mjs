@@ -17,7 +17,7 @@ test('WORKFLOW.md stays under 120 lines', () => {
 test('the version is the same everywhere', () => {
   assert.equal(read('simplesdd', 'WORKFLOW.md').split('\n')[2], `Version ${version} · https://simplesdd.dev`);
   assert.match(read('CHANGELOG.md'), new RegExp(`^## ${version.replace(/\./g, '\\.')} `, 'm'));
-  assert.ok(read('README.md').includes(`Version ${version}.`), 'README.md');
+  assert.ok(read('README.md').includes(`[Version ${version}](CHANGELOG.md)`), 'README.md');
   assert.ok(read('docs', 'index.html').includes(version), 'docs/index.html');
 });
 
@@ -28,7 +28,7 @@ test('the example holds the same WORKFLOW.md as the template', () => {
 });
 
 test('the install prompt is the same in README.md, INSTALL.md and on the site', () => {
-  const prompt = (text) => (text.match(/```text\n(Install SimpleSDD in this repo\.[\s\S]*?)\n```/) || [])[1];
+  const prompt = (text) => (text.match(/```text\n(Install SimpleSDD in this project\.[\s\S]*?)\n```/) || [])[1];
   assert.ok(prompt(read('README.md')), 'README.md has the prompt');
   assert.equal(prompt(read('INSTALL.md')), prompt(read('README.md')));
   assert.equal(prompt(read('skills', 'simplesdd-init', 'SKILL.md')), prompt(read('README.md')));
@@ -39,7 +39,7 @@ test('the install prompt is the same in README.md, INSTALL.md and on the site', 
 
 test('the version in INSTALL.md is the version of the package', () => {
   const text = read('INSTALL.md');
-  assert.ok(text.includes(`SimpleSDD ${version} is in this repo.`));
+  assert.ok(text.includes(`SimpleSDD ${version} is in this project.`));
   assert.ok(text.includes(`simplesdd ${version}\n`));
 });
 
@@ -186,14 +186,14 @@ test('the site and README.md say who writes the constitution, the specs and the 
   const alt = read('README.md').match(/<img src="docs\/readme\/files\.png" alt="([^"]+)">/)[1];
   for (const [, title, what, , who] of cards) assert.ok(alt.includes(`${title}: ${what[0].toLowerCase()}${what.slice(1)}. ${who}`), title);
   // The first question explains the three files. Both pages give the same answer, with sentences from the example.
-  const question = '<summary>Do I have to write the constitution, specs and architecture?</summary>';
+  const question = '<summary>What are the constitution, the specs and the architecture?</summary>';
   const answer = (s) => s.split(question)[1].split('</details>')[0].replace(/<[^>]+>|[*`]/g, '').replace(/\s+/g, ' ').trim();
   assert.equal(answer(read('README.md')), answer(site));
   for (const [i, file] of ['CONSTITUTION.md', 'specs/friends.md', 'ARCHITECTURE.md'].entries()) {
     const example = [...answer(site).matchAll(/ike “([^”]+)”/g)][i][1];
     assert.ok(read('examples', 'chat', 'simplesdd', ...file.split('/')).includes(example), `${file}: ${example}`);
   }
-  const fix = 'Something is wrong or missing? Say it in chat, and your agent corrects the file.';
+  const fix = 'Is something wrong or missing? Say it in chat, and your agent corrects it.';
   assert.ok(site.includes(`<p class="fix">${fix}</p>`) && read('README.md').includes(fix));
 });
 
@@ -255,33 +255,65 @@ test('the index has the same five columns in the workflow, the template, the exa
   assert.match(workflow, /or says the spec text is wrong, write it into the spec/);
 });
 
-test('the docs show Store pickup as it stands in the Pet Store example, in the format of the workflow', () => {
-  const plain = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-  const pickup = read('examples', 'pet-store', 'simplesdd', 'specs', 'shopping.md').match(/## Store pickup\n[\s\S]*$/)[0].trim();
-  assert.match(pickup, /\n### Chosen by the agent\n- [\s\S]*\n\n### Details\n- /);
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(plain(read(file)).includes(pickup), file);
+test('the docs show Block as it stands in the Chat App example, in the format of the workflow', () => {
+  const block = read('examples', 'chat', 'simplesdd', 'specs', 'friends.md').match(/## Block\n[\s\S]*$/)[0].trim();
+  assert.match(block, /\n### Chosen by the agent\n- [\s\S]*\n\n### Details\n- /);
+  const row = read('examples', 'chat', 'simplesdd', 'specs', 'INDEX.md').match(/^\| Block \|.*$/m)[0];
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`\n${block}\n`) && read(file).includes(`\n${row}\n`), file);
   const workflow = read('simplesdd', 'WORKFLOW.md');
   assert.match(workflow, /\n### Chosen by the agent\n- [^\n]+\n\n### Details\n- /);
   for (const rule of ['Files and groups', 'Group', 'Chosen by the agent', 'Details', 'One fact, one place']) assert.ok(workflow.includes(`\n**${rule}.** `), rule);
 });
 
-test('the docs say what confirmation gives you and what the dashboard shows', () => {
+test('the docs say what confirming does and what the dashboard shows, in the words of the dashboard', () => {
   for (const file of ['README.md', 'INSTALL.md']) {
     const text = read(file);
     for (const words of [
-      '**Confirm when you want.** You do not read the code.',
-      '**The specs are always live.** Your agent renews them with every change, so they never get old. A changed spec loses your confirmation.',
-      '**The dashboard shows how many are confirmed.** To open it, ask in chat, “Open my SimpleSDD dashboard.”',
-      '**The top row** shows how many specs you confirmed, how many spec items an end-to-end test covers, and which AI models built them.',
-      '**A spec group is on top.** One sentence says what its spec items are for.',
-      '**Chosen by the agent** lists what your agent decided and you did not ask for. To change one, say so in chat.',
-      '**Under each spec item** you see which AI model built it and at which effort.',
-      '**See the specs as a map.** Above the specs, switch from **List** to **Map**. Each spec is a dot: green is confirmed, gray is new, yellow has changed since you confirmed it.',
-      '**A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it, also the details that the visual leaves out.',
+      '**The checkmark turns green.** It means: you read this text, and it is right.',
+      '**The spec is not locked.** When your agent changes it later, it turns yellow and shows the old and the new words.',
+      '**You do not have to confirm.** Your agent never waits for it.',
+      '**Your confirmations are saved in your browser,** not in your project.',
+      '**To open it,** say in chat: “Open my SimpleSDD dashboard.” The page does not change by itself, and a reload does not help.',
+      '| Green, **You** | You confirmed it.',
+      '| Gray, **New** | You have not confirmed it yet.',
+      '| Yellow, **Changed** | It changed after you confirmed it.',
+      '| **Chosen by the agent** | Your agent decided this without asking you. To change it, say so in chat |',
+      '| **Built by** | The AI model that last changed the code, and its effort setting, like “high” |',
+      '**The map** shows which specs belong together. With two specs or more, click **Map** above them.',
+      '**One click confirms a visual and its specs.**',
     ]) assert.ok(text.includes(words), `${file}: ${words}`);
     // The three notes that stood under the diagram are gone.
     assert.doesNotMatch(text, /Twenty prompts|You never type a spec|(Approval|Confirmation) is optional/);
   }
+  // The dashboard uses the same words for the three states and for the parts of a card.
+  const page = read('docs', 'dashboard.html');
+  for (const [docs, dashboard] of [['**You** |', "'You'"], ['**New** |', "'New'"], ['**Changed** |', "'Changed'"], ['**Removed**', "'Removed · '"], ['**Confirm removal**', "'Confirm removal'"], ['**No E2E**', '>No E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['| **Architecture** |', '>Architecture<'], ['| **Constitution** |', '>Constitution<'], ['“Remember these rules”', 'Remember these rules']]) {
+    assert.ok(page.includes(dashboard), dashboard);
+    for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(docs), `${file}: ${docs}`);
+  }
+  // The numbers are the numbers of the Chat App.
+  const index = read('examples', 'chat', 'simplesdd', 'specs', 'INDEX.md').split('\n').filter((l) => /^\| (?!Feature|:---)/.test(l));
+  const tested = index.filter((l) => /e2e\//.test(l)).length;
+  const groups = index.filter((l) => /\| - \| - \|$/.test(l)).length;
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`Chat App has ${index.length - groups} specs in ${groups} groups`) && read(file).includes(`so the dashboard counts ${index.length - groups} + ${groups} = ${index.length}: “6 of ${index.length} specs confirmed”`) && read(file).includes(`“${tested} of ${index.length - groups} with E2E”`), file);
+});
+
+test('one thing has one name: the list of rules is the constitution, and a question asks with the word of its answer', () => {
+  const site = read('docs', 'index.html');
+  for (const file of ['README.md', 'INSTALL.md', 'docs/index.html', 'lib/cli.mjs', 'lib/constitution.mjs', 'lib/dashboard.mjs', 'lib/review.mjs', 'lib/parse.mjs']) {
+    // The comments in the code are for developers.
+    const texts = read(...file.split('/')).replace(/^\s*\/\/.*$/gm, '');
+    assert.equal(texts.match(/project rules|your promises|newest rules|this repo\b|spec items?\b/i)?.[0], undefined, file);
+  }
+  // Both pages answer a question of the site with the same words.
+  const plain = (s) => s.replace(/<div class="scroll">[\s\S]*?<\/div>/g, '').replace(/\n\|.*$/gm, '').replace(/```\w*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/<button>[^<]*<\/button>/g, '').replace(/<[^>]+>|\*\*|`/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const answers = (text) => new Map([...text.matchAll(/<summary>([^<]+)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [m[1], plain(m[2])]));
+  const readme = answers(read('README.md'));
+  const questions = answers(site.split('id="questions"')[1]);
+  assert.ok(questions.size >= 5);
+  for (const [question, answer] of questions) assert.equal(readme.get(question), answer, question);
+  // The question says “the constitution”, like its answer, and not “a rule”.
+  for (const file of ['README.md', 'INSTALL.md']) assert.match(answers(read(file)).get('How do I change the constitution?') ?? '', /The constitution is the list of your rules\./, file);
 });
 
 test('the scene on the site is one still picture of the chat, the page and the spec', () => {
@@ -387,20 +419,30 @@ test('the title and the subtitle are the same on the site and in the docs', () =
 test('under the title the site shows the commands to install and to open the dashboard, with a tab per package manager', () => {
   const site = read('docs', 'index.html');
   const hero = site.split('<div class="hero">')[1].split('<section id="idea">')[0];
-  // The order: the title, the line on new and existing projects, the box with two commands: install, and open the dashboard.
+  // The order: the title, the line on new and existing projects, the box with three steps: install, start a new chat, and open the dashboard.
   const [title, sub, box, init, dashboard] = ['</h1>', 'class="sub"', 'class="get"', '@simplesdd/cli init', '@simplesdd/cli dashboard'].map((s) => hero.indexOf(s));
   assert.ok(title > 0 && title < sub && sub < box && box < init && init < dashboard);
   // Four tabs. Each one names its package manager and the start of its commands.
-  const tabs = [...hero.matchAll(/<button role="tab" id="pm-(\w+)" aria-controls="get" aria-selected="(\w+)"(?: tabindex="-1")? data-run="([^"]+)">(\w+)<\/button>/g)].map((m) => m.slice(1, 5));
+  const tabs = [...hero.matchAll(/<button role="tab" id="pm-(\w+)" aria-controls="get" aria-selected="(\w+)"(?: tabindex="-1")? data-run="([^"]+)">([^<]+)<\/button>/g)].map((m) => m.slice(1, 5));
   assert.deepEqual(tabs, [
     ['npm', 'true', 'npx', 'npm'],
     ['pnpm', 'false', 'pnpm dlx', 'pnpm'],
-    ['yarn', 'false', 'yarn dlx', 'yarn'],
+    ['yarn', 'false', 'yarn dlx', 'yarn 2+'],
     ['bun', 'false', 'bunx', 'bun'],
   ]);
   // Without a choice the page shows npm. A tab changes the start of both commands.
   assert.ok(hero.includes('<div id="get" role="tabpanel" aria-labelledby="pm-npm">'));
-  for (const [what, command] of [['Install in your project folder', 'init'], ['Open the dashboard', 'dashboard']]) assert.ok(hero.includes(`<div class="command"><p>${what}</p><code><span class="run">npx</span> @simplesdd/cli ${command}</code><button>Copy</button></div>`), command);
+  const steps = [...hero.matchAll(/<div class="command"><p>(\d)\. ([^<]+)<\/p>(?:<code><span class="run">npx<\/span> @simplesdd\/cli (\w+)<\/code><button>Copy<\/button>)?<\/div>/g)].map((m) => m.slice(1, 4));
+  assert.deepEqual(steps, [['1', 'Install in a terminal, in your project folder', 'init'], ['2', 'Start a new chat and vibe code as usual', undefined], ['3', 'Open the dashboard any time', 'dashboard']]);
+  // README.md and INSTALL.md give the same three steps. README.md has the line under the box too.
+  const readme = read('README.md');
+  for (const [n, what, command] of steps) assert.ok(readme.includes(`\n${n}\\. ${what}\n${command ? `\n\`\`\`sh\nnpx @simplesdd/cli ${command}\n\`\`\`\n` : ''}`), what);
+  const [, need] = hero.match(/<p class="need">([^<]+)<br>No Node\.js\? <a href="#chat">Install from chat<\/a>\.<\/p>/);
+  // The link leads to the question on the install from chat, on both pages.
+  assert.ok(site.includes('<p id="chat"><strong>Yes.</strong> Paste this prompt in chat.'));
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes('[Install from chat](#chat)') && read(file).includes('\n<details id="chat">\n<summary>Can I install SimpleSDD from chat, without Node.js?</summary>\n'), file);
+  assert.ok(readme.includes(`\n${need}<br>\nNo Node.js? [Install from chat](#chat).\n`), need);
+  for (const step of ['**1. Run this in a terminal, in your project folder.**', '**2. Start a new chat**', '**3. Open the dashboard any time.**']) assert.ok(read('INSTALL.md').includes(`\n${step} `), step);
   assert.match(site, /for \(const run of document\.querySelectorAll\('\.run'\)\) run\.textContent = tab\.dataset\.run;/);
   // A tab is no copy button.
   assert.ok(site.includes("document.querySelectorAll('main button:not([role=tab])')"));

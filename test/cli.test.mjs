@@ -179,7 +179,7 @@ test('check lists what is broken and exits with 1', async (t) => {
 test('check passes on the example and finds simplesdd/ from a subfolder', async () => {
   const r = await cli(path.join(repo, 'examples', 'invoice-app', 'simplesdd', 'specs'), 'check');
   assert.equal(r.code, 0);
-  assert.match(r.out, /no problems\. 8 features, 6 decisions, 7 rules, 1 architecture topic\./);
+  assert.match(r.out, /no problems\. 8 specs, 6 decisions, 7 rules, 1 architecture topic\./);
 });
 
 test('dashboard writes one page that loads nothing and escapes the Markdown', async (t) => {
@@ -306,7 +306,7 @@ test('check counts in the singular and reads a cell that is not a stamp without 
   const dir = await oneFeature(t, '2026-12-20 Fable 5.2 (high) | n/a | no | 3 scenarios, - | `-`');
   const r = await cli(dir, 'check');
   assert.equal(r.code, 0);
-  assert.match(r.out, /1 feature, 0 decisions, 0 rules, 0 architecture topics\./);
+  assert.match(r.out, /1 spec, 0 decisions, 0 rules, 0 architecture topics\./);
   assert.match(r.out, /`Simplify` is "n\/a"\. Write `-`/);
   assert.match(r.out, /`Review` is "no"\. Write `-`/);
   assert.match(r.out, /`E2E` should be/);
@@ -447,7 +447,7 @@ test('the dashboard of a new project says that there are no specs yet', async (t
   const dir = sandbox(t);
   await cli(dir, 'init');
   const html = render(load(dir));
-  assert.ok(html.includes('No specs yet. Ask your agent for a feature in chat, then open the dashboard again.'));
+  assert.ok(html.includes('No specs yet. Start a new chat and ask your agent for a feature. Then open the dashboard again.'));
   assert.doesNotMatch(html, /id="confirmed"|<article|data-key=/);
 });
 
@@ -653,7 +653,7 @@ test('Pet Store shows the spec group, its two spec items, a spec item that stand
   assert.equal(cards.length, 4);
   // The spec group is a title, the number of its spec items and a summary. It holds no details and no list.
   // Its title is a button that folds the list under the card.
-  assert.match(cards[0], /<button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Shopping for pet food<\/span><\/button>\s*<span class="count">2 spec items<\/span>\s*<span class="teaser">Shoppers can get the right food for their pet\.<\/span>/);
+  assert.match(cards[0], /<button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Shopping for pet food<\/span><\/button>\s*<span class="count">2 specs<\/span>\s*<span class="teaser">Shoppers can get the right food for their pet\.<\/span>/);
   assert.doesNotMatch(cards[0], /<details|<summary|<ul|<li/);
   assert.doesNotMatch(html, /Main idea/);
   // A spec item opens and shows the exact behaviour.
@@ -692,21 +692,21 @@ test('the top row counts the confirmed specs, the end-to-end tests and the model
   // A test and a model belong to a spec item. The spec group has none: three.
   assert.match(row(), /<i class="ring" style="--part:67%" aria-hidden="true"><\/i><span><b>2<\/b> of 3 with E2E<\/span>/);
   assert.match(row(), /<ul><li>Built by<\/li>/);
-  assert.deepEqual(models(), [['1 spec item', 'Fable 5.2', '33%'], ['1 spec item', 'Haiku 5.5', '33%'], ['1 spec item', 'Sonnet 5.5', '33%']]);
+  assert.deepEqual(models(), [['1 spec', 'Fable 5.2', '33%'], ['1 spec', 'Haiku 5.5', '33%'], ['1 spec', 'Sonnet 5.5', '33%']]);
   // The most used model comes first and gets the widest part of the bar.
   data.features[3].builtBy = { model: 'Sonnet 5.5', effort: 'low' };
-  assert.deepEqual(models(), [['2 spec items', 'Sonnet 5.5', '67%'], ['1 spec item', 'Fable 5.2', '33%']]);
+  assert.deepEqual(models(), [['2 specs', 'Sonnet 5.5', '67%'], ['1 spec', 'Fable 5.2', '33%']]);
   assert.deepEqual(bar(), ['2 var(--m1)', '1 var(--m2)']);
-  // A spec item with no record gets the last part. A name is text, never markup.
+  // A spec with no record gets the last part. A name is text, never markup.
   data.features[1].builtBy = null;
   data.features[2].builtBy = { model: '<i>x', effort: '?' };
-  assert.deepEqual(models(), [['1 spec item', '&lt;i&gt;x', '33%'], ['1 spec item', 'Sonnet 5.5', '33%'], ['1 spec item', 'Not recorded', '33%']]);
+  assert.deepEqual(models(), [['1 spec', '&lt;i&gt;x', '33%'], ['1 spec', 'Sonnet 5.5', '33%'], ['1 spec', 'Not recorded', '33%']]);
   assert.equal(bar().at(-1), '1 var(--line)');
   // Five models get a colour of their own. The rest is one part.
   for (let i = 1; i <= 7; i++) {
     data.features[i] = { ...data.features[2], title: `Spec ${i}`, builtBy: { model: `Model ${i}`, effort: 'low' }, e2eTest: '' };
   }
-  assert.deepEqual(models().map(([count, name]) => `${name}: ${count}`), [...[1, 2, 3, 4, 5].map((i) => `Model ${i}: 1 spec item`), 'Other: 2 spec items']);
+  assert.deepEqual(models().map(([count, name]) => `${name}: ${count}`), [...[1, 2, 3, 4, 5].map((i) => `Model ${i}: 1 spec`), 'Other: 2 specs']);
   assert.equal(bar().at(-1), '2 var(--m0)');
   assert.match(row(), /<b>0<\/b> of 7 with E2E/);
   // No model on record: no bar.
