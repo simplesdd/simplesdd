@@ -90,6 +90,19 @@ After the install, start a new chat in the same project and ask for a feature as
 <h2 align="center">Questions</h2>
 
 <details>
+<summary>Do I have to write the constitution, specs and architecture?</summary>
+
+**No.** Your agent writes the files. You only decide the rules.
+
+**Constitution:** your promises, like “Never show ads, and never sell a phone number.” Your agent asks before it breaks one. You can start with none. To get suggestions, type `simplesdd-constitution` in chat.
+
+**Specs:** what your product does, like “People find a friend by phone number.” Ask for something in chat. Your agent builds it and writes the spec.
+
+**Architecture:** what you cannot see on the screen: where the app runs, what is kept, who can get in and what it costs. Like “When the server stops, nobody can send a message.” Your agent adds to it as it works.
+
+</details>
+
+<details>
 <summary>Why not Spec Kit or OpenSpec?</summary>
 
 **They start with a spec.** The default feature workflows in Spec Kit and OpenSpec ask for a spec, a plan and a task list before the code.

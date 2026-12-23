@@ -185,6 +185,14 @@ test('the site and README.md say who writes the constitution, the specs and the 
   // The picture in README.md says the same to a screen reader.
   const alt = read('README.md').match(/<img src="docs\/readme\/files\.png" alt="([^"]+)">/)[1];
   for (const [, title, what, , who] of cards) assert.ok(alt.includes(`${title}: ${what[0].toLowerCase()}${what.slice(1)}. ${who}`), title);
+  // The first question explains the three files. Both pages give the same answer, with sentences from the example.
+  const question = '<summary>Do I have to write the constitution, specs and architecture?</summary>';
+  const answer = (s) => s.split(question)[1].split('</details>')[0].replace(/<[^>]+>|[*`]/g, '').replace(/\s+/g, ' ').trim();
+  assert.equal(answer(read('README.md')), answer(site));
+  for (const [i, file] of ['CONSTITUTION.md', 'specs/friends.md', 'ARCHITECTURE.md'].entries()) {
+    const example = [...answer(site).matchAll(/ike “([^”]+)”/g)][i][1];
+    assert.ok(read('examples', 'chat', 'simplesdd', ...file.split('/')).includes(example), `${file}: ${example}`);
+  }
   const fix = 'Something is wrong or missing? Say it in chat, and your agent corrects the file.';
   assert.ok(site.includes(`<p class="fix">${fix}</p>`) && read('README.md').includes(fix));
 });
