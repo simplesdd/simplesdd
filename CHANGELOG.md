@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.1.1 — 2026-12-23
 
 - **List and Map.** A switch above the specs shows the list or the map. It stands on the left, where you start to read, in place of the button Map in the corner.
 - **A spec on the map.** A click on a dot draws a frame around it and opens its spec beside it. Before, the spec opened at the bottom of the window. A curved line ends beside a title and no longer runs behind it.

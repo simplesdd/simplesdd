@@ -44,7 +44,7 @@ simplesdd/
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.1.0 is in this project.
+SimpleSDD 0.1.1 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -298,8 +298,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.1.0
-This project: simplesdd/WORKFLOW.md is version 0.1.0
+simplesdd 0.1.1
+This project: simplesdd/WORKFLOW.md is version 0.1.1
 ```
 
 </details>
