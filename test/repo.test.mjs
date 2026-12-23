@@ -114,6 +114,14 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   const site = read('docs', 'index.html');
   const used = [...site.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]);
   for (const file of used) assert.ok(fs.existsSync(path.join(repo, 'docs', file)), file);
+  // Each small screenshot is a link to the full one. A narrow screen may open a picture of its own.
+  const links = [...site.matchAll(/<li><a href="(shot-[^"]*\.png)"(?: data-narrow="([^"]*)")?><img src="([^"]*)"[^>]*>([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
+  assert.equal(links.length, 6);
+  for (const [, full, narrow, small, label, words] of links) {
+    assert.equal(full, small);
+    if (narrow) assert.ok(fs.existsSync(path.join(repo, 'docs', narrow)), narrow);
+    assert.ok(label.trim() && words.trim(), full);
+  }
   // The page reserves the real size of each picture.
   const shots = [...site.matchAll(/(?:src|srcset)="(shot-[^"]*\.png)" width="(\d+)" height="(\d+)"/g)];
   assert.ok(shots.length >= 6, `${shots.length} pictures`);
@@ -129,7 +137,7 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
 
 test('the site shows the scene, the pictures of the dashboard, the commands and the questions, in this order', () => {
   const site = read('docs', 'index.html');
-  const places = ['id="how"', 'class="compat"', 'id="screenshots"', 'id="commands"', 'id="questions"'].map((s) => site.indexOf(s));
+  const places = ['id="idea"', 'class="compat"', 'id="screenshots"', 'id="commands"', 'id="questions"'].map((s) => site.indexOf(s));
   assert.ok(places[0] > 0);
   assert.deepEqual(places, [...places].sort((a, b) => a - b));
   // Each link in the menu leads to a part of the page.
@@ -225,7 +233,7 @@ test('the docs say what confirmation gives you and what the dashboard shows', ()
 
 test('the scene on the site is one still picture of the chat, the page and the spec', () => {
   const site = read('docs', 'index.html');
-  const how = site.split('<figure class="flow" id="how">')[1].split('</figure>')[0];
+  const how = site.split('<figure class="flow">')[1].split('</figure>')[0];
   // Three windows: the chat, then an arrow, then the page and the spec in one group.
   assert.match(how, /<div class="demo" role="img" aria-label="[^"]+">\n<div class="win chat">[\s\S]*<i class="link">[\s\S]*<div class="out">\s*<div class="win page">[\s\S]*<div class="win dash">/);
   // Nothing moves, and the scene needs no script.
@@ -276,7 +284,7 @@ test('the site and the docs name the same AI coding agents', () => {
   const site = read('docs', 'index.html');
   // The line stands under the scene, in the middle of the page.
   assert.match(site, /\n\.compat\{[^}]*text-align:center\}\n/);
-  const [, lead, list] = site.match(/<\/figure>\n<div class="compat">\n<p>([^<]+)<\/p>\n<ul>(.+)<\/ul>\n<\/div>\n<section id="screenshots">/);
+  const [, lead, list] = site.match(/<\/figure>\n<div class="compat">\n<p>([^<]+)<\/p>\n<ul>(.+)<\/ul>\n<\/div>\n<\/section>\n<section id="screenshots">/);
   assert.equal(lead, 'Works with any AI coding agent');
   const names = [...list.matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]);
   assert.equal(names.pop(), 'and others');
@@ -295,8 +303,8 @@ test('the title and the subtitle are the same on the site and in the docs', () =
   assert.match(site, /h1 b\{font-weight:inherit;white-space:nowrap\}/);
   const title = `${head.replace(/<[^>]+>/g, '')} ${second}`;
   // The subtitle is three lines. The descriptions join them into three sentences.
-  // On the site the three lines stand around the scene as notes in handwriting. An arrow leads from each note to its thing.
-  const notes = site.match(/<figure class="flow" id="how">\n<ul class="intro">\n([\s\S]*?)\n<\/ul>\n<div class="demo"/)[1].split('\n');
+  // On the site the three lines stand around the scene as notes. An arrow leads from each note to its thing.
+  const notes = site.match(/<section id="idea">\n<h2>[^<]+<\/h2>\n<figure class="flow">\n<ul class="intro">\n([\s\S]*?)\n<\/ul>\n<div class="demo"/)[1].split('\n');
   assert.equal(notes.length, 3);
   for (const note of notes) assert.match(note, /^<li>[^<]+<br>[^<]+<svg class="pen" aria-hidden="true"><path [\s\S]+<\/svg><\/li>$/);
   const parts = notes.map((note) => note.replace(/<svg[\s\S]*<\/svg>|<[^>]+>/g, ''));
@@ -322,7 +330,7 @@ test('the title and the subtitle are the same on the site and in the docs', () =
 
 test('under the title the site shows the commands to install and to open the dashboard, with a tab per package manager', () => {
   const site = read('docs', 'index.html');
-  const hero = site.split('<div class="hero">')[1].split('<figure class="flow"')[0];
+  const hero = site.split('<div class="hero">')[1].split('<section id="idea">')[0];
   // The order: the title, the line on new and existing projects, the box with two commands: install, and open the dashboard.
   const [title, sub, box, init, dashboard] = ['</h1>', 'class="sub"', 'class="get"', '@simplesdd/cli init', '@simplesdd/cli dashboard'].map((s) => hero.indexOf(s));
   assert.ok(title > 0 && title < sub && sub < box && box < init && init < dashboard);
@@ -336,10 +344,10 @@ test('under the title the site shows the commands to install and to open the das
   ]);
   // Without a choice the page shows npm. A tab changes the start of both commands.
   assert.ok(hero.includes('<div id="get" role="tabpanel" aria-labelledby="pm-npm">'));
-  for (const command of ['init', 'dashboard']) assert.ok(hero.includes(`<div class="command"><code><span class="run">npx</span> @simplesdd/cli ${command}</code><button>Copy</button></div>`), command);
-  assert.match(site, /for \(const run of document\.querySelectorAll\('\.hero \.run'\)\) run\.textContent = tab\.dataset\.run;/);
+  for (const [what, command] of [['Install in your project folder', 'init'], ['Open the dashboard', 'dashboard']]) assert.ok(hero.includes(`<div class="command"><p>${what}</p><code><span class="run">npx</span> @simplesdd/cli ${command}</code><button>Copy</button></div>`), command);
+  assert.match(site, /for \(const run of document\.querySelectorAll\('\.run'\)\) run\.textContent = tab\.dataset\.run;/);
   // A tab is no copy button.
-  assert.ok(site.includes("document.querySelectorAll('button:not([role=tab])')"));
+  assert.ok(site.includes("document.querySelectorAll('main button:not([role=tab])')"));
   // The commands are the ones the docs give.
   assert.ok(read('README.md').includes('\nnpx @simplesdd/cli init\n'));
   assert.ok(read('README.md').includes('\nnpx @simplesdd/cli@latest update\n'));

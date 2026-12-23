@@ -57,7 +57,7 @@ Nothing was committed.
 <details>
 <summary>Install without Node.js</summary>
 
-The prompt copies the Markdown files. The dashboard needs Node.js 18 or newer.
+Copy this prompt and paste it into the chat with your agent. Only the dashboard needs Node.js 18 or newer.
 
 ```text
 Install SimpleSDD in this repo.
@@ -101,7 +101,7 @@ If your agent skips `AGENTS.md`, ask it to add this line to its project instruct
 | Set your rules | Chat: `simplesdd-constitution` | ✓ | ✓ |
 | Update SimpleSDD | Terminal: `npx @simplesdd/cli@latest update` | ✓ | ✓ |
 
-The commands need Node.js 18 or newer. SimpleSDD never commits.
+Run the commands in your project folder. They need Node.js 18 or newer. SimpleSDD never commits.
 
 ## Simple spec-driven development for vibe coders
 
