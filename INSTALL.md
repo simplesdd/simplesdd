@@ -106,7 +106,7 @@ For new and existing projects
 
 **The dashboard shows how many are confirmed.** To open it, ask in chat, “Open my SimpleSDD dashboard.”
 
-[![Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. A line under the tabs says that 2 visuals confirm 3 of these specs, one click each. One spec group holds three spec items. Two of them list what the agent chose, and each links to its visual.](docs/dashboard.png)](https://simplesdd.dev/dashboard.html)
+[![Example dashboard with generic names. The top row shows 2 of 4 specs confirmed, 2 of 3 spec items with an end-to-end test, and a bar of the AI models that built them. A line under the tabs says that 2 visuals confirm 3 of these specs, one click each. One spec group holds three spec items. Two of them list what the agent chose, and each links to its visual. A button at the right of the tabs shows the specs as a map.](docs/dashboard.png)](https://simplesdd.dev/dashboard.html)
 
 [Try the example dashboard →](https://simplesdd.dev/dashboard.html) · No sign-in
 
@@ -121,6 +121,8 @@ For new and existing projects
 **Under each spec item** you see which AI model built it and at which effort. **✓ E2E** means an end-to-end test covers it: a test that uses the product as a person would. **No E2E** means none does.
 
 **The tabs.** **Specs** shows what your product does. **Visuals** shows tables and pictures that explain several specs at once. **Architecture** shows what you cannot see in the product: where it runs, what is kept, who can get in and what it costs. **Constitution** shows the rules you set for your agent.
+
+**See the specs as a map.** Click **Map** above the list. Each spec is a dot: green is confirmed, gray is new, yellow has changed since you confirmed it. A question mark means that you cannot confirm it yet. Gray lines join a spec to its group, blue lines to the specs that it names. Point at a dot to see what belongs together. Click it to read the spec and confirm it there.
 
 **A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it, also the details that the visual leaves out. Your agent offers a visual when it helps. You can also ask: “Show me this as a table.” When one of its specs changes, the visual asks for a new confirmation and shows what changed.
 

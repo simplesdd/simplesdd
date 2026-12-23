@@ -69,7 +69,7 @@ test('the name is never written with a hyphen', () => {
 });
 
 test('the user confirms a spec: no file says approve', () => {
-  const files = ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'AGENTS.md', 'package.json', 'simplesdd/WORKFLOW.md', 'simplesdd/visuals/README.md', 'lib/dashboard.mjs', 'lib/cli.mjs',
+  const files = ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'AGENTS.md', 'package.json', 'simplesdd/WORKFLOW.md', 'simplesdd/visuals/README.md', 'lib/dashboard.mjs', 'lib/map.mjs', 'lib/cli.mjs',
     'docs/index.html', 'docs/dashboard.html', 'docs/daily.svg', 'docs/daily-mobile.svg', 'skills/simplesdd-init/SKILL.md'];
   for (const file of files) {
     // AGENTS.md names the word once, in the rule that forbids it.
@@ -183,6 +183,7 @@ test('the docs say what confirmation gives you and what the dashboard shows', ()
       '**A spec group is on top.** One sentence says what its spec items are for.',
       '**Chosen by the agent** lists what your agent decided and you did not ask for. To change one, say so in chat.',
       '**Under each spec item** you see which AI model built it and at which effort.',
+      '**See the specs as a map.** Click **Map** above the list. Each spec is a dot: green is confirmed, gray is new, yellow has changed since you confirmed it.',
       '**A visual is the quickest to confirm.** One table, picture or animation shows what several specs say, like who can do what. One click confirms it and every spec listed under it, also the details that the visual leaves out.',
     ]) assert.ok(text.includes(words), `${file}: ${words}`);
     // The three notes that stood under the diagram are gone.

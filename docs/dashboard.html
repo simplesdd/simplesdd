@@ -6,8 +6,8 @@
 <title>Sample project · SimpleSDD</title>
 <style>
 html{scrollbar-gutter:stable}
-:root{color-scheme:light;--bg:#f6f8f8;--card:white;--ink:#132e32;--muted:#55666d;--line:#dce4e5;--guide:#c7d4d7;--good:#087354;--mint:#e2f5ee;--brand:#3353c5;--amber:#914407;--tick:#687078;--disc:#edf0f1;--m1:#3f5fd0;--m2:#8b5cf6;--m3:#d97706;--m4:#d6457a;--m5:#0e9aa7;--m0:#8a979b}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101819;--card:#192526;--ink:#edf8f7;--muted:#aec2c3;--line:#344546;--guide:#456061;--good:#79e3bc;--mint:#153f35;--brand:#a7bcff;--amber:#fed192;--tick:#bcc0c3;--disc:#303839;--m1:#8fa6ff;--m2:#b79bff;--m3:#f2a93b;--m4:#f07aa5;--m5:#4fc7d3;--m0:#6f8083}}
+:root{color-scheme:light;--bg:#f6f8f8;--card:white;--ink:#132e32;--muted:#55666d;--line:#dce4e5;--guide:#c7d4d7;--good:#087354;--mint:#e2f5ee;--brand:#3353c5;--amber:#914407;--tick:#687078;--disc:#edf0f1;--sun:#ffdf8e;--m1:#3f5fd0;--m2:#8b5cf6;--m3:#d97706;--m4:#d6457a;--m5:#0e9aa7;--m0:#8a979b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101819;--card:#192526;--ink:#edf8f7;--muted:#aec2c3;--line:#344546;--guide:#456061;--good:#79e3bc;--mint:#153f35;--brand:#a7bcff;--amber:#fed192;--tick:#bcc0c3;--disc:#303839;--sun:#6b5320;--m1:#8fa6ff;--m2:#b79bff;--m3:#f2a93b;--m4:#f07aa5;--m5:#4fc7d3;--m0:#6f8083}}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
 main{max-width:980px;padding:27px 32px;margin:auto}
@@ -54,7 +54,7 @@ main:has(#tab-constitution[aria-selected=true]) #rules-notice{display:none}
 .topics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 .again{display:none}
 .new .who{color:var(--muted);font-size:12px;font-weight:500}
-.changed{border-color:var(--amber);background:#fff8dc}
+.changed,#peek:has(.changed){border-color:var(--amber);background:#fff8dc}
 .changed>button .tick{display:none}
 .changed>button .again{display:block}
 .changed>button svg{color:var(--amber);fill:transparent;opacity:1}
@@ -70,7 +70,7 @@ main:has(#tab-constitution[aria-selected=true]) #rules-notice{display:none}
 .removed button{font:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:5px 12px}
 .jump{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:12px 0 0}
 .jump a{color:var(--brand)}
-@media(prefers-color-scheme:dark){.changed{background:#332c19}.diff del,.was{background:#5b2b30;color:#ffd9de}}
+@media(prefers-color-scheme:dark){.changed,#peek:has(.changed){background:#332c19}.diff del,.was{background:#5b2b30;color:#ffd9de}}
 .tree{list-style:none;padding:0;margin:0;--step:42px}
 .tree li{position:relative;padding-top:12px}
 .tree .tree{padding-left:var(--step)}
@@ -141,11 +141,59 @@ figcaption{min-height:1.5em;margin:10px 0}
 .explains{list-style:none;display:flex;flex-wrap:wrap;gap:7px 18px;margin:0;padding:0;font-size:15px}
 .explains li{display:flex;align-items:center;gap:7px}
 .explains a{display:flex;align-items:center;gap:7px;color:var(--brand);text-decoration:none}
-.explains svg{flex:none;width:20px;height:20px;fill:var(--disc);color:var(--tick)}
-.explains .ok svg{fill:var(--good);color:var(--card)}
+.explains svg,#map a svg{flex:none;width:20px;height:20px;fill:var(--disc);color:var(--tick)}
+.explains .ok svg,#map .ok svg{fill:var(--good);color:var(--card)}
 .explains .stale svg{fill:none;color:var(--amber)}
-.explains .stale .tick{display:none}
-.explains .stale .again{display:block}
+.explains .stale .tick,#map .stale .tick{display:none}
+.explains .stale .again,#map .stale .again{display:block}
+#view{position:relative;top:-5px;display:block;height:32px;margin:-36px 0 0 auto;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--brand);font:600 14px system-ui}
+#view:hover{background:var(--disc)}
+#view span{display:flex;align-items:center;gap:7px}
+main:has(#map[hidden]) #view span:last-child,main:has(#map:not([hidden])) #view span:first-child,main:not(:has(#tab-specs[aria-selected=true])) #view{display:none}
+#specs:has(#map:not([hidden])) :is(#quicker,.jump){display:none}
+#map{position:relative;z-index:0;margin:0 calc(50% - min(50vw - 24px,780px))}
+#map .groups{columns:390px;column-gap:0;max-width:calc(var(--groups)*430px);margin:auto;padding-top:24px}
+#map .loose{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px;max-width:916px;margin:auto;padding:46px 0 12px}
+#map>svg{position:absolute;z-index:-1;inset:0;width:100%;height:100%;fill:none;stroke:var(--guide);stroke-width:1.5}
+#map .see{stroke:var(--brand);opacity:.4}
+#map>svg .near{stroke-width:2;opacity:1}
+#map.on a:not(.near) svg{opacity:.3}
+#map.on>svg path:not(.near){opacity:.12}
+#map.on a:not(.near) i{color:color-mix(in srgb,currentColor 35%,var(--bg))}
+@media(prefers-reduced-motion:no-preference){#map a svg,#map>svg path,#map i{transition:opacity .2s .12s,color .2s .12s}}
+@media print{#map>svg,#peek{display:none}}
+@media(max-width:828px){#map .see:not(.near){display:none}}
+#map a{display:flex;align-items:center;gap:5px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.4;text-wrap:balance;pointer-events:auto}
+#map a>span{max-width:108px}
+#map i{padding-bottom:2px;font-style:normal;background:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#map a svg{position:relative;z-index:1;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--guide)}
+#map .ok svg,#map .stale svg{box-shadow:none}
+#map .stale svg{fill:var(--sun);color:var(--amber)}
+#map .stale,#map .ask{color:var(--amber)}
+#map .alone,#map .group{flex-direction:column;gap:2px;text-align:center}
+#map .group{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;font-size:15px;font-weight:660;pointer-events:none}
+#map .group>*{grid-row:3;pointer-events:auto}
+#map .group i{padding:0 4px 2px}
+#map .group svg{grid-row:2;width:28px;height:28px}
+#map a:hover i{color:var(--brand)}
+#map a:focus-visible{outline:0}
+#map .open svg,#map a:focus-visible svg{outline:2px solid var(--brand);outline-offset:2px}
+.round{break-inside:avoid;margin-bottom:34px;display:grid;grid-template-columns:1fr 1fr;align-items:center;--r:62px}
+.round .group{grid-area:1/1/2/3;justify-self:center}
+.round ul{grid-area:1/1;list-style:none;margin:0;padding:0;pointer-events:none}
+.round ul:last-child{grid-area:1/2}
+.round li{display:flex;align-items:center;justify-content:end;min-height:38px;padding-right:calc(var(--r)*var(--out))}
+.round ul:not(:has(li:nth-child(4))) li{min-height:50px}
+.round ul:last-child li{justify-content:start;padding:0 0 0 calc(var(--r)*var(--out))}
+.round ul:not(:last-child) a{flex-direction:row-reverse;text-align:right}
+#peek{inset:auto 0 12px;width:min(100vw - 24px,916px);max-height:48vh;padding:0;border:0;border-radius:16px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;background:var(--card);color:inherit;box-shadow:0 8px 34px #0b1e2350}
+#peek article{border-color:transparent}
+#peek article>button{right:50px}
+#peek .spec>summary,#peek .head{padding-right:152px}
+#peek .fold{pointer-events:none;visibility:hidden}
+#peek .title{visibility:visible}
+#peek .close{position:sticky;z-index:1;top:11px;float:right;width:36px;height:36px;margin:0 9px -36px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font:400 25px/1 system-ui}
+#peek .close:hover{background:var(--disc);color:var(--ink)}
 .visual .files b{color:var(--ink);font-weight:600}
 .visual .files ul{margin:2px 0 8px;padding-left:19px}
 .visual .diff{margin:14px 0 0}
@@ -179,6 +227,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   .body,aside{margin:0 14px 14px 30px}.body{padding-left:9px}
   .visual{padding:0 14px 14px}.visual>button{right:7px}.visual .head{padding:13px 62px 24px 0}.visual .title{margin-right:0}
   figure{padding:8px}
+  #map{margin:0 -8px}.round{--r:56px}#map .group{font-size:14px}#peek .spec>summary,#peek .head{padding-right:15px}#peek article>button{right:42px}#peek .title{margin-right:92px}#peek .close{top:8px;margin-right:4px}#view svg{display:none}#view{padding:0 9px;font-size:13px}
   .table th,.table td{padding:7px 8px;font-size:14px}
   article>button{right:7px;top:5px;flex-direction:column-reverse;gap:0;min-width:44px;min-height:44px;font-size:12px}
   article>button svg{width:34px;height:34px}
@@ -199,10 +248,30 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   <button role="tab" id="tab-architecture" aria-controls="architecture" aria-selected="false" tabindex="-1">Architecture</button>
   <button role="tab" id="tab-constitution" aria-controls="constitution" aria-selected="false" tabindex="-1">Constitution</button>
 </div>
+<button id="view"><span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.4 4.3l7.8 2.4-5.4 5.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.4" cy="4.3" r="2.6"/><circle cx="12.2" cy="6.7" r="2"/><circle cx="6.8" cy="12.2" r="2"/></g></svg>Map</span><span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>List</span></button>
 <button id="rules-notice" hidden>Project rules changed · Review the changes</button>
 <section id="specs" role="tabpanel" aria-labelledby="tab-specs">
 <p class="guide" id="quicker"><a href="#visuals">2 visuals</a> confirm 3 of these specs, one click each</p>
 <div id="review-specs"></div>
+<div id="map" hidden><svg aria-hidden="true"></svg><div class="groups" style="--groups:1"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Spec group</i></span></a><ul><li style="--out:0.97"><a id="dot-s-1" href="#s-1" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Spec item A</i></span></a></li><li style="--out:0.97"><a id="dot-s-2" href="#s-2" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Spec item B</i></span></a></li></ul><ul><li style="--out:1.00"><a id="dot-s-3" href="#s-3" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Spec item C</i></span></a></li></ul></div></div></div>
+<div id="peek" popover><button class="close" popovertarget="peek" popovertargetaction="hide" aria-label="Close">×</button></div>
+<div id="list">
 <ul class="tree"><li><article id="s-0" data-revision="737c626aa4f4f3686812696841f507e64c52b4cd24be806ec8a94b8994ddd73e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;spec-group&quot;,&quot;title&quot;:&quot;Spec group&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Spec group description&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
     <div class="head">
         <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Spec group</span></button><span class="count">3 spec items</span>
@@ -278,6 +347,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li></ul></li></ul>
+</div>
 </section>
 <section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden="until-found">
 <p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 1</p>
@@ -667,6 +737,11 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       const { id, card, text, revision, button, entry, changed, confirmed, explains } = item;
       card.classList.toggle('changed', changed);
       card.classList.toggle('new', !changed && !confirmed);
+      // The dot of the spec on the map.
+      const dot = byId('dot-' + card.id);
+      dot?.classList.toggle('ok', confirmed);
+      dot?.classList.toggle('stale', changed);
+      dot?.setAttribute('aria-label', text.title + ' · ' + (confirmed ? 'Confirmed' : changed ? 'Changed' : button ? 'New' : 'Not ready'));
       for (const old of card.querySelectorAll('.diff,.was')) old.remove();
       for (const mark of card.querySelectorAll('[data-card]')) {
         const other = explains.find(o => o.card.id === mark.dataset.card);
@@ -748,6 +823,118 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     paint();
   });
 })(true);
+const peek = (function map() {
+  const byId = id => document.getElementById(id);
+  const cloud = byId('map');
+  const view = byId('view');
+  const panel = byId('peek');
+  if (!cloud?.querySelectorAll) return () => false;
+  const dots = [...cloud.querySelectorAll('a')];
+  const lines = [];
+  let chosen = null;
+  let home = null;
+
+  function join(a, b, kind, bent) {
+    if (!a || !b || a === b || lines.some(({ ends }) => ends.includes(a) && ends.includes(b))) return;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('class', kind);
+    cloud.firstElementChild.append(path);
+    lines.push({ ends: [a, b], path, bent });
+  }
+  // Inside a circle the lines are straight. A "(see Title)" line bends, to get around the dots of other specs.
+  for (const dot of dots) join(byId('dot-' + dot.dataset.group), dot, 'tie', dot.matches('.group'));
+  for (const link of document.querySelectorAll('#list .see')) join(byId('dot-' + link.closest('article').id), byId('dot-' + link.hash.slice(1)), 'see', true);
+  function draw() {
+    const { x, y } = cloud.getBoundingClientRect();
+    const middle = new Map(dots.map(dot => {
+      const box = dot.firstElementChild.getBoundingClientRect();
+      return [dot, [box.x + box.width / 2 - x, box.y + box.height / 2 - y]];
+    }));
+    for (const { ends, path, bent } of lines) {
+      const [[ax, ay], [bx, by]] = ends.map(dot => middle.get(dot)).sort((a, b) => a[0] - b[0]);
+      const others = dots.filter(dot => bent && !ends.includes(dot)).map(dot => middle.get(dot));
+      const bend = bent ? Math.min(.2, 80 / Math.hypot(bx - ax, by - ay)) : 0;
+      // Of a few curves inside the map, the one that passes the fewest dots of other specs.
+      const passed = ([cx, cy]) => others.filter(([ox, oy]) => {
+        for (let t = 0; t < 1; t += .025) {
+          if (Math.hypot((1 - t) ** 2 * ax + 2 * t * (1 - t) * cx + t * t * bx - ox, (1 - t) ** 2 * ay + 2 * t * (1 - t) * cy + t * t * by - oy) < 18) return true;
+        }
+      }).length;
+      const [[, best]] = [1, -1, .4, -.4, 1.7, -1.7, 2.6, -2.6].map(side => [(ax + bx) / 2 + (by - ay) * bend * side, (ay + by) / 2 - (bx - ax) * bend * side])
+        .filter(([, cy]) => ay + 2 * cy + by >= 0).map(curve => [passed(curve), curve]).sort((a, b) => a[0] - b[0]);
+      path.setAttribute('d', `M${ax} ${ay}Q${best} ${bx} ${by}`);
+    }
+  }
+  new ResizeObserver(draw).observe(cloud);
+
+  // The spec under the mouse and its relations stay strong, the rest fades. An open card alone fades nothing.
+  function light(dot) {
+    const at = dot ?? chosen;
+    const near = new Set([at]);
+    for (const { ends, path } of lines) {
+      path.classList.toggle('near', ends.includes(at));
+      if (ends.includes(at)) ends.forEach(end => near.add(end));
+    }
+    for (const other of dots) {
+      other.classList.toggle('near', near.has(other));
+      other.classList.toggle('open', other === chosen);
+    }
+    cloud.classList.toggle('on', !!dot && dot !== chosen);
+  }
+  cloud.onmouseover = event => light(event.target.closest('a'));
+  cloud.onmouseleave = () => light();
+  cloud.addEventListener('focusin', ({ target }) => { if (target.matches(':focus-visible')) light(target); });
+  cloud.addEventListener('focusout', () => light());
+
+  // The real card moves into the panel, with its button and its links, and later back to its place in the list.
+  function back() {
+    if (home) home.prepend(panel.lastElementChild);
+    home = chosen = null;
+    panel.style.minHeight = '';
+  }
+  function peek(card) {
+    const dot = !cloud.hidden && card && byId('dot-' + card.id);
+    if (dot && dot === chosen) return true;
+    back();
+    chosen = dot || null;
+    if (dot) {
+      home = card.parentElement;
+      panel.append(card);
+      // Esc leads back to the dot.
+      dot.focus({ preventScroll: true });
+      panel.showPopover?.({ source: dot });
+      panel.scrollTop = 0;
+      // The list of changes goes away with the click on Confirm. The card keeps its height, so the button stays under the mouse.
+      panel.style.minHeight = `min(48vh, ${panel.offsetHeight}px)`;
+      // When the card opens, it does not cover its dot.
+      cloud.style.marginBottom = panel.offsetHeight + 'px';
+      dot.style.scrollMargin = `20px 0 ${panel.offsetHeight + 32}px`;
+      dot.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    } else panel.hidePopover?.();
+    light();
+    return !!dot;
+  }
+  // A click beside the card, Esc and the close button all end here.
+  panel.addEventListener('toggle', ({ newState }) => {
+    if (newState !== 'closed' || !chosen) return;
+    if (panel.contains(byId(location.hash.slice(1)))) history.replaceState(null, '', '#specs');
+    peek();
+  });
+
+  function turn(on) {
+    peek();
+    cloud.hidden = !on;
+    cloud.style.marginBottom = '';
+    byId('list').hidden = on;
+  }
+  // The browser remembers the view.
+  view.onclick = () => {
+    turn(cloud.hidden);
+    try { localStorage.setItem('simplesdd:view', cloud.hidden ? 'list' : 'map'); } catch {}
+  };
+  try { turn(localStorage.getItem('simplesdd:view') === 'map'); } catch {}
+  return peek;
+})();
 for (const button of document.querySelectorAll('.command button')) {
   button.onclick = async () => {
     const code = button.previousElementSibling;
@@ -836,17 +1023,20 @@ window.addEventListener('beforematch', ({ target }) => {
 function reveal() {
   const target = document.getElementById(location.hash.slice(1));
   const tab = tabs.find(t => t.getAttribute('aria-controls') === target?.id);
-  if (tab) return show(tab);
+  if (tab) return peek(), show(tab);
   const card = target?.closest('article');
-  if (!card) return;
+  if (!card) return peek();
   const panel = { s: 'specs', a: 'architecture', v: 'visuals' }[card.id[0]];
   show(tabs.find(t => t.getAttribute('aria-controls') === panel));
+  // On the map the card opens there, and its details stay as they were.
+  const shown = peek(card);
+  const spec = target === card ? !shown && card.querySelector('.spec') : target.closest('.body')?.parentElement;
+  if (spec) spec.open = true;
+  if (shown) return;
   // A spec item in a folded group: open every group above it.
   for (const list of document.querySelectorAll('.tree[hidden]')) {
     if (list.contains(target)) fold(document.querySelector('[aria-controls="' + list.id + '"]'), true);
   }
-  const spec = target === card ? card.querySelector('.spec') : target.closest('.body')?.parentElement;
-  if (spec) spec.open = true;
   target.scrollIntoView({block: target === card ? 'start' : 'center'});
 }
 window.addEventListener('hashchange', reveal);

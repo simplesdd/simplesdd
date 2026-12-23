@@ -86,6 +86,21 @@ test('only the reader can set or replace the local copy of the project rules', (
   assert.equal(storage.size, 0);
 });
 
+test('a dot on the map has the state of its card', () => {
+  const storage = new Map();
+  const data = plain();
+  const page = openPage(storage, data);
+  const state = ({ panels }) => [0, 1, 2, 3].map((i) => panels.get(`dot-s-${i}`)).map(({ classList: { ok, stale }, attrs }) => [ok, stale, attrs['aria-label'].split(' · ')[1]]);
+  assert.deepEqual(state(page)[1], [false, false, 'New']);
+  page.cards[1].button.onclick();
+  page.cards[2].button.onclick();
+  assert.deepEqual(state(page), [[false, false, 'New'], [true, false, 'Confirmed'], [true, false, 'Confirmed'], [false, false, 'New']]);
+  page.cards[1].button.onclick();
+  data.features[2].summary = ['Pickup takes 48 hours.'];
+  Object.assign(data.features[3], { question: true, questions: ['Who gets the message?'] });
+  assert.deepEqual(state(openPage(storage, data)), [[false, false, 'New'], [false, false, 'New'], [false, true, 'Changed'], [false, false, 'Not ready']]);
+});
+
 test('changing, reverting or removing a confirmed spec keeps the last text for review', () => {
   const storage = new Map();
   const data = plain();
