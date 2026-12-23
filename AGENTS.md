@@ -10,10 +10,11 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 | `bin/`, `lib/` | The `simplesdd` command: `init`, `dashboard`, `constitution`, `check`, `update`, `version`. Plain Node.js, no dependencies. |
 | `test/` | Tests for the command, and for the rules of this file. Run `npm test`. |
 | `README.md`, `INSTALL.md`, `CHANGELOG.md` | The docs. |
-| `docs/` | The website simplesdd.dev, served by GitHub Pages. One hand-written `index.html`. |
+| `docs/` | The website simplesdd.dev, served by Azure Static Web Apps. One hand-written `index.html`. |
 | `examples/` | Filled-in `simplesdd/` folders. The example dashboard and the pictures on the site show `examples/chat/`, an app that everybody knows. The docs tell the story of `examples/pet-store/`. `examples/sample/` has generic texts that name what they are: the tests use it. |
 | `skills/` | Optional Agent Skills. |
 | `.github/workflows/publish.yml` | Runs the tests after every push to `main`. Publishes to npm when `package.json` has a version that npm does not have. npm trusts this file by its name: do not rename it. |
+| `.github/workflows/website.yml` | Runs the tests after every push to `main`, then puts `docs/` on simplesdd.dev. Azure trusts the `main` branch of this repo, so no key is stored. The site is `swa-simplesdd` in the resource group `rg-simplesdd`, on the Free plan. |
 
 ## Change these together
 

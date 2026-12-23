@@ -1,0 +1,42 @@
+# Puts the folder docs/ on https://simplesdd.dev after every push to main, when the tests pass.
+# No password and no key is stored here: Azure trusts the main branch of this repo.
+# The three AZURE_ values only name the account. They are secrets so that the public logs hide them.
+name: Website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: website
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Ask Azure for the key of the site
+        id: site
+        run: |
+          key="$(az staticwebapp secrets list --name swa-simplesdd --resource-group rg-simplesdd --query properties.apiKey --output tsv)"
+          test -n "$key"
+          echo "::add-mask::$key"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Upload docs/
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.site.outputs.key }}
+          action: upload
+          app_location: docs
+          skip_app_build: true
+          skip_api_build: true

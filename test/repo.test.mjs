@@ -79,6 +79,16 @@ test('the package has the name that the docs use, and a new version goes to npm 
   }
 });
 
+test('a push to main puts docs/ on the website, only after the tests and with no stored key', () => {
+  const job = read('.github', 'workflows', 'website.yml');
+  assert.match(job, /branches: \[main\]/);
+  assert.match(job, /app_location: docs\n/);
+  assert.match(job, /id-token: write/);
+  assert.ok(job.indexOf('run: npm test') > 0 && job.indexOf('run: npm test') < job.indexOf('static-web-apps-deploy'));
+  // The only secrets are the names of the Azure account.
+  assert.deepEqual([...job.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]), ['AZURE_CLIENT_ID', 'AZURE_TENANT_ID', 'AZURE_SUBSCRIPTION_ID']);
+});
+
 test('the name is never written with a hyphen', () => {
   const bad = /Simple-SDD|simple-sdd/;
   for (const file of ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'AGENTS.md', 'docs/index.html', 'simplesdd/WORKFLOW.md']) {
