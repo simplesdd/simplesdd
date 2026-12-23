@@ -41,7 +41,7 @@ For new and existing projects
 <details>
 <summary>How do I refresh the dashboard?</summary>
 
-Ask in chat again, “Open my SimpleSDD dashboard.” Your agent runs `npx simplesdd dashboard`. You can also run it in your project folder.
+Ask in chat again, “Open my SimpleSDD dashboard.” Your agent runs `npx @simplesdd/cli dashboard`. You can also run it in your project folder.
 
 This browser saves the last text you confirmed for this page. Clearing browser data can remove confirmations and saved text. Confirming an item leaves the repo untouched.
 
@@ -95,7 +95,7 @@ The optional ID lets the dashboard follow a spec through a rename. The agent kee
 
 **With your agent.** Type `simplesdd-constitution` in the project chat. Your agent shows the exact wording before and after each proposed change. Pick changes by number, ask for a revision or say “none”.
 
-**In a terminal.** Run `npx simplesdd constitution` in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type `yes` to save.
+**In a terminal.** Run `npx @simplesdd/cli constitution` in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type `yes` to save.
 
 **You decide.** Your constitution starts empty. A good rule is a promise that holds in the whole product, whatever you build next: “Never sell more bags than the store has in stock.” Keep each rule short. There is no limit on the number of rules.
 
@@ -139,7 +139,7 @@ An architecture topic has the same format as a spec: a `##` title, an optional I
 
 | | SimpleSDD 0.1 | Spec Kit 1.5 | OpenSpec 2.4 |
 | :--- | :--- | :--- | :--- |
-| Install | `npx simplesdd init`, or paste one prompt | A Python CLI, then `specify init` | A CLI, then `openspec init` |
+| Install | `npx @simplesdd/cli init`, or paste one prompt | A Python CLI, then `specify init` | A CLI, then `openspec init` |
 | You need | An AI agent. Node.js 18+ for the command | Python 3.11+ and uv, pipx or pip | The install script, or Node.js 22.20+ with npm |
 | Commands to learn | Plain words work | 9 commands. The short path uses 5. One terminal command can run 4 of them in order | Plain words work. 7 skills by default, 13 in all |
 | One feature is | One block in the file of its spec group, or in its own file | A feature folder. The `lean` preset uses 3 files | A change folder with a proposal, design, tasks and spec changes. The agent archives it after updating the specs |
@@ -149,7 +149,7 @@ An architecture topic has the same format as a spec: a `##` title, an optional I
 | Project rules | You choose the rules. Your agent can draft them | A constitution with principles, sections and governance | `context` and `rules` in `config.yaml` |
 | Remembers rejected options | Yes, for the whole project | Inside one feature folder | Inside one change folder |
 | Dashboard | A local page. It comes with the install | Not built into the standard workflow | `openspec view` in the terminal |
-| Format checks | `npx simplesdd check` | Scripts check required files. The agent checks the content. | `openspec validate` |
+| Format checks | `npx @simplesdd/cli check` | Scripts check required files. The agent checks the content. | `openspec validate` |
 | Agents | Any that reads `AGENTS.md` or its own instruction file | 41 named agents, plus `generic` for other agents | 45 named tools in the support table, plus `agents` for other tools |
 
 Checked on 2026-12-22 against [Spec Kit](https://github.com/github/spec-kit) 1.5.1 and [OpenSpec](https://github.com/Fission-AI/OpenSpec) 2.4.2. Something wrong or out of date? Open a pull request.
@@ -163,7 +163,7 @@ Works with any AI coding agent: **Claude Code, Codex, Cursor, GitHub Copilot, Ge
 With Node.js 18 or newer, run this in your project folder or ask your agent to run it.
 
 ```sh
-npx simplesdd init
+npx @simplesdd/cli init
 ```
 
 Start a new chat in the same project and ask for a feature as usual.
@@ -221,10 +221,10 @@ Install SimpleSDD in this repo.
 ## Update or remove
 
 <details>
-<summary>Update · npx simplesdd@latest update</summary>
+<summary>Update · npx @simplesdd/cli@latest update</summary>
 
 ```sh
-npx simplesdd@latest update
+npx @simplesdd/cli@latest update
 ```
 
 **Replaces** `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`, including local edits. Keep your rules in `CONSTITUTION.md`.

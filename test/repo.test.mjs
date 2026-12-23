@@ -61,6 +61,24 @@ test('the package has no dependencies', () => {
   assert.equal(pkg.devDependencies, undefined);
 });
 
+test('the package has the name that the docs use, and a new version goes to npm only after the tests', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.name, '@simplesdd/cli');
+  assert.deepEqual(Object.keys(pkg.bin), ['simplesdd']);
+  assert.equal(pkg.publishConfig.access, 'public');
+  // npm compares this address with the GitHub repo that publishes.
+  assert.equal(pkg.repository.url, 'git+https://github.com/simplesdd/simplesdd.git');
+  const job = read('.github', 'workflows', 'publish.yml');
+  assert.ok(job.indexOf('run: npm test') > 0 && job.indexOf('run: npm test') < job.indexOf('|| npm publish'));
+  assert.match(job, /branches: \[main\]/);
+  assert.match(job, /id-token: write/);
+  assert.doesNotMatch(job, /secrets\./);
+  // `npx simplesdd` is not our package.
+  for (const file of ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'docs/index.html', 'docs/dashboard.html', 'simplesdd/WORKFLOW.md', 'simplesdd/visuals/README.md', 'skills/simplesdd-init/SKILL.md', 'lib/cli.mjs', 'lib/constitution.mjs', 'lib/dashboard.mjs', 'lib/parse.mjs']) {
+    assert.doesNotMatch(read(...file.split('/')).replace(/<[^>]+>/g, ''), /(npx|dlx|bunx) simplesdd/, file);
+  }
+});
+
 test('the name is never written with a hyphen', () => {
   const bad = /Simple-SDD|simple-sdd/;
   for (const file of ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'AGENTS.md', 'docs/index.html', 'simplesdd/WORKFLOW.md']) {
@@ -113,7 +131,7 @@ test('the site shows the diagram first and the dashboard second', () => {
 });
 
 test('one install covers the dashboard: the agent opens it on request', () => {
-  assert.match(read('simplesdd', 'WORKFLOW.md'), /\*\*Open the dashboard on request\.\*\* .*`npx simplesdd dashboard`/);
+  assert.match(read('simplesdd', 'WORKFLOW.md'), /\*\*Open the dashboard on request\.\*\* .*`npx @simplesdd\/cli dashboard`/);
   for (const file of ['README.md', 'INSTALL.md', path.join('docs', 'index.html')]) {
     assert.ok(read(file).includes('The dashboard comes with it. There is nothing more to install.'), file);
     assert.ok(read(file).includes('“Open my SimpleSDD dashboard.”'), file);
@@ -459,14 +477,14 @@ test('under the title the site shows the install command with a tab per package 
     ['bun', 'false', 'bunx', 'bun'],
   ]);
   // Without a choice the page shows npm. A tab changes the start of both commands.
-  assert.ok(hero.includes('<div class="command" id="get" role="tabpanel" aria-labelledby="pm-npm"><code><span class="run">npx</span> simplesdd init</code><button>Copy</button></div>'));
-  assert.ok(hero.includes('<p class="update">Update: <span><code><span class="run">npx</span> simplesdd@latest update</code><button>Copy</button></span></p>'));
+  assert.ok(hero.includes('<div class="command" id="get" role="tabpanel" aria-labelledby="pm-npm"><code><span class="run">npx</span> @simplesdd/cli init</code><button>Copy</button></div>'));
+  assert.ok(hero.includes('<p class="update">Update: <span><code><span class="run">npx</span> @simplesdd/cli@latest update</code><button>Copy</button></span></p>'));
   assert.match(site, /for \(const run of document\.querySelectorAll\('\.hero \.run'\)\) run\.textContent = tab\.dataset\.run;/);
   // A tab is no copy button.
   assert.ok(site.includes("document.querySelectorAll('button:not(.toggle, [role=tab])')"));
   // The commands are the ones the docs give.
-  assert.ok(read('README.md').includes('\nnpx simplesdd init\n'));
-  assert.ok(read('README.md').includes('\nnpx simplesdd@latest update\n'));
+  assert.ok(read('README.md').includes('\nnpx @simplesdd/cli init\n'));
+  assert.ok(read('README.md').includes('\nnpx @simplesdd/cli@latest update\n'));
 });
 
 test('the workflow and the guide for visuals say when to offer one, how to write it and how to keep it true', () => {

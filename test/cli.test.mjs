@@ -55,7 +55,7 @@ test('init stops when simplesdd/ is already there', async (t) => {
 test('constitution finds the project from a nested directory and never accepts a scripted yes', async (t) => {
   const dir = sandbox(t);
   assert.equal((await cli(dir, 'constitution')).code, 1);
-  assert.match((await cli(dir, 'help')).out, /npx simplesdd constitution/);
+  assert.match((await cli(dir, 'help')).out, /npx @simplesdd\/cli constitution/);
   await cli(dir, 'init');
   const file = path.join(dir, 'simplesdd', 'CONSTITUTION.md');
   const text = '# Constitution\n\n## Rules\n\n1. **Stock.** Never oversell.\n';
@@ -271,7 +271,7 @@ test('update keeps a WORKFLOW.md that is newer than the command', async (t) => {
   const r = await cli(dir, 'update');
   assert.equal(r.code, 1);
   assert.match(r.err, /is version 99\.0\.0/);
-  assert.match(r.err, /npx simplesdd@latest update/);
+  assert.match(r.err, /npx @simplesdd\/cli@latest update/);
   assert.equal(fs.readFileSync(path.join(dir, 'simplesdd', 'WORKFLOW.md'), 'utf8'), newer);
 });
 
@@ -281,7 +281,7 @@ test('update brings back a starter file that is missing and says when your edits
   fs.rmSync(path.join(dir, 'simplesdd', 'specs'), { recursive: true });
   fs.appendFileSync(path.join(dir, 'simplesdd', 'WORKFLOW.md'), '\nMy own rule.\n');
   const before = (await cli(dir, 'check')).out;
-  assert.match(before, /specs\/INDEX\.md\s+The file is missing\..*npx simplesdd update/);
+  assert.match(before, /specs\/INDEX\.md\s+The file is missing\..*npx @simplesdd\/cli update/);
   const r = await cli(dir, 'update');
   assert.equal(r.code, 0);
   assert.match(r.out, /\+ simplesdd\/specs\/INDEX\.md/);
@@ -592,7 +592,7 @@ test('version and update name the right next step and the folder they use', asyn
   assert.doesNotMatch((await cli(dir, 'update')).out, /Project folder/);
 
   fs.rmSync(path.join(dir, 'simplesdd', 'WORKFLOW.md'));
-  assert.match((await cli(dir, 'version')).out, /simplesdd\/WORKFLOW\.md is missing\. To add it: npx simplesdd update/);
+  assert.match((await cli(dir, 'version')).out, /simplesdd\/WORKFLOW\.md is missing\. To add it: npx @simplesdd\/cli update/);
 });
 
 test('an empty value for --dir or --out is an error', async (t) => {
@@ -852,7 +852,7 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   assert.match(architecture, /ARCHITECTURE\.md/);
   assert.doesNotMatch(architecture, /Built by|No E2E/);
   assert.match(rules, /simplesdd-constitution/);
-  assert.match(rules, /npx simplesdd constitution/);
+  assert.match(rules, /npx @simplesdd\/cli constitution/);
   assert.match(specs, /<section id="specs" role="tabpanel" aria-labelledby="tab-specs">/);
   assert.equal(specs.match(/<article /g).length, 4);
   assert.doesNotMatch(rules, /<article /);
@@ -914,7 +914,7 @@ test('an index with no Built by and no E2E column is a problem that update repai
   write(index, '| Feature | Spec | Code |\n| :--- | :--- | :--- |\n| Login | auth.md | src/auth/ |\n');
   const r = await cli(dir, 'check');
   assert.equal(r.code, 1);
-  assert.match(r.out, /The table has no column: Built by, E2E\. Run: npx simplesdd update/);
+  assert.match(r.out, /The table has no column: Built by, E2E\. Run: npx @simplesdd\/cli update/);
   assert.match((await cli(dir, 'update')).out, /new columns: Built by, E2E/);
   assert.equal(fs.readFileSync(index, 'utf8'), '| Feature | Spec | Code | Built by | E2E |\n| :--- | :--- | :--- | :--- | :--- |\n| Login | auth.md | src/auth/ | - | - |\n');
   assert.equal((await cli(dir, 'check')).code, 0);

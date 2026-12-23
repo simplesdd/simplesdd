@@ -5,7 +5,7 @@ Works with any AI coding agent: **Claude Code, Codex, Cursor, GitHub Copilot, Ge
 With Node.js 18 or newer, run this in your project folder or ask your agent to run it.
 
 ```sh
-npx simplesdd init
+npx @simplesdd/cli init
 ```
 
 Start a new chat in the same project and ask for a feature as usual.
@@ -133,7 +133,7 @@ For new and existing projects
 <details>
 <summary>How do I refresh the dashboard?</summary>
 
-Ask in chat again, “Open my SimpleSDD dashboard.” Your agent runs `npx simplesdd dashboard`. You can also run it in your project folder.
+Ask in chat again, “Open my SimpleSDD dashboard.” Your agent runs `npx @simplesdd/cli dashboard`. You can also run it in your project folder.
 
 This browser saves the last text you confirmed for this page. Clearing browser data can remove confirmations and saved text. Confirming an item leaves the repo untouched.
 
@@ -144,7 +144,7 @@ Older dashboards saved only the date of confirmation. You can compare changes on
 <details>
 <summary>Where does the dashboard save files?</summary>
 
-The command writes one offline HTML file under `~/.cache/simplesdd/` and prints its path. It reuses that path per project. To choose another location, run `npx simplesdd dashboard --out dashboard.html --no-open`.
+The command writes one offline HTML file under `~/.cache/simplesdd/` and prints its path. It reuses that path per project. To choose another location, run `npx @simplesdd/cli dashboard --out dashboard.html --no-open`.
 
 </details>
 
@@ -194,7 +194,7 @@ The optional ID lets the dashboard follow a spec through a rename. The agent kee
 
 **With your agent.** Type `simplesdd-constitution` in the project chat. Your agent shows the exact wording before and after each proposed change. Pick changes by number, ask for a revision or say “none”.
 
-**In a terminal.** Run `npx simplesdd constitution` in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type `yes` to save.
+**In a terminal.** Run `npx @simplesdd/cli constitution` in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type `yes` to save.
 
 **You decide.** Your constitution starts empty. A good rule is a promise that holds in the whole product, whatever you build next: “Never sell more bags than the store has in stock.” Keep each rule short. There is no limit on the number of rules.
 
@@ -226,7 +226,7 @@ An architecture topic has the same format as a spec: a `##` title, an optional I
 ## Update
 
 ```sh
-npx simplesdd@latest update
+npx @simplesdd/cli@latest update
 ```
 
 **Replaces** `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`, including local edits. Keep your rules in `CONSTITUTION.md`.
@@ -239,7 +239,7 @@ npx simplesdd@latest update
 <summary>Show the installed version</summary>
 
 ```text
-npx simplesdd version
+npx @simplesdd/cli version
 simplesdd 0.1.0
 This repo: simplesdd/WORKFLOW.md is version 0.1.0
 ```

@@ -1,0 +1,22 @@
+# Runs the tests after every push to main.
+# When package.json has a version that npm does not have yet, it publishes that version.
+# There is no password and no token here: npm trusts this file, by its name.
+name: Publish
+on:
+  push:
+    branches: [main]
+concurrency: publish
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Publish a new version
+        run: npm view "$(node -p "const { name, version } = require('./package.json'); name + '@' + version")" version || npm publish

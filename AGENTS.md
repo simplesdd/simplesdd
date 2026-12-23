@@ -13,6 +13,7 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 | `docs/` | The website simplesdd.dev, served by GitHub Pages. One hand-written `index.html`. |
 | `examples/` | Filled-in `simplesdd/` folders. The example dashboard shows `examples/sample/`: its texts are generic and name what they are. The docs tell the story of `examples/pet-store/`. |
 | `skills/` | Optional Agent Skills. |
+| `.github/workflows/publish.yml` | Runs the tests after every push to `main`. Publishes to npm when `package.json` has a version that npm does not have. npm trusts this file by its name: do not rename it. |
 
 ## Change these together
 
@@ -33,7 +34,8 @@ When you change one, change the others in the same task. Then run `npm test`.
 - **The questions.** `README.md` and `docs/index.html` answer the same questions the same way. The site may hold fewer.
 - **The messages of the command.** A test in `test/` reads the text. `INSTALL.md` shows the output of `init` and `version`. `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md` and `skills/simplesdd-init/SKILL.md` say what `update` does.
 - **The comparison.** The section “Why not Spec Kit or OpenSpec?” and its table say the same in `README.md` and `docs/index.html`. Check each fact against the live Spec Kit and OpenSpec repos. Update the "Checked on" date.
-- **The version.** `package.json`, line 3 of `simplesdd/WORKFLOW.md`, `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md`.
+- **The package name.** On npm the package is `@simplesdd/cli`, and the command in it is `simplesdd`. The docs, the template and the messages write the whole command: `npx @simplesdd/cli dashboard`.
+- **The version.** A push to `main` with a new version publishes it. `package.json`, line 3 of `simplesdd/WORKFLOW.md`, `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md`.
 
 ## Limits
 

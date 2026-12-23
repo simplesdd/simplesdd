@@ -35,6 +35,6 @@ Explains: Refunds
 
 **Drawing an SVG.** Start with `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 80" width="520" height="80" font-family="system-ui,sans-serif" font-size="18">`. Change both heights to the height of your drawing. Keep it at most 520 wide, so that it fits a phone, with nothing empty around it: three boxes in a row, the rest under them. The page behind it is white. Keep the font at 16 or larger and count about 10 for each letter, so that no text runs out of its box. Use equal gaps. Use no scripts, no links, no files or fonts from outside and no motion inside the file.
 
-**Look before you show.** Run `npx simplesdd check` and correct what it says. Then look at the visual in the dashboard. Tell the user to open the tab Visuals there.
+**Look before you show.** Run `npx @simplesdd/cli check` and correct what it says. Then look at the visual in the dashboard. Tell the user to open the tab Visuals there.
 
 **Keep it true.** Before you finish a task, search this folder for the title of each spec you changed. Correct those visuals in the same task and keep their IDs. When a spec is renamed or removed, change its `Explains:` line. Delete a visual that explains nothing any more, with its pictures.

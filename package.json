@@ -1,5 +1,5 @@
 {
-  "name": "simplesdd",
+  "name": "@simplesdd/cli",
   "version": "0.1.0",
   "description": "Simple spec-driven development for vibe coders. You keep vibe coding as usual, and the specs keep up with the code automatically, in plain Markdown. In a local dashboard you confirm any spec item with one click, when you want.",
   "keywords": [
@@ -30,6 +30,9 @@
     "lib",
     "simplesdd"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=18"
   },

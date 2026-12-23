@@ -214,7 +214,8 @@ h1{font-size:clamp(32px,8.5vw,46px);margin-top:20px}
 .sub{font-size:18px}
 .get{margin-top:20px}
 .get .command{padding:10px 10px 10px 14px}
-.update{font-size:13.5px}
+.get .command code{font-size:min(17px,4.1vw)}
+.update{font-size:min(13.5px,3.8vw)}
 figure{margin-top:24px}.flow,.under{max-width:400px}.shot img{border-radius:10px}
 figcaption{display:block;font-size:14px}figcaption>*{display:block}
 section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,pre{padding:12px}
@@ -246,9 +247,9 @@ section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,p
 <p class="sub">For new and existing projects</p>
 <div class="get">
 <p class="pm" role="tablist" aria-label="Package manager"><button role="tab" id="pm-npm" aria-controls="get" aria-selected="true" data-run="npx">npm</button><button role="tab" id="pm-pnpm" aria-controls="get" aria-selected="false" tabindex="-1" data-run="pnpm dlx">pnpm</button><button role="tab" id="pm-yarn" aria-controls="get" aria-selected="false" tabindex="-1" data-run="yarn dlx">yarn</button><button role="tab" id="pm-bun" aria-controls="get" aria-selected="false" tabindex="-1" data-run="bunx">bun</button></p>
-<div class="command" id="get" role="tabpanel" aria-labelledby="pm-npm"><code><span class="run">npx</span> simplesdd init</code><button>Copy</button></div>
+<div class="command" id="get" role="tabpanel" aria-labelledby="pm-npm"><code><span class="run">npx</span> @simplesdd/cli init</code><button>Copy</button></div>
 </div>
-<p class="update">Update: <span><code><span class="run">npx</span> simplesdd@latest update</code><button>Copy</button></span></p>
+<p class="update">Update: <span><code><span class="run">npx</span> @simplesdd/cli@latest update</code><button>Copy</button></span></p>
 </div>
 <figure class="flow" id="how">
 <picture><source media="(max-width:600px)" srcset="daily-mobile.svg" width="400" height="818"><img src="daily.svg" width="800" height="400" alt="Typical daily use, natural vibe coding: chat with your AI agent, your agent updates the code, you try the result and chat again. The spec is updated automatically. When you want, confirm it in the dashboard with one click on its checkmark. If the spec changes later, confirm it again."></picture>
@@ -320,7 +321,7 @@ section{margin:36px 0}section.notes{margin:20px 0 0}h2{font-size:28px}.command,p
 <p><strong>Set your rules in chat.</strong> Type <code>simplesdd-constitution</code>. Your agent reads the project and suggests short, numbered rules. Reply “1 and 3” to save just those two.</p>
 <details><summary>How do I refresh the dashboard?</summary>
 <p>Ask in chat again, “Open my SimpleSDD dashboard.” Your agent runs this command. You can also run it in your project folder.</p>
-<div class="command"><code>npx simplesdd dashboard</code><button>Copy</button></div>
+<div class="command"><code>npx @simplesdd/cli dashboard</code><button>Copy</button></div>
 <p>This browser saves the last text you confirmed for this page. Clearing browser data can remove confirmations and saved text. Confirming an item leaves the repo untouched.</p>
 <p>Older dashboards saved only the date of confirmation. You can compare changes once this dashboard has saved the text.</p></details>
 <details><summary>How do specs fit together?</summary>
@@ -350,7 +351,7 @@ Parent: Shopping for pet food
 <a href="https://github.com/simplesdd/simplesdd/tree/main/examples/pet-store">See the Pet Store files →</a></details>
 <details><summary>How do I add, change or remove a rule?</summary>
 <p><strong>With your agent.</strong> Type <code>simplesdd-constitution</code> in the project chat. Your agent shows the exact wording before and after each proposed change. Pick changes by number, ask for a revision or say “none”.</p>
-<p><strong>In a terminal.</strong> Run <code>npx simplesdd constitution</code> in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type <code>yes</code> to save.</p>
+<p><strong>In a terminal.</strong> Run <code>npx @simplesdd/cli constitution</code> in your project to add, edit or remove a rule without AI. You can pick a starter rule by number. Check the preview and type <code>yes</code> to save.</p>
 <p><strong>You decide.</strong> Your constitution starts empty. A good rule is a promise that holds in the whole product, whatever you build next: “Never sell more bags than the store has in stock.” Keep each rule short. There is no limit on the number of rules.</p>
 <p><strong>Your agent compares.</strong> With each proposal it says what in your product breaks the rule today. If you add the rule, the spec or the architecture topic says so until that is fixed.</p>
 <p>The workflow tells your agent to wait for your consent before changing a rule or making an exception. It does not lock the file.</p>
@@ -373,7 +374,7 @@ Parent: Shopping for pet food
 <table class="cmp">
     <thead><tr><th scope="col"><span class="vh">What</span></th><th scope="col">SimpleSDD 0.1</th><th scope="col">Spec Kit 1.5</th><th scope="col">OpenSpec 2.4</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Install</th><td><code>npx simplesdd init</code>, or paste one prompt</td><td>A Python CLI, then <code>specify init</code></td><td>A CLI, then <code>openspec init</code></td></tr>
+      <tr><th scope="row">Install</th><td><code>npx @simplesdd/cli init</code>, or paste one prompt</td><td>A Python CLI, then <code>specify init</code></td><td>A CLI, then <code>openspec init</code></td></tr>
       <tr><th scope="row">You need</th><td>An AI agent. Node.js 18+ for the command</td><td>Python 3.11+ and uv, pipx or pip</td><td>The install script, or Node.js 22.20+ with npm</td></tr>
       <tr><th scope="row">Commands to learn</th><td>Plain words work</td><td>9 commands. The short path uses 5. One terminal command can run 4 of them in order</td><td>Plain words work. 7 skills by default, 13 in all</td></tr>
       <tr><th scope="row">One feature is</th><td>One block in the file of its spec group, or in its own file</td><td>A feature folder. The <code>lean</code> preset uses 3 files</td><td>A change folder with a proposal, design, tasks and spec changes. The agent archives it after updating the specs</td></tr>
@@ -383,7 +384,7 @@ Parent: Shopping for pet food
       <tr><th scope="row">Project rules</th><td>You choose the rules. Your agent can draft them</td><td>A constitution with principles, sections and governance</td><td><code>context</code> and <code>rules</code> in <code>config.yaml</code></td></tr>
       <tr><th scope="row">Remembers rejected options</th><td>Yes, for the whole project</td><td>Inside one feature folder</td><td>Inside one change folder</td></tr>
       <tr><th scope="row">Dashboard</th><td>A local page. It comes with the install</td><td>Not built into the standard workflow</td><td><code>openspec view</code> in the terminal</td></tr>
-      <tr><th scope="row">Format checks</th><td><code>npx simplesdd check</code></td><td>Scripts check required files. The agent checks the content.</td><td><code>openspec validate</code></td></tr>
+      <tr><th scope="row">Format checks</th><td><code>npx @simplesdd/cli check</code></td><td>Scripts check required files. The agent checks the content.</td><td><code>openspec validate</code></td></tr>
       <tr><th scope="row">Agents</th><td>Any that reads <code>AGENTS.md</code> or its own instruction file</td><td>41 named agents, plus <code>generic</code> for other agents</td><td>45 named tools in the support table, plus <code>agents</code> for other tools</td></tr>
     </tbody>
   </table>
@@ -394,7 +395,7 @@ Parent: Shopping for pet food
 <section id="install">
 <h2>Install once</h2>
 <p>With Node.js 18 or newer, run this in your project folder or ask your agent to run it.</p>
-<div class="command"><code>npx simplesdd init</code><button>Copy</button></div>
+<div class="command"><code>npx @simplesdd/cli init</code><button>Copy</button></div>
 <p>Start a new chat in the same project and ask for a feature as usual.</p>
 <p><strong>One install.</strong> The dashboard comes with it. There is nothing more to install.</p>
 <details><summary>What files change?</summary>
@@ -426,8 +427,8 @@ Parent: Shopping for pet food
 </section>
 <section>
 <h2>Update or remove</h2>
-<details><summary>Update · npx simplesdd@latest update</summary>
-<div class="command"><code>npx simplesdd@latest update</code><button>Copy</button></div>
+<details><summary>Update · npx @simplesdd/cli@latest update</summary>
+<div class="command"><code>npx @simplesdd/cli@latest update</code><button>Copy</button></div>
 <p><strong>Replaces</strong> <code>simplesdd/WORKFLOW.md</code> and <code>simplesdd/visuals/README.md</code>, including local edits. Keep your rules in <code>CONSTITUTION.md</code>.</p>
 <p><strong>Repairs</strong> <code>simplesdd/specs/INDEX.md</code> if a required column is missing (<code>Spec</code>, <code>Code</code>, <code>Built by</code> or <code>E2E</code>), and <code>simplesdd/decisions/INDEX.md</code> if <code>Why</code> is missing. Existing rows and older columns stay. If either index, <code>CONSTITUTION.md</code> or <code>ARCHITECTURE.md</code> is missing, the command restores its starter file.</p>
 <p><strong>Leaves alone</strong> existing project rules, architecture, specs, visuals, decisions, agent instructions and app code.</p></details>

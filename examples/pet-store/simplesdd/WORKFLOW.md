@@ -18,7 +18,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 
 **Keep going.** The user can confirm specs, architecture topics and visuals in the browser whenever they want. Update them even after confirmation. Never wait for these confirmations, write them into Markdown or ask the user to clear one.
 
-**Open the dashboard on request.** When the user asks for the dashboard or wants to confirm something, run `npx simplesdd dashboard`. If it does not run, say so and link the files to read.
+**Open the dashboard on request.** When the user asks for the dashboard or wants to confirm something, run `npx @simplesdd/cli dashboard`. If it does not run, say so and link the files to read.
 
 **Ask before you break something.** If a request conflicts with a project rule or would break another feature, stop and say in plain words what conflicts. For a feature, offer ways to keep both. For a rule, ask: leave it out, allow it only here, or change the rule? Show the new text of the rule in the same message. “Only here” covers this case and the rule stays: write in the summary that the user allowed it.
 
