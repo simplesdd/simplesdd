@@ -116,6 +116,11 @@ td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-
 .cmds .yes{color:var(--accent);font-size:19px;font-weight:700}
 .cmds .no{color:var(--muted)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.author{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 56px}
+.author img{border-radius:50%}
+.author p{margin:0;line-height:1.5}
+.author p+p{font-size:15px;color:var(--muted)}
+.author :is(strong,a){white-space:nowrap}
 footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:flex-start}
 footer span{margin-right:auto}
 .quiet,footer{color:var(--muted);font-size:14px}
@@ -397,6 +402,9 @@ header,nav{gap:8px}
 <button class="next" aria-label="Next screenshot"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 <button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
+<aside class="author" aria-label="Author"><img src="marius-kazlauskas.jpg" width="56" height="56" alt="Photo of Marius Kazlauskas"><div>
+<p>Created by <strong>Marius Kazlauskas</strong></p>
+<p>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p></div></aside>
 <footer><span>SimpleSDD 0.1.0 · MIT</span>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/INSTALL.md">Installation guide</a>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/CHANGELOG.md">Changelog</a></footer>

@@ -35,6 +35,7 @@ When you change one, change the others in the same task. Then run `npm test`.
 - **The table of commands.** `docs/index.html`, `README.md` and `INSTALL.md` hold the same table: what you want, what to run or say, and whether it is for a new project, an existing one or both. `init` only copies files. Specs of code that is already there come from the agent, in chat.
 - **The agents.** The line “Works with any AI coding agent” names the same agents in `docs/index.html` (`.compat`, under the scene), `README.md` and `INSTALL.md`.
 - **The questions.** `README.md` and `docs/index.html` answer the same questions the same way. The site holds only a few and links to `README.md` for the rest.
+- **The author.** On the site, between the questions and the footer: a photo, the name and one link to LinkedIn, `.author`. The photo is `docs/marius-kazlauskas.jpg`.
 - **The messages of the command.** A test in `test/` reads the text. `INSTALL.md` shows the output of `init` and `version`. `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md` and `skills/simplesdd-init/SKILL.md` say what `update` does.
 - **The comparison.** The section “Why not Spec Kit or OpenSpec?” and its table say the same in `README.md` and `docs/index.html`. Check each fact against the live Spec Kit and OpenSpec repos. Update the "Checked on" date.
 - **The package name.** On npm the package is `@simplesdd/cli`, and the command in it is `simplesdd`. The docs, the template and the messages write the whole command: `npx @simplesdd/cli dashboard`.
