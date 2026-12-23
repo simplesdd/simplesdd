@@ -51,7 +51,7 @@ test('the map escapes titles, marks a spec that cannot be confirmed yet and need
 });
 
 // Two dots with a line between them and one card, as far as map() uses them.
-test('the button Map shows the map in place of the list, and a card opens over the map and goes back to the list', () => {
+test('the switch shows the map or the list, and a card opens over the map and goes back to the list', () => {
   const node = (id, extra) => ({
     id, style: {}, children: [], classList: { toggle(name, on) { this[name] = on; } }, addEventListener() {}, setAttribute() {}, focus() {}, scrollIntoView() {}, matches: () => false,
     getBoundingClientRect: () => ({ x: 0, y: 0, width: 20, height: 20 }), append(el) { this.children.push(el); }, prepend(el) { this.children.unshift(el); el.parentElement = this; },
@@ -61,7 +61,10 @@ test('the button Map shows the map in place of the list, and a card opens over t
   const place = node();
   const card = node('s-1', { parentElement: place });
   const peek = node('peek', { showPopover() { this.open = true; }, hidePopover() { this.open = false; } });
-  const parts = Object.fromEntries([...dots, peek, node('view'), node('list'), node('map', { hidden: true, querySelectorAll: () => dots, firstElementChild: node() })].map((el) => [el.id, el]));
+  const button = () => node('', { attrs: {}, setAttribute(name, value) { this.attrs[name] = String(value); } });
+  const [asList, asMap] = [button(), button()];
+  const pressed = () => [asList, asMap].map((el) => el.attrs['aria-pressed']);
+  const parts = Object.fromEntries([...dots, peek, node('view', { children: [asList, asMap] }), node('list'), node('map', { hidden: true, querySelectorAll: () => dots, firstElementChild: node() })].map((el) => [el.id, el]));
   const storage = new Map();
   const start = () => runInNewContext(`(${map})()`, {
     document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElementNS: () => node() },
@@ -70,8 +73,10 @@ test('the button Map shows the map in place of the list, and a card opens over t
   });
   const open = start();
   assert.equal(open(card), false);
-  parts.view.onclick();
+  assert.deepEqual(pressed(), ['true', 'false']);
+  asMap.onclick();
   assert.deepEqual([parts.map.hidden, parts.list.hidden, storage.get('simplesdd:view')], [false, true, 'map']);
+  assert.deepEqual(pressed(), ['false', 'true']);
   assert.equal(open(card), true);
   assert.deepEqual([peek.open, peek.children[0], dots[1].classList.open, dots[0].classList.near], [true, card, true, true]);
   open();
@@ -80,4 +85,9 @@ test('the button Map shows the map in place of the list, and a card opens over t
   parts.map.hidden = true;
   start();
   assert.equal(parts.map.hidden, false);
+  // A second click on the same button changes nothing.
+  asMap.onclick();
+  assert.equal(parts.map.hidden, false);
+  asList.onclick();
+  assert.deepEqual([parts.map.hidden, parts.list.hidden, storage.get('simplesdd:view'), ...pressed()], [true, false, 'list', 'true', 'false']);
 });

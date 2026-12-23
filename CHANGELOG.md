@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- **List and Map.** A switch above the specs shows the list or the map. It stands on the left, where you start to read, in place of the button Map in the corner.
+
 ## 0.1.0 — 2026-12-23
 
 - **Chosen by the agent.** A spec lists what your agent decided and you did not ask for. The dashboard shows the list on the card, so you see it before you confirm. A spec without the list keeps your confirmation.
