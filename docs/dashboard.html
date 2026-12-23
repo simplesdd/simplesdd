@@ -505,17 +505,17 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden="until-found">
 <p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 5</p>
 <div id="review-architecture"></div>
-<div class="topics"><article id="a-topic-0" data-revision="e90ee1e8e7593e81a4169fb8ad678bb1200d2103362c7105d8de334a6589d11a" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;where-the-app-runs&quot;,&quot;title&quot;:&quot;Where the app runs&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;The app runs on one rented server. The server and the nightly copy cost about 15 euros a month. When the server stops, nobody can send a message.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The price was looked up in December 2026.&quot;,&quot;- People get the app and each new version from the App Store or Google Play.&quot;]}" aria-labelledby="name-topic-0">
+<div class="topics"><article id="a-topic-0" data-revision="29a8837fc26956062674a4fd3f06650a44cbb7ce00cd86416d7dfec98b618fbd" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;where-the-app-runs&quot;,&quot;title&quot;:&quot;Where the app runs&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;The app runs on Azure, on the Basic plan, for 12 euros a month. When Azure has a problem, nobody can send a message.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The nightly copy costs less than 1 euro a month more.&quot;,&quot;- The prices were looked up in December 2026.&quot;,&quot;- People get the app and each new version from the App Store or Google Play.&quot;]}" aria-labelledby="name-topic-0">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-0">Where the app runs</span>
-        <span class="teaser">The app runs on one rented server. The server and the nightly copy cost about 15 euros a month. When the server stops, nobody can send a message.</span>
+        <span class="teaser">The app runs on Azure, on the Basic plan, for 12 euros a month. When Azure has a problem, nobody can send a message.</span>
       </summary>
-      <div class="body"><ul><li>The price was looked up in December 2026.</li><li>People get the app and each new version from the App Store or Google Play.</li></ul>
+      <div class="body"><ul><li>The nightly copy costs less than 1 euro a month more.</li><li>The prices were looked up in December 2026.</li><li>People get the app and each new version from the App Store or Google Play.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="e90ee1e8e7593e81a4169fb8ad678bb1200d2103362c7105d8de334a6589d11a" aria-label="Confirm Where the app runs" aria-pressed="false" title="Confirm Where the app runs">
+    <button data-key="29a8837fc26956062674a4fd3f06650a44cbb7ce00cd86416d7dfec98b618fbd" aria-label="Confirm Where the app runs" aria-pressed="false" title="Confirm Where the app runs">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -523,18 +523,18 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-1" data-revision="4230d3b2a9c435ef11969f9b4baee115585aea8498221f318fd81974eb5bf8a7" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;what-is-kept&quot;,&quot;title&quot;:&quot;What is kept&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Messages, photos, names and phone numbers stand on the server. A copy is made every night: if the server breaks, the messages sent after the last copy are lost.&quot;,&quot;chosen&quot;:[&quot;- When somebody deletes their account, their name, number and profile photo are deleted after 30 days. Their messages stay.&quot;],&quot;details&quot;:[&quot;- The copy goes to a second server and stays there for 30 days. So a deleted name can stand there for 30 days more.&quot;,&quot;- It is made at 3:00 by `ops/backup.sh`.&quot;]}" aria-labelledby="name-topic-1">
+  </article><article id="a-topic-1" data-revision="3a0f8ddc6e8d41c84fe58b5906724b9ce15d2dc5bdaefeb7cbd8ceb84e7a7d26" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;what-is-kept&quot;,&quot;title&quot;:&quot;What is kept&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Messages, photos, names and phone numbers are kept on Azure. A copy is made every night: if something breaks, the messages sent after the last copy are lost.&quot;,&quot;chosen&quot;:[&quot;- When somebody deletes their account, their name, number and profile photo are deleted after 30 days. Their messages stay.&quot;],&quot;details&quot;:[&quot;- The data stands in the Netherlands.&quot;,&quot;- The copy goes to a second place on Azure and stays there for 30 days. So a deleted name can stand there for 30 days more.&quot;,&quot;- It is made at 3:00 by `ops/backup.sh`.&quot;]}" aria-labelledby="name-topic-1">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-1">What is kept</span>
-        <span class="teaser">Messages, photos, names and phone numbers stand on the server. A copy is made every night: if the server breaks, the messages sent after the last copy are lost.</span>
+        <span class="teaser">Messages, photos, names and phone numbers are kept on Azure. A copy is made every night: if something breaks, the messages sent after the last copy are lost.</span>
         <div class="chosen"><b>Chosen by the agent</b><ul><li>When somebody deletes their account, their name, number and profile photo are deleted after 30 days. Their messages stay.</li></ul></div>
       </summary>
-      <div class="body"><ul><li>The copy goes to a second server and stays there for 30 days. So a deleted name can stand there for 30 days more.</li><li>It is made at 3:00 by <code>ops/backup.sh</code>.</li></ul>
+      <div class="body"><ul><li>The data stands in the Netherlands.</li><li>The copy goes to a second place on Azure and stays there for 30 days. So a deleted name can stand there for 30 days more.</li><li>It is made at 3:00 by <code>ops/backup.sh</code>.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="4230d3b2a9c435ef11969f9b4baee115585aea8498221f318fd81974eb5bf8a7" aria-label="Confirm What is kept" aria-pressed="false" title="Confirm What is kept">
+    <button data-key="3a0f8ddc6e8d41c84fe58b5906724b9ce15d2dc5bdaefeb7cbd8ceb84e7a7d26" aria-label="Confirm What is kept" aria-pressed="false" title="Confirm What is kept">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -560,17 +560,17 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-3" data-revision="6dc762b879a9c662c7ac01ca67f2b1f151850d0c3961277769b6a3107f4d2004" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;who-can-read-the-messages&quot;,&quot;title&quot;:&quot;Who can read the messages&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;In the app, only the two people in a chat see its messages. The owner of the app can read them on the server.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Nobody else has the key to the server.&quot;]}" aria-labelledby="name-topic-3">
+  </article><article id="a-topic-3" data-revision="dfabbf0e386a8d7f190aaa49b6f9df9ed16e21f909d5392e7a21b02893759f4f" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;who-can-read-the-messages&quot;,&quot;title&quot;:&quot;Who can read the messages&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;In the app, only the two people in a chat see its messages. The owner of the app can read them on Azure.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Nobody else can sign in to this Azure account.&quot;]}" aria-labelledby="name-topic-3">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-3">Who can read the messages</span>
-        <span class="teaser">In the app, only the two people in a chat see its messages. The owner of the app can read them on the server.</span>
+        <span class="teaser">In the app, only the two people in a chat see its messages. The owner of the app can read them on Azure.</span>
       </summary>
-      <div class="body"><ul><li>Nobody else has the key to the server.</li></ul>
+      <div class="body"><ul><li>Nobody else can sign in to this Azure account.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="6dc762b879a9c662c7ac01ca67f2b1f151850d0c3961277769b6a3107f4d2004" aria-label="Confirm Who can read the messages" aria-pressed="false" title="Confirm Who can read the messages">
+    <button data-key="dfabbf0e386a8d7f190aaa49b6f9df9ed16e21f909d5392e7a21b02893759f4f" aria-label="Confirm Who can read the messages" aria-pressed="false" title="Confirm Who can read the messages">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -578,17 +578,17 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-4" data-revision="5fab550d394a70294fd26cafac5b5c108e2c85b1fb7c3f62f718c8b4588f3e97" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;other-companies&quot;,&quot;title&quot;:&quot;Other companies&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Apple and Google wake the phone when a message comes (see Sound). They see that a message came, but not its text. A company for SMS sends the codes and sees the phone numbers: one code costs about 5 cents.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- When Apple or Google does not work, the phone makes no sound. The message is there when the friend opens the app.&quot;,&quot;- When the company for SMS does not work, nobody can join or change to a new phone. Everybody else can write as usual.&quot;,&quot;- The price was looked up in December 2026.&quot;,&quot;- The way of a message that wakes the phone:&quot;,&quot;&quot;,&quot;```text&quot;,&quot;server → Apple or Google → phone of the friend&quot;,&quot;```&quot;]}" aria-labelledby="name-topic-4">
+  </article><article id="a-topic-4" data-revision="1c1a18558b918963dcf1abaa4c4ca032eaa48b973ceb771a541c1988ec913db7" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;other-companies&quot;,&quot;title&quot;:&quot;Other companies&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Microsoft keeps everything on Azure (see What is kept). Apple and Google wake the phone when a message comes (see Sound): they see that a message came, but not its text. A company for SMS sends the codes and sees the phone numbers: one code costs about 5 cents.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- When Apple or Google does not work, the phone makes no sound. The message is there when the friend opens the app.&quot;,&quot;- When the company for SMS does not work, nobody can join or change to a new phone. Everybody else can write as usual.&quot;,&quot;- The price was looked up in December 2026.&quot;,&quot;- The way of a message that wakes the phone:&quot;,&quot;&quot;,&quot;```text&quot;,&quot;Azure → Apple or Google → phone of the friend&quot;,&quot;```&quot;]}" aria-labelledby="name-topic-4">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-4">Other companies</span>
-        <span class="teaser">Apple and Google wake the phone when a message comes (see <a class="see" href="#s-8" title="The phone makes a sound when a message comes, but not in a muted chat (see Mute). At night, from 22:00 to 7:00, it stays quiet.">Sound</a>). They see that a message came, but not its text. A company for SMS sends the codes and sees the phone numbers: one code costs about 5 cents.</span>
+        <span class="teaser">Microsoft keeps everything on Azure (see <a class="see" href="#a-topic-1" title="Messages, photos, names and phone numbers are kept on Azure. A copy is made every night: if something breaks, the messages sent after the last copy are lost.">What is kept</a>). Apple and Google wake the phone when a message comes (see <a class="see" href="#s-8" title="The phone makes a sound when a message comes, but not in a muted chat (see Mute). At night, from 22:00 to 7:00, it stays quiet.">Sound</a>): they see that a message came, but not its text. A company for SMS sends the codes and sees the phone numbers: one code costs about 5 cents.</span>
       </summary>
-      <div class="body"><ul><li>When Apple or Google does not work, the phone makes no sound. The message is there when the friend opens the app.</li><li>When the company for SMS does not work, nobody can join or change to a new phone. Everybody else can write as usual.</li><li>The price was looked up in December 2026.</li><li>The way of a message that wakes the phone:</li></ul><div class="chain"><p><span>server</span><em><i>→</i><span>Apple or Google</span></em><em><i>→</i><span>phone of the friend</span></em></p></div>
+      <div class="body"><ul><li>When Apple or Google does not work, the phone makes no sound. The message is there when the friend opens the app.</li><li>When the company for SMS does not work, nobody can join or change to a new phone. Everybody else can write as usual.</li><li>The price was looked up in December 2026.</li><li>The way of a message that wakes the phone:</li></ul><div class="chain"><p><span>Azure</span><em><i>→</i><span>Apple or Google</span></em><em><i>→</i><span>phone of the friend</span></em></p></div>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="5fab550d394a70294fd26cafac5b5c108e2c85b1fb7c3f62f718c8b4588f3e97" aria-label="Confirm Other companies" aria-pressed="false" title="Confirm Other companies">
+    <button data-key="1c1a18558b918963dcf1abaa4c4ca032eaa48b973ceb771a541c1988ec913db7" aria-label="Confirm Other companies" aria-pressed="false" title="Confirm Other companies">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>

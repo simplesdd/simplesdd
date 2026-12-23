@@ -98,7 +98,7 @@ After the install, start a new chat in the same project and ask for a feature as
 
 **Specs:** what your product does, like “People find a friend by phone number.” Ask for something in chat. Your agent builds it and writes the spec.
 
-**Architecture:** what you cannot see on the screen: where the app runs, what is kept, who can get in and what it costs. Like “When the server stops, nobody can send a message.” Your agent adds to it as it works.
+**Architecture:** what you cannot see on the screen: where the app runs, what is kept, who can get in and what it costs. Like “The app runs on Azure, on the Basic plan, for 12 euros a month.” Your agent adds to it as it works.
 
 </details>
 
