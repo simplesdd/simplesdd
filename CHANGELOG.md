@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- **The whole plan stands in the specs.** Your agent writes formats, calculations, limits and steps into the Details of a spec or an architecture topic, where you can confirm them. It makes no page of its own for them, also not one “for the agent”. If your project has such a page, your agent asks once whether to move it.
+
 ## 0.1.1 — 2026-12-23
 
 - **List and Map.** A switch above the specs shows the list or the map. It stands on the left, where you start to read, in place of the button Map in the corner.

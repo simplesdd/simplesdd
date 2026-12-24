@@ -451,6 +451,14 @@ test('under the title the site shows the commands to install and to open the das
   assert.ok(read('README.md').includes('\nnpx @simplesdd/cli@latest update\n'));
 });
 
+test('the workflow keeps the whole plan in the specs, the architecture and the visuals', () => {
+  const workflow = read('simplesdd', 'WORKFLOW.md');
+  assert.match(workflow, /\n\*\*Write the whole plan here\.\*\* .*Write it on no page of its own, also not on one “for the agent”\./);
+  // No other rule sends such a fact away from the specs.
+  assert.match(workflow, /A name that another system or a saved file relies on, like `order_id`, stands in Details\./);
+  assert.doesNotMatch(workflow, /where the rest is written/);
+});
+
 test('the workflow and the guide for visuals say when to offer one, how to write it and how to keep it true', () => {
   const workflow = read('simplesdd', 'WORKFLOW.md');
   assert.match(workflow, /\n## Visuals\n\n\*\*Offer a visual when it is easier to check than the text\.\*\*/);
