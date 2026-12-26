@@ -24,9 +24,9 @@ Free and open source
 
 </div>
 
-<h2 align="center">Don’t lose control of your project</h2>
+<h2 align="center">Build fast and stay in control</h2>
 
-<p align="center">Know what AI built, without reading code</p>
+<p align="center">See what your app does in simple specs</p>
 
 <p align="center">
 <picture>
