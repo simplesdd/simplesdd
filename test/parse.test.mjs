@@ -217,8 +217,11 @@ test('a project can have no architecture file and any number of rules', (t) => {
   assert.deepEqual(data.problems, []);
   assert.deepEqual(data.architecture, []);
   assert.equal(data.rules.length, 14);
-  assert.deepEqual(data.rules[13], { n: 14, title: 'Rule 14', text: 'Keep it.' });
+  assert.deepEqual(data.rules[13], { n: 14, title: 'Rule 14', text: 'Keep it.', words: 'Rule 14. Keep it.' });
   assert.equal(data.constitutionDetails, '1. A note.');
+  // The message for the chat holds the whole rule as it stands in the file, also when it goes on in a second line.
+  fs.writeFileSync(file, '# Constitution\n## Rules\n1. **Never** delete data\n   without asking me.\n2. **Tax.** Show it.');
+  assert.deepEqual(load(root).rules.map((r) => r.words), ['Never delete data without asking me.', 'Tax. Show it.']);
   fs.writeFileSync(file, '# Constitution\n## Rules\n- An unnumbered rule.');
   assert.ok(load(root).problems.some(p => p.level === 'warning' && p.where === 'CONSTITUTION.md:3'));
 });

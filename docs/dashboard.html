@@ -34,8 +34,21 @@ h1{font-size:36px;line-height:1.15;letter-spacing:-1.3px;margin:20px 0 14px}
 .tabs button:hover{color:var(--ink)}
 .tabs [aria-selected=true]{color:var(--ink);border-bottom-color:var(--good)}
 .rules{list-style:none;padding:0;margin:12px 0 0}
-.rules li{display:flex;gap:14px;align-items:baseline;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 20px;margin-bottom:10px}
-.rules b{color:var(--good);font-variant-numeric:tabular-nums}
+.rules li{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 20px;margin-bottom:10px}
+.rules li>b{color:var(--good);font-variant-numeric:tabular-nums}
+.rules li>span{flex:1;min-width:0}
+.paper svg,.tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.guide .paper{display:flex;align-items:center;gap:6px;margin-bottom:10px;font:14px ui-monospace,Consolas,monospace}
+.tools{display:flex;align-self:flex-start;margin:-4px -8px -4px 0}
+.tools button{display:grid;place-items:center;width:34px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted)}
+.tools button:hover,.tools [aria-expanded=true]{color:var(--brand);background:var(--disc)}
+#add-rule{width:100%;padding:12px;border:1.5px dashed var(--tick);border-radius:14px;background:none;font:600 15px system-ui;color:var(--brand)}
+#add-rule:hover{background:var(--disc)}
+#say{flex:1 0 100%;padding:12px 0 2px;font-size:15px;color:var(--muted)}
+#say b{color:var(--ink)}
+#say .command{align-items:flex-end;margin-top:8px}
+#say textarea{flex:1;min-width:0;min-height:52px;padding:2px 0;border:0;outline:0;background:none;color:var(--ink);font:inherit;resize:none;field-sizing:content}
+#say .command:focus-within{border-color:var(--brand)}
 .watch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:14px;color:var(--muted)}
 .watch button,#rules-notice{border-radius:8px;border:1px solid var(--line);font:600 14px system-ui;color:var(--brand);background:var(--card);padding:8px 12px}
 #rules-notice{width:100%;margin-top:12px;color:var(--amber);border-color:currentColor}
@@ -230,7 +243,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   .diff{margin:0 14px 14px 30px}
   .changed .who{font-size:11px}
   .changed .title{margin-right:60px}
-  h1{font-size:28px;margin:16px 0 10px}.rules li{padding:12px 14px;gap:11px}
+  h1{font-size:28px;margin:16px 0 10px}.rules li{padding:12px 14px;gap:0 11px}
   .stats{gap:10px 20px;margin:14px 0;font-size:14px}.stat{gap:7px}.ring{width:27px;height:27px}.ring:after{width:19px;height:19px}
   .tree{--step:18px}.tree .tree .tree{--step:12px}.tree .tree .tree .tree{--step:0px}
   .spec>summary,.head{padding:13px 15px 15px 30px}.fold{display:block}
@@ -512,16 +525,22 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 </section>
 <div id="review-visuals"></div><section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
 <div class="guide">
+<p class="paper"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3"/></svg>simplesdd/CONSTITUTION.md</p>
 <p><b>Your agent must follow these rules.</b> Only you can change them.</p>
-<div id="rules-diff" class="diff"></div>
-<div class="watch"><span id="watch-label"></span><button id="watch-rules" data-rules="# Constitution
+</div>
+<div id="rules-top"><div id="rules-diff" class="diff"></div></div>
+<ol class="rules"><li><b>1</b><span><strong>Privacy.</strong> Never ask people for personal data that the app does not need.</span><div class="tools"><button data-say="Change rule 1 of the constitution to: Privacy. Never ask people for personal data that the app does not need." aria-expanded="false" aria-label="Edit rule 1" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-say="Remove rule 1 from the constitution: Privacy. Never ask people for personal data that the app does not need." aria-expanded="false" aria-label="Remove rule 1" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li><li><b>2</b><span><strong>Nothing gets lost.</strong> Never delete saved data without asking me.</span><div class="tools"><button data-say="Change rule 2 of the constitution to: Nothing gets lost. Never delete saved data without asking me." aria-expanded="false" aria-label="Edit rule 2" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-say="Remove rule 2 from the constitution: Nothing gets lost. Never delete saved data without asking me." aria-expanded="false" aria-label="Remove rule 2" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li><li><b>3</b><span><strong>No surprise bills.</strong> Ask me before you add a service that costs money.</span><div class="tools"><button data-say="Change rule 3 of the constitution to: No surprise bills. Ask me before you add a service that costs money." aria-expanded="false" aria-label="Edit rule 3" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-say="Remove rule 3 from the constitution: No surprise bills. Ask me before you add a service that costs money." aria-expanded="false" aria-label="Remove rule 3" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li></ol>
+<div><button id="add-rule" data-say="Add a rule to the constitution: " aria-expanded="false">+ Add a rule</button></div>
+<div id="say" hidden><label for="say-text"><b>Send this in your project chat.</b> Your agent shows you the change, and saves it in the file after your yes.</label>
+<div class="command"><textarea id="say-text" rows="3"></textarea><button aria-label="Copy the message">Copy</button></div></div>
+<div id="rules-end"><div class="watch" id="rules-watch"><span id="watch-label"></span><button id="watch-rules" data-rules="# Constitution
 
 ## Rules
 
 1. **Privacy.** Never ask people for personal data that the app does not need.
 2. **Nothing gets lost.** Never delete saved data without asking me.
-3. **No surprise bills.** Ask me before you add a service that costs money.">Remember these rules</button></div>
-<div class="actions">
+3. **No surprise bills.** Ask me before you add a service that costs money.">Remember these rules</button></div></div>
+<div class="guide actions">
 <section><b>Choose rules in chat</b>
 <p>Send this in your project chat. Your agent suggests rules based on the project. Answer with the numbers to save.</p>
 <div class="command"><code>simplesdd-constitution</code><button aria-label="Copy chat shortcut">Copy</button></div></section>
@@ -529,8 +548,6 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <p>Run this in your project folder. Pick a starter rule, add your own or edit an existing one. Preview before saving.</p>
 <div class="command"><code>npx @simplesdd/cli constitution</code><button aria-label="Copy terminal command">Copy</button></div></section>
 </div>
-</div>
-<ol class="rules"><li><b>1</b><span><strong>Privacy.</strong> Never ask people for personal data that the app does not need.</span></li><li><b>2</b><span><strong>Nothing gets lost.</strong> Never delete saved data without asking me.</span></li><li><b>3</b><span><strong>No surprise bills.</strong> Ask me before you add a service that costs money.</span></li></ol>
 
 </section>
 <p id="note"></p>
@@ -698,7 +715,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   function changes(card, entry, text, name = '', open = true) {
     const diff = node('details', '', 'diff');
     diff.open = open;
-    diff.append(node('summary', (name && name + ' · ') + 'Changes since you confirmed · ' + entry.date));
+    diff.append(node('summary', (name && name + ' · ') + 'Changes since you confirmed on ' + entry.date));
     const old = entry.text;
     compare(diff, 'Title', old.title, text.title);
     compare(diff, 'Group', old.parent, text.parent);
@@ -761,7 +778,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   // A personal reference copy can reveal edits made outside the guided workflow.
   // It never writes to the constitution or gives the agent permission to change it.
   const rulesKey = 'simplesdd:rules:' + project;
-  function watchRules() {
+  function watchRules(clicked) {
     const button = byId('watch-rules');
     if (!button?.dataset) return;
     const current = button.dataset.rules;
@@ -772,6 +789,10 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       const previous = localStorage.getItem(rulesKey);
       const changed = previous !== null && previous !== current;
       const same = previous === current;
+      // The changes stand above the rules, with their button. Without a change the button stands below. After a click it stays where it is.
+      const place = byId(changed ? 'rules-top' : 'rules-end');
+      const watch = byId('rules-watch');
+      if (!clicked && watch.parentElement !== place) place.append(watch);
       notice.hidden = !changed;
       diff.replaceChildren();
       if (current === undefined) {
@@ -788,7 +809,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         try {
           if (same) localStorage.removeItem(rulesKey);
           else localStorage.setItem(rulesKey, current);
-          watchRules();
+          watchRules(true);
         } catch { warn(); }
       };
     } catch {
@@ -1107,18 +1128,36 @@ for (const button of document.querySelectorAll('.command button')) {
   button.onclick = async () => {
     const code = button.previousElementSibling;
     try {
-      await navigator.clipboard.writeText(code.textContent);
+      await navigator.clipboard.writeText(code.value ?? code.textContent);
       button.textContent = 'Copied';
     } catch {
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      getSelection().removeAllRanges();
-      getSelection().addRange(range);
+      if (code.select) code.select();
+      else getSelection().selectAllChildren(code);
       button.textContent = 'Selected';
     }
     setTimeout(() => { button.textContent = 'Copy'; }, 1800);
   };
 }
+// This page cannot write to the file. The buttons of a rule show the message for the chat, and the reader can edit it there.
+const say = document.getElementById('say');
+let asked = null;
+function ask(button) {
+  const text = document.getElementById('say-text');
+  // What the reader wrote stays with its button.
+  if (asked) asked.dataset.say = text.value;
+  asked?.setAttribute('aria-expanded', false);
+  asked = asked === button ? null : button;
+  say.hidden = !asked;
+  if (!asked) return button.focus();
+  button.setAttribute('aria-expanded', true);
+  (button.closest('li') ?? button.parentElement).append(say);
+  text.value = button.dataset.say;
+  text.nextElementSibling.textContent = 'Copy';
+  text.focus();
+  text.setSelectionRange(text.value.length, text.value.length);
+}
+for (const button of document.querySelectorAll('[data-say]')) button.onclick = () => ask(button);
+if (say) say.onkeydown = event => { if (event.key === 'Escape') ask(asked); };
 // A spec group folds: its title hides and shows the spec items under it.
 function fold(button, open) {
   button.setAttribute('aria-expanded', open);

@@ -77,9 +77,13 @@ test('only the reader can set or replace the local copy of the project rules', (
   const changed = panel();
   assert.equal(changed.get('rules-notice').hidden, false);
   assert.equal(changed.get('rules-diff').children.length, 1);
+  // The button to accept the changes stands with them, above the rules. Without a change it stands below.
+  assert.deepEqual([changed, openPage(storage, data, 'elsewhere').panels].map((p) => ['rules-top', 'rules-end'].map((id) => p.get(id)?.children.length ?? 0)), [[1, 0], [0, 1]]);
   assert.equal(openPage(storage, data, 'elsewhere').panels.get('rules-notice').hidden, true);
   assert.deepEqual(storage, remembered);
+  // After the click the button stays where the reader clicked it.
   changed.get('watch-rules').onclick();
+  assert.deepEqual(['rules-top', 'rules-end'].map((id) => changed.get(id)?.children.length ?? 0), [1, 0]);
   assert.equal(panel().get('rules-notice').hidden, true);
   assert.equal(openPage(storage, { ...data, constitutionText: undefined }).panels.get('rules-notice').hidden, false);
   panel().get('watch-rules').onclick();
@@ -258,6 +262,39 @@ test('a click on a tab shows its panel and hides the other one', () => {
   tabs[2].onkeydown({ key: 'ArrowRight' });
   assert.deepEqual([panels.specs.hidden, panels.constitution.hidden], [false, 'until-found']);
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, -1, -1]);
+});
+
+test('the buttons of a rule show the message for the chat, and one place holds it', () => {
+  const html = render(load(example), { project: 'shop' });
+  const focus = [];
+  const box = (name) => ({ name, held: [], append(el) { this.held.push(el); } });
+  const [rule, end] = [box('rule'), box('end')];
+  const button = (name, say, li) => ({ name, dataset: { say }, attrs: {}, parentElement: end, closest: () => li, setAttribute(k, v) { this.attrs[k] = String(v); }, focus() { focus.push(name); } });
+  const [edit, add] = [button('edit', 'Change rule 1 of the constitution to: Stock.', rule), button('add', 'Add a rule to the constitution: ', null)];
+  const say = { hidden: true };
+  const copy = {};
+  const text = { nextElementSibling: copy, focus() { focus.push('text'); }, setSelectionRange(...at) { this.at = at; } };
+  const document = {
+    querySelector: () => ({ dataset: { project: 'shop' } }),
+    querySelectorAll: (selector) => selector === '[data-say]' ? [edit, add] : [],
+    getElementById: (id) => ({ say, 'say-text': text })[id] ?? null,
+  };
+  const localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], { document, localStorage, window: { addEventListener() {} }, location: { hash: '' } });
+  edit.onclick();
+  assert.deepEqual([say.hidden, text.value, text.at, edit.attrs['aria-expanded'], rule.held.length], [false, edit.dataset.say, [44, 44], 'true', 1]);
+  // Another button moves the message to its own place. The words of the reader stay with the first button.
+  text.value += ' Mine.';
+  copy.textContent = 'Copied';
+  add.onclick();
+  assert.deepEqual([copy.textContent, edit.dataset.say], ['Copy', 'Change rule 1 of the constitution to: Stock. Mine.']);
+  assert.deepEqual([say.hidden, text.value, edit.attrs['aria-expanded'], add.attrs['aria-expanded'], end.held.length], [false, add.dataset.say, 'false', 'true', 1]);
+  // Escape, or a second click, closes it and leads back to the button.
+  say.onkeydown({ key: 'Escape' });
+  assert.deepEqual([say.hidden, add.attrs['aria-expanded'], focus], [true, 'false', ['text', 'text', 'add']]);
+  edit.onclick();
+  edit.onclick();
+  assert.deepEqual([say.hidden, focus.at(-1)], [true, 'edit']);
 });
 
 test('the address #constitution opens the Constitution tab', () => {

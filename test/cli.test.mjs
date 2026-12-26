@@ -856,7 +856,15 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   assert.equal(specs.match(/<article /g).length, 4);
   assert.doesNotMatch(rules, /<article /);
   assert.equal(rules.match(/<li>/g).length, data.rules.length);
-  assert.match(rules, /<li><b>1<\/b><span><strong>Stock\.<\/strong> Never sell more bags than the store has in stock\.<\/span><\/li>/);
+  assert.match(rules, /<li><b>1<\/b><span><strong>Stock\.<\/strong> Never sell more bags than the store has in stock\.<\/span><div class="tools">/);
+  // The tab names its file. Each rule has a button to edit and one to remove it, and the last button adds a rule.
+  assert.match(rules, /<\/svg>simplesdd\/CONSTITUTION\.md<\/p>/);
+  const says = [...rules.matchAll(/data-say="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(says.length, 2 * data.rules.length + 1);
+  assert.deepEqual([says[0], says[1], says.at(-1)], ['Change rule 1 of the constitution to: Stock. Never sell more bags than the store has in stock.', 'Remove rule 1 from the constitution: Stock. Never sell more bags than the store has in stock.', 'Add a rule to the constitution: ']);
+  // An empty constitution still shows how to add the first rule, and the text of a rule stays text.
+  assert.match(render({ ...data, rules: [] }), /<b>No rules yet\.<\/b>[\s\S]*\+ Add a rule<\/button>/);
+  assert.match(render({ ...data, rules: [{ n: 1, title: null, text: '', words: 'Say "<b>" & `x`.' }] }), /data-say="Remove rule 1 from the constitution: Say &quot;&lt;b&gt;&quot; &amp; `x`\."/);
   assert.match(html, /<p id="note"><\/p>/);
   assert.doesNotMatch(html, /Decision history|<footer|Click a title/);
   for (const d of data.decisions) assert.equal(html.includes(d.title), false, d.title);

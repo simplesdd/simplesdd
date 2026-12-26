@@ -50,12 +50,12 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 <p align="center">
 <a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Pet Store”. 5 of 7 specs are confirmed: they have a green checkmark. “Pay” and “Delivery” have a gray one with the word “Confirm”. Under each title stands what the app does, like: people can search for food and toys by name."></a>
 <a href="docs/shot-map.png"><img src="docs/readme/small-map.png" width="172" alt="Map. The same specs as a map. “Shopping” stands in the middle, with lines to its six specs. Five dots are green: they are confirmed. “Pay” and “Delivery” are empty."></a>
-<a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Confirm a spec. The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people see the full price and pay by card, and if the payment fails, nothing is charged. Beside it stands a gray checkmark with the word “Confirm”."></a>
-<a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: never ask people for personal data that the app does not need."></a>
+<a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Confirm a spec. The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people see the price and pay by card, and if the payment fails, nothing is charged. Beside it stands a gray checkmark with the word “Confirm”."></a>
+<a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: never ask people for personal data that the app does not need. It names the file, CONSTITUTION.md. Each rule has a button to edit it and one to remove it, and under the rules stands “Add a rule”."></a>
 </p>
 <p align="center">
 <a href="docs/shot-architecture.png"><img src="docs/readme/small-architecture.png" width="172" alt="Architecture. Architecture topics: where the app runs, what is saved and who can log in. The first one is confirmed."></a>
-<a href="docs/shot-changed.png"><img src="docs/readme/small-changed.png" width="172" alt="Changed spec. The map with a spec that changed after the confirmation. “Return” is yellow, and its spec shows the old and the new number: people can send an order back within 30 days, not 14."></a>
+<a href="docs/shot-changed.png"><img src="docs/readme/small-changed.png" width="172" alt="Changed spec. The map with a spec that changed after the confirmation. “Pay” is yellow, and its spec shows the old and the new words: people now see the full price, with delivery."></a>
 <a href="https://simplesdd.dev/dashboard.html"><img src="docs/readme/small-try.png" width="172" alt="Try the example dashboard"></a>
 </p>
 
@@ -121,6 +121,8 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **Say in chat what you want to change,** like “Add a rule: never show ads.” or “Remove rule 2.” The constitution is the list of your rules. Your agent shows you the change first, and saves it only after your yes.
 
+**In the dashboard,** open the tab **Constitution**. Click the pencil to edit a rule, the bin to remove it, or “Add a rule”. You get a message for your agent. To edit or add a rule, write your words in it. Then copy it and send it in chat.
+
 **Do you want ideas?** Type `simplesdd-constitution` in chat. Your agent suggests rules with numbers. Answer “1 and 3” to save only these two.
 
 **In a terminal, without AI.** Run `npx @simplesdd/cli constitution` in your project folder. There you add, edit or remove a rule yourself.
@@ -143,7 +145,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 | **Specs** | What your app does. Click the title of a spec to read everything |
 | **Visuals** | Tables and diagrams that explain several specs at once. You see this tab after your first visual |
 | **Architecture** | What you cannot see in your app: where it runs, what is saved, who can log in, what it costs |
-| **Constitution** | The list of your rules |
+| **Constitution** | The list of your rules, with buttons to edit, remove or add one |
 
 | You see | It means |
 | :--- | :--- |
