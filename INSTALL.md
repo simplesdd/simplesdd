@@ -140,9 +140,9 @@ For new and existing projects
 
 ## Dashboard
 
-[![The dashboard of the example “Pet Store”. 5 of 7 specs are confirmed: they have a green checkmark. “Pay” and “Delivery” have a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
+[![The dashboard of the example “Pet Store”. 5 of 7 specs are confirmed: they have a green checkmark. “Pay” and “Delivery” have a gray one with the word “Confirm”. Under each title stands what the app does, like: people can search for food and toys by name.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
 
-[![The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. Beside it stands a gray checkmark with the word “Confirm”.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
+[![The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people see the full price and pay by card, and if the payment fails, nothing is charged. Beside it stands a gray checkmark with the word “Confirm”.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
 
 [Try the example dashboard →](https://simplesdd.dev/dashboard.html) · No sign-in
 

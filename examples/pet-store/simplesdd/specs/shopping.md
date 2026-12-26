@@ -32,11 +32,13 @@ Parent: Shopping
 
 Parent: Shopping
 
-> People pay by card.
+> People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.
 
 ### Details
-- The full price, with delivery, stands above the button Pay.
-- When the card does not work, the cart stays full.
+- Visa and Mastercard work.
+- The button shows the amount, like “Pay 23 €”.
+- A second click does not pay twice.
+- After the payment people see the number of their order.
 
 ## Order email
 <!-- id: order-email -->
