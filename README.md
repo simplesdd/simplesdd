@@ -84,7 +84,7 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 | Ask about the architecture | Chat: “Where is my data saved?” | ✓ | ✓ |
 | Update SimpleSDD | Terminal: `npx @simplesdd/cli@latest update` | ✓ | ✓ |
 
-Run the terminal commands in your project folder, or ask your agent to run them. The first time, npx asks “Ok to proceed?”: press Enter.
+Run the terminal commands in your project folder, or ask your agent to run them. The first time, npx asks “Ok to proceed?”: press Enter. With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 
 In chat, use your own words and your own language. Your agent writes the specs in your language too.
 
@@ -131,7 +131,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **Does your app already break a new rule?** Your agent tells you before you choose.
 
-**The constitution is not locked.** Anybody who works on your project can edit the file. If your project uses Git, its history shows every change.
+**The file is not locked.** Your agent changes it only after your yes, but people who work on your project can edit it too. If your project uses Git, its history shows every change.
 
 </details>
 
@@ -355,6 +355,6 @@ Remove SimpleSDD from this project.
 <br>
 <p><img src="docs/readme/author.png" width="56" height="56" alt="Photo of Marius Kazlauskas"><br>Created by <b>Marius Kazlauskas</b><br>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p>
 
-[Installation guide](INSTALL.md) · [Version 0.1.1](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
+[Installation guide](INSTALL.md) · [Version 0.1.2](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
 
 </div>

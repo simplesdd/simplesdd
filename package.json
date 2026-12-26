@@ -1,6 +1,6 @@
 {
   "name": "@simplesdd/cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Simple spec-driven development for vibe coders. You vibe code as usual, and the specs update automatically, in plain Markdown. You can read and confirm them any time in a local dashboard, one click each.",
   "keywords": [
     "spec-driven-development",

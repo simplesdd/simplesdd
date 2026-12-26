@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.1.2 — 2026-12-26
 
 - **The whole plan stands in the specs.** Your agent writes formats, calculations, limits and steps into the Details of a spec or an architecture topic, where you can confirm them. It makes no page of its own for them, also not one “for the agent”. If your project has such a page, your agent asks once whether to move it.
 - **Confirm and Reconfirm.** The button on a spec says what a click does: “Confirm” in place of “New”, and “Reconfirm” in place of “Changed”.

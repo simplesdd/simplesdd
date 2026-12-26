@@ -44,7 +44,7 @@ simplesdd/
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.1.1 is in this project.
+SimpleSDD 0.1.2 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -124,7 +124,7 @@ Install SimpleSDD in this project.
 | Ask about the architecture | Chat: “Where is my data saved?” | ✓ | ✓ |
 | Update SimpleSDD | Terminal: `npx @simplesdd/cli@latest update` | ✓ | ✓ |
 
-Run the terminal commands in your project folder, or ask your agent to run them. The first time, npx asks “Ok to proceed?”: press Enter.
+Run the terminal commands in your project folder, or ask your agent to run them. The first time, npx asks “Ok to proceed?”: press Enter. With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 
 In chat, use your own words and your own language. Your agent writes the specs in your language too.
 
@@ -226,7 +226,7 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **Does your app already break a new rule?** Your agent tells you before you choose.
 
-**The constitution is not locked.** Anybody who works on your project can edit the file. If your project uses Git, its history shows every change.
+**The file is not locked.** Your agent changes it only after your yes, but people who work on your project can edit it too. If your project uses Git, its history shows every change.
 
 </details>
 
@@ -303,8 +303,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.1.1
-This project: simplesdd/WORKFLOW.md is version 0.1.1
+simplesdd 0.1.2
+This project: simplesdd/WORKFLOW.md is version 0.1.2
 ```
 
 </details>

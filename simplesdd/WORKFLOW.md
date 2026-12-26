@@ -1,6 +1,6 @@
 # SimpleSDD workflow
 
-Version 0.1.1 · https://simplesdd.dev
+Version 0.1.2 · https://simplesdd.dev
 
 You maintain the specs as the user builds and tries the product. The user controls the project by reading what you write here and never opens the code. All paths below are inside `simplesdd/`.
 
