@@ -6,7 +6,12 @@ One row per spec, spec groups too. Use the exact title, the spec file name and t
 
 | Feature | Spec | Code | Built by | E2E |
 | :--- | :--- | :--- | :--- | :--- |
-| Shopping for pet food | shopping.md | src/catalog/, src/pickup/ | - | - |
-| Pet food filters | shopping.md | src/catalog/ | Sonnet 5.5 (medium) | e2e/filters.spec.ts |
-| Store pickup | shopping.md | src/pickup/ | Fable 5.2 (high) | e2e/pickup.spec.ts |
-| Low stock alerts | stock.md | src/stock/ | Haiku 5.5 (low) | - |
+| Shopping | shopping.md | src/shopping/ | - | - |
+| Search | shopping.md | src/shopping/search/ | Sonnet 5.6 (medium) | e2e/search.spec.ts |
+| Filter | shopping.md | src/shopping/filter/ | Sonnet 5.6 (medium) | e2e/filter.spec.ts |
+| Cart | shopping.md | src/shopping/cart/ | Sonnet 5.6 (medium) | e2e/cart.spec.ts |
+| Pay | shopping.md | src/shopping/pay/ | Opus 5.6 (high) | e2e/pay.spec.ts |
+| Orders | orders.md | src/orders/ | - | - |
+| Delivery | orders.md | src/orders/delivery/ | Sonnet 5.6 (medium) | e2e/delivery.spec.ts |
+| Order email | orders.md | src/orders/email/ | Sonnet 5.6 (medium) | e2e/email.spec.ts |
+| Return | orders.md | src/orders/return/ | Opus 5.6 (high) | - |

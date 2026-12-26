@@ -1,36 +1,50 @@
-# Shopping for pet food
+# Shopping
 
-## Shopping for pet food
+## Shopping
 <!-- id: shopping -->
 
-> Shoppers can get the right food for their pet.
+> People find what their pet needs and buy it.
 
-## Pet food filters
-<!-- id: pet-food-filters -->
+## Search
+<!-- id: search -->
 
-Parent: Shopping for pet food
+Parent: Shopping
 
-> Shoppers can show only dog food or cat food. Clearing the filter shows all food.
-
-### Chosen by the agent
-- Food that is out of stock stays on the list, marked “Sold out”.
+> People can search for food and toys by name.
 
 ### Details
-- The buttons All, Dogs and Cats stand above the food list. One is on at a time.
+- Big and small letters make no difference.
+- When nothing matches, the page says “Nothing found”.
+
+## Filter
+<!-- id: filter -->
+
+Parent: Shopping
+
+> People can choose to see only things for dogs or only things for cats.
+
+### Details
+- The buttons All, Dogs and Cats stand above the list. One is on at a time.
 - The list starts on All.
 
-## Store pickup
-<!-- id: store-pickup -->
+## Cart
+<!-- id: cart -->
 
-Parent: Shopping for pet food
+Parent: Shopping
 
-> Shoppers can reserve a bag of food for free. The store holds it for 24 hours. A bag that nobody collects goes back on sale.
-
-### Chosen by the agent
-- A shopper can reserve one bag at a time.
-- Shoppers must leave a phone number.
+> People can put things in the cart and take them out.
 
 ### Details
-- Food that is out of stock cannot be reserved.
-- The store uses the phone number only for that order.
-- Shoppers see the pickup deadline in the store’s local time.
+- The buttons + and – change the number of each thing.
+- The cart stays full when people close the browser.
+
+## Pay
+<!-- id: pay -->
+
+Parent: Shopping
+
+> People pay by card.
+
+### Details
+- The full price, with delivery, stands above the button Pay.
+- When the card does not work, the cart stays full.

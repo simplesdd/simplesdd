@@ -9,10 +9,11 @@ import { load, parseVisual, parseStamp, parseE2E, parseSpecFile, readTable, spli
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const example = path.join(repo, 'examples', 'invoice-app');
 
+// A copy of the empty template, of the small project in test/fixtures/, or of an example.
 function project(t, name = '') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'simplesdd-parse-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const source = name ? path.join(repo, 'examples', name) : repo;
+  const source = name === 'pet-store' ? path.join(repo, 'test', 'fixtures', name) : name ? path.join(repo, 'examples', name) : repo;
   fs.cpSync(path.join(source, 'simplesdd'), path.join(root, 'simplesdd'), { recursive: true });
   return root;
 }

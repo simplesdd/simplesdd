@@ -2,6 +2,6 @@
 
 ## Rules
 
-1. **Stock.** Never sell more bags than the store has in stock.
-2. **Pricing.** Show the full price before the shopper places an order.
-3. **Privacy.** Use personal data only for the purpose the shopper agreed to.
+1. **Full price.** Always show the full price before people pay.
+2. **In stock.** Never sell a thing that the store does not have.
+3. **No ads.** Never show ads, and never sell an email address.

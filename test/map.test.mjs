@@ -6,7 +6,7 @@ import { render } from '../lib/dashboard.mjs';
 import { map } from '../lib/map.mjs';
 import { load } from '../lib/parse.mjs';
 
-const petStore = () => load(fileURLToPath(new URL('../examples/pet-store', import.meta.url)));
+const petStore = () => load(fileURLToPath(new URL('./fixtures/pet-store', import.meta.url)));
 const mapOf = (data) => render(data).match(/<div id="map" hidden>([\s\S]*?)\n<div id="peek"/)?.[1];
 const dotsOf = (html) => [...html.matchAll(/<a(?: class="(\w+)")? id="dot-s-(\d+)" href="#s-(\d+)"(?: data-group="s-(\d+)")?>[\s\S]*?<i>([^<]*)<\/i>/g)].map((m) => m.slice(1, 6));
 

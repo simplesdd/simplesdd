@@ -3,6 +3,7 @@
 ## Not released yet
 
 - **The whole plan stands in the specs.** Your agent writes formats, calculations, limits and steps into the Details of a spec or an architecture topic, where you can confirm them. It makes no page of its own for them, also not one “for the agent”. If your project has such a page, your agent asks once whether to move it.
+- **Example.** [Pet Store](examples/pet-store/) is now a small online shop with 7 specs in 2 groups. The example dashboard shows it.
 
 ## 0.1.1 — 2026-12-23
 
@@ -30,4 +31,4 @@
 - **Constitution.** Choose “Remember these rules” to check future edits against a copy in your browser. The dashboard leaves the project file untouched.
 - **Built by and E2E.** The spec index names the AI model and the effort that built each spec, and the end-to-end test that covers it. The dashboard shows both under the spec.
 - **Update.** `npx @simplesdd/cli@latest update` replaces the workflow and restores missing starter files. It adds the columns the spec index needs and does not have: `Spec`, `Code`, `Built by`, `E2E`. Older columns stay in place.
-- **Examples.** [Pet Store](examples/pet-store/) shows how one pickup rule changed from 48 to 24 hours. [Sample project](examples/sample/) holds generic names.
+- **Examples.** [Pet Store](https://github.com/simplesdd/simplesdd/tree/v0.1.0/examples/pet-store) shows how one pickup rule changed from 48 to 24 hours. [Sample project](examples/sample/) holds generic names.

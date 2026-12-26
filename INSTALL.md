@@ -34,7 +34,7 @@ simplesdd/
 
 **A `CLAUDE.md` or a `GEMINI.md`** that is already there gets the same two lines, unless it loads `AGENTS.md`. Your own text in these files stays.
 
-**Your agent adds the specs as you build,** in files like `specs/friends.md`.
+**Your agent adds the specs as you build,** in files like `specs/shopping.md`.
 
 **No Git commit.** SimpleSDD never commits. You do it as usual.
 
@@ -140,9 +140,9 @@ For new and existing projects
 
 ## Dashboard
 
-[![The dashboard of the example “Chat App”. 6 of 10 specs are confirmed. “Friends” and “Add a friend” have a green checkmark. “Find a friend” is yellow: it changed after the confirmation, from “by name” to “by phone number”. “Remove a friend” is new and gray.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
+[![The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” is new and has a gray one. Under each title stands what the app does, like: people pay by card.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
 
-[![The map with one spec open. “Block” has a blue frame, and its spec stands under it. It is yellow and shows the words that changed.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
+[![The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. It is new, and its checkmark is gray.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
 
 [Try the example dashboard →](https://simplesdd.dev/dashboard.html) · No sign-in
 
@@ -173,7 +173,7 @@ For new and existing projects
 | Blue line | One spec mentions the other |
 | Question mark | The spec is not finished. Ask your agent to finish it |
 
-**The numbers at the top of the dashboard.** Chat App has 8 specs in 2 groups, **Friends** and **Chats**. A group has its own checkmark, so the dashboard counts 8 + 2 = 10: “6 of 10 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 8 specs can have a test: “6 of 8 with E2E”.
+**The numbers at the top of the dashboard.** Pet Store has 7 specs in 2 groups, **Shopping** and **Orders**. A group has its own checkmark, so the dashboard counts 7 + 2 = 9: “6 of 9 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 7 specs can have a test: “6 of 7 with E2E”.
 
 <details>
 <summary>Where is the dashboard page saved?</summary>
@@ -200,9 +200,9 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **Three kinds of text files about your app,** in the folder `simplesdd/`. You choose the rules in the constitution. Your agent writes the rest.
 
-**Constitution:** the list of your rules, like “Never show ads, and never sell a phone number.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
+**Constitution:** the list of your rules, like “Always show the full price before people pay.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
 
-**Specs:** what your app does, like “People find a friend by phone number.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
+**Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
 
 **Architecture:** what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what is saved, who can log in and what the app costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.
 
@@ -217,7 +217,7 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **In a terminal, without AI.** Run `npx @simplesdd/cli constitution` in your project folder. There you add, edit or remove a rule yourself.
 
-**What is a good rule?** One that is true for the whole app, like “Never show ads, and never sell a phone number.” A wish about one feature belongs in the spec of that feature.
+**What is a good rule?** One that is true for the whole app, like “Always show the full price before people pay.” A wish about one feature belongs in the spec of that feature.
 
 **Does your app already break a new rule?** Your agent tells you before you choose.
 
@@ -228,26 +228,26 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 <details>
 <summary>What does a spec look like?</summary>
 
-This is one spec of Chat App. Your agent writes it, so you do not have to learn this format:
+This is one spec of Pet Store. Your agent writes it, so you do not have to learn this format:
 
 ```markdown
-## Block
-<!-- id: block -->
+## Return
+<!-- id: return -->
 
-Parent: Friends
+Parent: Orders
 
-> People can block anybody. The blocked person cannot write to them (see Send a message).
+> People can send an order back within 30 days.
 
 ### Chosen by the agent
-- The blocked person gets no message about it.
+- People pay for sending it back.
+- Opened food cannot be sent back.
 
 ### Details
-- The blocked person cannot see their profile photo. Everybody else can.
-- The blocked person cannot send them a request.
-- People can unblock a person at any time.
+- The 30 days start on the day when the order comes.
+- The money goes back to the same card.
 ```
 
-**Friends** is its group. Specs that belong together are in one group, and one sentence says what they are for.
+**Orders** is its group. Specs that belong together are in one group, and one sentence says what they are for.
 
 **Chosen by the agent** lists what your agent decided without asking you. To change it, say so in chat.
 
@@ -256,21 +256,21 @@ All specs are in one list, `simplesdd/specs/INDEX.md`. **Feature** is the name o
 ```markdown
 | Feature | Spec | Code | Built by | E2E |
 | :--- | :--- | :--- | :--- | :--- |
-| Block | friends.md | src/friends/block/ | Fable 5.2 (high) | e2e/block.spec.ts |
+| Return | orders.md | src/orders/return/ | Opus 5.6 (high) | - |
 ```
 
-[See all files of Chat App](examples/chat/)
+[See all files of Pet Store](examples/pet-store/)
 
 </details>
 
 <details>
 <summary>What are visuals and decisions?</summary>
 
-**A visual** is a table or a diagram that explains several specs at once. In Chat App one table shows who can write a message, send a photo and see the profile photo.
+**A visual** is a table or a diagram that explains several specs at once. In Pet Store one table shows, day by day, what happens when Eva buys a toy.
 
 **One click confirms a visual and its specs.** Your agent offers a visual when it helps. You can also ask: “Show me this as a table.”
 
-**A decision** is an idea that you dropped, with the reason. In Chat App people first found a friend by name. Ten people had the same name, so now people use the phone number.
+**A decision** is an idea that you dropped, with the reason. In Pet Store people first had 14 days to send an order back. People on holiday asked for more time, so now they have 30.
 
 **Your agent reads the decisions before it builds,** so it does not suggest the same thing again.
 

@@ -45,24 +45,24 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 
 <h2 align="center">Screenshots</h2>
 
-<p align="center">Your specs say what your app does. You can read and confirm them in the dashboard, a page in your browser.<br>Example project: <b>Chat App</b></p>
+<p align="center">Your specs say what your app does. You can read and confirm them in the dashboard, a page in your browser.<br>Example project: <b>Pet Store</b></p>
 
 <p align="center">
-<a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Chat App”. 6 of 10 specs are confirmed. “Friends” and “Add a friend” have a green checkmark. “Find a friend” is yellow: it changed after the confirmation, from “by name” to “by phone number”. “Remove a friend” is new and gray."></a>
-<a href="docs/shot-map.png"><img src="docs/readme/small-map.png" width="172" alt="Map. The same specs as a map. Two groups, Friends and Chats, with lines to their specs. Six dots are green, two are yellow and two are gray."></a>
-<a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Spec on the map. The map with one spec open. “Block” has a blue frame, and its spec stands under it. It is yellow and shows the words that changed."></a>
-<a href="docs/shot-visual.png"><img src="docs/readme/small-diagram.png" width="172" alt="Diagram. A diagram: Tom sends Eva a request. When Eva says yes, they are friends and can write. When she says no, they cannot. Under it: confirms Add a friend and Send a message."></a>
+<a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” is new and has a gray one. Under each title stands what the app does, like: people pay by card."></a>
+<a href="docs/shot-map.png"><img src="docs/readme/small-map.png" width="172" alt="Map. The same specs as a map. Two groups, Shopping and Orders, with lines to their specs. Six dots are green, three are gray."></a>
+<a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Confirm a spec. The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. It is new, and its checkmark is gray."></a>
+<a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: always show the full price before people pay."></a>
 </p>
 <p align="center">
-<a href="docs/shot-table.png"><img src="docs/readme/small-table.png" width="172" alt="Table. A table: what a friend, somebody else and anybody blocked can do, like write a message or see the profile photo. Under it: confirms Send a message, Send a photo and Block."></a>
+<a href="docs/shot-table.png"><img src="docs/readme/small-table.png" width="172" alt="Table. A table with one order, day by day: on Monday Eva buys a toy, on Tuesday she gets an email, on Wednesday the toy is at her door. Under it: confirms Delivery and Order email."></a>
 <a href="docs/shot-architecture.png"><img src="docs/readme/small-architecture.png" width="172" alt="Architecture. Architecture topics: where the app runs, what is saved and who can log in. The first one is confirmed."></a>
-<a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: four rules, like: never let anybody write to a person who did not say yes."></a>
+<a href="docs/shot-changed.png"><img src="docs/readme/small-changed.png" width="172" alt="Changed spec. A spec that changed after the confirmation. “Return” is yellow and shows the old and the new number: people can send an order back within 30 days, not 14. Here each spec also shows its AI model and whether it has a test."></a>
 <a href="https://simplesdd.dev/dashboard.html"><img src="docs/readme/small-try.png" width="172" alt="Try the example dashboard"></a>
 </p>
 
 <h2 align="center">Who writes what</h2>
 
-<p align="center">Examples from <b>Chat App</b></p>
+<p align="center">Examples from <b>Pet Store</b></p>
 
 <p align="center">
 <picture>
@@ -96,9 +96,9 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **Three kinds of text files about your app,** in the folder `simplesdd/`. You choose the rules in the constitution. Your agent writes the rest.
 
-**Constitution:** the list of your rules, like “Never show ads, and never sell a phone number.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
+**Constitution:** the list of your rules, like “Always show the full price before people pay.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
 
-**Specs:** what your app does, like “People find a friend by phone number.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
+**Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
 
 **Architecture:** what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what is saved, who can log in and what the app costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.
 
@@ -126,7 +126,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **In a terminal, without AI.** Run `npx @simplesdd/cli constitution` in your project folder. There you add, edit or remove a rule yourself.
 
-**What is a good rule?** One that is true for the whole app, like “Never show ads, and never sell a phone number.” A wish about one feature belongs in the spec of that feature.
+**What is a good rule?** One that is true for the whole app, like “Always show the full price before people pay.” A wish about one feature belongs in the spec of that feature.
 
 **Does your app already break a new rule?** Your agent tells you before you choose.
 
@@ -164,33 +164,33 @@ In chat, use your own words and your own language. Your agent writes the specs i
 | Blue line | One spec mentions the other |
 | Question mark | The spec is not finished. Ask your agent to finish it |
 
-**The numbers at the top of the dashboard.** Chat App has 8 specs in 2 groups, **Friends** and **Chats**. A group has its own checkmark, so the dashboard counts 8 + 2 = 10: “6 of 10 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 8 specs can have a test: “6 of 8 with E2E”.
+**The numbers at the top of the dashboard.** Pet Store has 7 specs in 2 groups, **Shopping** and **Orders**. A group has its own checkmark, so the dashboard counts 7 + 2 = 9: “6 of 9 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 7 specs can have a test: “6 of 7 with E2E”.
 
 </details>
 
 <details>
 <summary>What does a spec look like?</summary>
 
-This is one spec of Chat App. Your agent writes it, so you do not have to learn this format:
+This is one spec of Pet Store. Your agent writes it, so you do not have to learn this format:
 
 ```markdown
-## Block
-<!-- id: block -->
+## Return
+<!-- id: return -->
 
-Parent: Friends
+Parent: Orders
 
-> People can block anybody. The blocked person cannot write to them (see Send a message).
+> People can send an order back within 30 days.
 
 ### Chosen by the agent
-- The blocked person gets no message about it.
+- People pay for sending it back.
+- Opened food cannot be sent back.
 
 ### Details
-- The blocked person cannot see their profile photo. Everybody else can.
-- The blocked person cannot send them a request.
-- People can unblock a person at any time.
+- The 30 days start on the day when the order comes.
+- The money goes back to the same card.
 ```
 
-**Friends** is its group. Specs that belong together are in one group, and one sentence says what they are for.
+**Orders** is its group. Specs that belong together are in one group, and one sentence says what they are for.
 
 **Chosen by the agent** lists what your agent decided without asking you. To change it, say so in chat.
 
@@ -199,21 +199,21 @@ All specs are in one list, `simplesdd/specs/INDEX.md`. **Feature** is the name o
 ```markdown
 | Feature | Spec | Code | Built by | E2E |
 | :--- | :--- | :--- | :--- | :--- |
-| Block | friends.md | src/friends/block/ | Fable 5.2 (high) | e2e/block.spec.ts |
+| Return | orders.md | src/orders/return/ | Opus 5.6 (high) | - |
 ```
 
-[See all files of Chat App](examples/chat/)
+[See all files of Pet Store](examples/pet-store/)
 
 </details>
 
 <details>
 <summary>What are visuals and decisions?</summary>
 
-**A visual** is a table or a diagram that explains several specs at once. In Chat App one table shows who can write a message, send a photo and see the profile photo.
+**A visual** is a table or a diagram that explains several specs at once. In Pet Store one table shows, day by day, what happens when Eva buys a toy.
 
 **One click confirms a visual and its specs.** Your agent offers a visual when it helps. You can also ask: “Show me this as a table.”
 
-**A decision** is an idea that you dropped, with the reason. In Chat App people first found a friend by name. Ten people had the same name, so now people use the phone number.
+**A decision** is an idea that you dropped, with the reason. In Pet Store people first had 14 days to send an order back. People on holiday asked for more time, so now they have 30.
 
 **Your agent reads the decisions before it builds,** so it does not suggest the same thing again.
 
@@ -266,7 +266,7 @@ simplesdd/
 
 **A `CLAUDE.md` or a `GEMINI.md`** that is already there gets the same two lines, unless it loads `AGENTS.md`. Your own text in these files stays.
 
-**Your agent adds the specs as you build,** in files like `specs/friends.md`.
+**Your agent adds the specs as you build,** in files like `specs/shopping.md`.
 
 **Do you already have code?** The list of specs starts empty. Go on as usual: your agent writes a spec for each part that it changes. To get specs for the whole app at once, say in chat: “Write specs for what this project already does.”
 

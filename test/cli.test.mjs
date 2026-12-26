@@ -644,7 +644,7 @@ test('dashboard shows a question as written, with a capital letter only on a pla
 });
 
 test('Pet Store shows the spec group, its two spec items, a spec item that stands alone and one checkmark for each', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   assert.deepEqual(data.problems, []);
   const html = render(data, { example: 'Pet Store' });
   assert.match(html, /<span>Example<\/span><\/header>\n<h1>Pet Store<\/h1>/);
@@ -683,7 +683,7 @@ test('Pet Store shows the spec group, its two spec items, a spec item that stand
 });
 
 test('the top row counts the confirmed specs, the end-to-end tests and the models', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   const row = () => render(data).match(/<div class="stats">([\s\S]*?)<\/div>\n<div class="tabs"/)[1];
   const models = () => [...row().matchAll(/<li title="([^"]+)"><i [^>]*><\/i><b>([^<]+)<\/b> (\d+%)<\/li>/g)].map((m) => m.slice(1));
   const bar = () => [...row().matchAll(/<i style="flex:(\d+);background:([^"]+)"><\/i>/g)].map((m) => m.slice(1).join(' '));
@@ -725,7 +725,7 @@ test('the dashboard command names the examples of this package', async (t) => {
 });
 
 test('confirmation follows the content of one spec, not its parent, its parts or its code path', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   const keys = (project = 'one') => [...render(data, { project }).matchAll(/data-key="([a-f0-9]+)"/g)].map(m => m[1]);
   const original = keys();
   assert.equal(new Set(original).size, 7);
@@ -756,7 +756,7 @@ test('the setup guide shows exactly what init and version print in a new repo', 
 });
 
 test('a spec with a missing summary or an open question cannot be confirmed, and a summary alone can', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   data.features[0].summary = [];
   data.features[1].details = ['  '];
   data.features[1].chosen = [];
@@ -771,7 +771,7 @@ test('a spec with a missing summary or an open question cannot be confirmed, and
 });
 
 test('the card shows what the agent chose above the fold, and the confirmation holds for it', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   const cards = () => render(data, { project: 'one' }).match(/<article .*?<\/article>/gs);
   const revision = (i) => cards()[i].match(/data-revision="([a-f0-9]+)"/)[1];
   // The list stands under the summary, before the reader opens the spec item.
@@ -801,7 +801,7 @@ test('the card shows what the agent chose above the fold, and the confirmation h
 });
 
 test('numbered steps keep their numbers in the dashboard', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   data.architecture[0].details = ['1. A shopper pays.', '  - By card only.', '2. The store packs.', '', '- One van.', '3. The van leaves.'];
   const html = render(data, { project: 'one' });
   assert.ok(html.includes('<ol start="1"><li>A shopper pays.</li><li class="sub">By card only.</li><li>The store packs.</li></ol><ul><li>One van.</li></ul><ol start="3"><li>The van leaves.</li></ol>'));
@@ -811,7 +811,7 @@ test('numbered steps keep their numbers in the dashboard', () => {
 });
 
 test('a revision holds the text of a spec, not its group, and an empty list of choices adds nothing', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   Object.assign(data.features[1], { title: 'T', parent: 'P', summary: ['S.'], details: ['- D.'], chosen: [] });
   const text = createHash('sha256').update(JSON.stringify(['one', 'T', 'S.', ['- D.']])).digest('hex');
   assert.ok(render(data, { project: 'one' }).includes(`data-revision="${text}"`));
@@ -821,7 +821,7 @@ test('a revision holds the text of a spec, not its group, and an empty list of c
 });
 
 test('dashboard escapes the area and the title in every place it shows them', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   const name = '"><img src=x>';
   data.features[1].area = `Area ${name}`;
   data.features[1].title = name;
@@ -832,7 +832,7 @@ test('dashboard escapes the area and the title in every place it shows them', ()
 });
 
 test('the dashboard separates specs, architecture and user-owned rules', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   const html = render(data, { example: 'Pet Store' });
   assert.deepEqual([...html.matchAll(/<button role="tab"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]), ['Specs', 'Visuals', 'Architecture', 'Constitution']);
   // Without a visual there is no tab for it.
@@ -863,7 +863,7 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
 });
 
 test('the title of the dashboard is the name of the project, escaped, and a small line above it has the time', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   data.name = '"><img src=x>';
   const html = render(data, { now: new Date(2026, 11, 20, 9, 5) });
   assert.doesNotMatch(html, /<img/);
@@ -966,7 +966,7 @@ test('a visual shows its table, its chain and its pictures, and escapes them', (
 });
 
 test('a title after "see" links to its card, in any language, and no confirmation changes', () => {
-  const data = load(path.join(repo, 'examples', 'pet-store'));
+  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   const keys = (html) => [...html.matchAll(/ data-revision="([^"]+)" data-snapshot="([^"]+)"/g)].map((m) => [m[1], m[2]]);
   const [group, item, other] = data.features;
   [group.title, item.title, other.title] = ['Orders', 'Closing "time"', 'Closing "time" at night'];

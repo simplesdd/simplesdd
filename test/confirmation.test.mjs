@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { render } from '../lib/dashboard.mjs';
 import { load } from '../lib/parse.mjs';
 
-const example = fileURLToPath(new URL('../examples/pet-store', import.meta.url));
+const example = fileURLToPath(new URL('./fixtures/pet-store', import.meta.url));
 
 // Pet Store without its visual: these tests count the cards of specs and topics.
 const plain = () => ({ ...load(example), visuals: [] });

@@ -22,8 +22,8 @@ test('the version is the same everywhere', () => {
 });
 
 test('the example holds the same WORKFLOW.md as the template', () => {
-  for (const project of ['invoice-app', 'pet-store', 'chat', 'sample']) {
-    for (const file of ['WORKFLOW.md', 'visuals/README.md']) assert.equal(read('examples', project, 'simplesdd', ...file.split('/')), read('simplesdd', ...file.split('/')), file);
+  for (const project of ['examples/invoice-app', 'examples/pet-store', 'examples/chat', 'examples/sample', 'test/fixtures/pet-store']) {
+    for (const file of ['WORKFLOW.md', 'visuals/README.md']) assert.equal(read(...project.split('/'), 'simplesdd', ...file.split('/')), read('simplesdd', ...file.split('/')), `${project}: ${file}`);
   }
 });
 
@@ -110,15 +110,15 @@ test('the user confirms a spec: no file says approve', () => {
   assert.match(read('docs', 'daily.svg'), />1 of 3 confirmed</);
 });
 
-test('every guide links to the example dashboard, and it shows the chat app', () => {
+test('every guide links to the example dashboard, and it shows the pet store', () => {
   const site = read('docs', 'index.html');
-  assert.ok(site.includes('Example project: <b>Chat App</b>'));
+  assert.ok(site.includes('Example project: <b>Pet Store</b>'));
   assert.match(site, /class="try" href="dashboard\.html"/);
   for (const file of ['README.md', 'INSTALL.md']) {
     assert.ok(read(file).includes('(https://simplesdd.dev/dashboard.html)'), file);
   }
   assert.ok(read('INSTALL.md').includes('docs/daily.svg'));
-  assert.match(read('docs', 'dashboard.html'), /<span>Example<\/span><\/header>\n<h1>Chat App<\/h1>/);
+  assert.match(read('docs', 'dashboard.html'), /<span>Example<\/span><\/header>\n<h1>Pet Store<\/h1>/);
 });
 
 test('the pictures of the dashboard are there, in their real size, and nothing in docs/ is left over', () => {
@@ -180,8 +180,8 @@ test('the site and README.md say who writes the constitution, the specs and the 
   const text = (s) => s.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
   const cards = [...site.split('<ul class="files">')[1].split('</ul>')[0].matchAll(/<p class="bar file">(.+)<\/p>\n<div class="about"><h3>(.+)<\/h3><p>(.+)<\/p><q>(.+)<\/q><\/div>\n<p class="who(?: you)?"><b>(.+)<\/b>(.+)<\/p>/g)].map((m) => m.slice(1).map(text));
   assert.deepEqual(cards.map(([, title, , , who]) => [title, who]), [['Constitution', 'You decide'], ['Specs', 'Automatic'], ['Architecture', 'Automatic']]);
-  // The sentences stand in the Chat App example, in the file that the card names.
-  for (const [file, , , example] of cards) assert.ok(read('examples', 'chat', 'simplesdd', ...file.slice(1).split('/')).includes(example), `${file}: ${example}`);
+  // The sentences stand in the Pet Store example, in the file that the card names.
+  for (const [file, , , example] of cards) assert.ok(read('examples', 'pet-store', 'simplesdd', ...file.slice(1).split('/')).includes(example), `${file}: ${example}`);
   // The picture in README.md says the same to a screen reader.
   const alt = read('README.md').match(/<img src="docs\/readme\/files\.png" alt="([^"]+)">/)[1];
   for (const [, title, what, , who] of cards) assert.ok(alt.includes(`${title}: ${what[0].toLowerCase()}${what.slice(1)}. ${who}`), title);
@@ -189,9 +189,9 @@ test('the site and README.md say who writes the constitution, the specs and the 
   const question = '<summary>What are the constitution, the specs and the architecture?</summary>';
   const answer = (s) => s.split(question)[1].split('</details>')[0].replace(/<[^>]+>|[*`]/g, '').replace(/\s+/g, ' ').trim();
   assert.equal(answer(read('README.md')), answer(site));
-  for (const [i, file] of ['CONSTITUTION.md', 'specs/friends.md', 'ARCHITECTURE.md'].entries()) {
+  for (const [i, file] of ['CONSTITUTION.md', 'specs/shopping.md', 'ARCHITECTURE.md'].entries()) {
     const example = [...answer(site).matchAll(/ike “([^”]+)”/g)][i][1];
-    assert.ok(read('examples', 'chat', 'simplesdd', ...file.split('/')).includes(example), `${file}: ${example}`);
+    assert.ok(read('examples', 'pet-store', 'simplesdd', ...file.split('/')).includes(example), `${file}: ${example}`);
   }
   const fix = 'Is something wrong or missing? Say it in chat, and your agent corrects it.';
   assert.ok(site.includes(`<p class="fix">${fix}</p>`) && read('README.md').includes(fix));
@@ -213,12 +213,14 @@ test('the diagram shows the daily loop, the automatic spec update and the confir
   assert.doesNotMatch(svg, /Keep tweaking|special commands/);
 });
 
-test('the example dashboard page is built from the current code and the current chat app', async () => {
+test('the example dashboard page is built from the current code and the current pet store', async () => {
   const { load } = await import('../lib/parse.mjs');
   const { render } = await import('../lib/dashboard.mjs');
   // The project id, the keys and the time differ from one build to the next.
   const plain = (html) => html.replace(/data-(project|revision|older|key)="[^"]*"/g, '').replace(/made \d{4}-\d\d-\d\d \d\d:\d\d/, '');
-  const fresh = render(load(path.join(repo, 'examples', 'chat')), { example: 'Chat App' });
+  const data = load(path.join(repo, 'examples', 'pet-store'));
+  assert.deepEqual(data.problems, []);
+  const fresh = render(data, { example: 'Pet Store' });
   assert.equal(plain(read('docs', 'dashboard.html')), plain(fresh), 'build docs/dashboard.html again: see AGENTS.md');
 });
 
@@ -255,11 +257,11 @@ test('the index has the same five columns in the workflow, the template, the exa
   assert.match(workflow, /or says the spec text is wrong, write it into the spec/);
 });
 
-test('the docs show Block as it stands in the Chat App example, in the format of the workflow', () => {
-  const block = read('examples', 'chat', 'simplesdd', 'specs', 'friends.md').match(/## Block\n[\s\S]*$/)[0].trim();
-  assert.match(block, /\n### Chosen by the agent\n- [\s\S]*\n\n### Details\n- /);
-  const row = read('examples', 'chat', 'simplesdd', 'specs', 'INDEX.md').match(/^\| Block \|.*$/m)[0];
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`\n${block}\n`) && read(file).includes(`\n${row}\n`), file);
+test('the docs show Return as it stands in the Pet Store example, in the format of the workflow', () => {
+  const spec = read('examples', 'pet-store', 'simplesdd', 'specs', 'orders.md').match(/## Return\n[\s\S]*$/)[0].trim();
+  assert.match(spec, /\n### Chosen by the agent\n- [\s\S]*\n\n### Details\n- /);
+  const row = read('examples', 'pet-store', 'simplesdd', 'specs', 'INDEX.md').match(/^\| Return \|.*$/m)[0];
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`\n${spec}\n`) && read(file).includes(`\n${row}\n`), file);
   const workflow = read('simplesdd', 'WORKFLOW.md');
   assert.match(workflow, /\n### Chosen by the agent\n- [^\n]+\n\n### Details\n- /);
   for (const rule of ['Files and groups', 'Group', 'Chosen by the agent', 'Details', 'One fact, one place']) assert.ok(workflow.includes(`\n**${rule}.** `), rule);
@@ -291,11 +293,11 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
     assert.ok(page.includes(dashboard), dashboard);
     for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(docs), `${file}: ${docs}`);
   }
-  // The numbers are the numbers of the Chat App.
-  const index = read('examples', 'chat', 'simplesdd', 'specs', 'INDEX.md').split('\n').filter((l) => /^\| (?!Feature|:---)/.test(l));
+  // The numbers are the numbers of Pet Store.
+  const index = read('examples', 'pet-store', 'simplesdd', 'specs', 'INDEX.md').split('\n').filter((l) => /^\| (?!Feature|:---)/.test(l));
   const tested = index.filter((l) => /e2e\//.test(l)).length;
   const groups = index.filter((l) => /\| - \| - \|$/.test(l)).length;
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`Chat App has ${index.length - groups} specs in ${groups} groups`) && read(file).includes(`so the dashboard counts ${index.length - groups} + ${groups} = ${index.length}: “6 of ${index.length} specs confirmed”`) && read(file).includes(`“${tested} of ${index.length - groups} with E2E”`), file);
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`Pet Store has ${index.length - groups} specs in ${groups} groups`) && read(file).includes(`so the dashboard counts ${index.length - groups} + ${groups} = ${index.length}: “6 of ${index.length} specs confirmed”`) && read(file).includes(`“${tested} of ${index.length - groups} with E2E”`), file);
 });
 
 test('one thing has one name: the list of rules is the constitution, and a question asks with the word of its answer', () => {
