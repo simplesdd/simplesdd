@@ -8,10 +8,8 @@ One row per spec, spec groups too. Use the exact title, the spec file name and t
 | :--- | :--- | :--- | :--- | :--- |
 | Shopping | shopping.md | src/shopping/ | - | - |
 | Search | shopping.md | src/shopping/search/ | Sonnet 5.6 (medium) | e2e/search.spec.ts |
-| Filter | shopping.md | src/shopping/filter/ | Sonnet 5.6 (medium) | e2e/filter.spec.ts |
 | Cart | shopping.md | src/shopping/cart/ | Sonnet 5.6 (medium) | e2e/cart.spec.ts |
 | Pay | shopping.md | src/shopping/pay/ | Opus 5.6 (high) | e2e/pay.spec.ts |
-| Orders | orders.md | src/orders/ | - | - |
-| Delivery | orders.md | src/orders/delivery/ | Sonnet 5.6 (medium) | e2e/delivery.spec.ts |
-| Order email | orders.md | src/orders/email/ | Sonnet 5.6 (medium) | e2e/email.spec.ts |
-| Return | orders.md | src/orders/return/ | Opus 5.6 (high) | - |
+| Order email | shopping.md | src/shopping/email/ | Sonnet 5.6 (medium) | e2e/email.spec.ts |
+| Delivery | shopping.md | src/shopping/delivery/ | Sonnet 5.6 (medium) | e2e/delivery.spec.ts |
+| Return | shopping.md | src/shopping/return/ | Opus 5.6 (high) | - |

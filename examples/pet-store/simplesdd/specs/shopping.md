@@ -3,7 +3,7 @@
 ## Shopping
 <!-- id: shopping -->
 
-> People find what their pet needs and buy it.
+> People buy food and toys for their pet.
 
 ## Search
 <!-- id: search -->
@@ -15,17 +15,6 @@ Parent: Shopping
 ### Details
 - Big and small letters make no difference.
 - When nothing matches, the page says “Nothing found”.
-
-## Filter
-<!-- id: filter -->
-
-Parent: Shopping
-
-> People can choose to see only things for dogs or only things for cats.
-
-### Details
-- The buttons All, Dogs and Cats stand above the list. One is on at a time.
-- The list starts on All.
 
 ## Cart
 <!-- id: cart -->
@@ -48,3 +37,38 @@ Parent: Shopping
 ### Details
 - The full price, with delivery, stands above the button Pay.
 - When the card does not work, the cart stays full.
+
+## Order email
+<!-- id: order-email -->
+
+Parent: Shopping
+
+> People get an email when their order is on its way.
+
+### Details
+- The email says what is in the order and on which day it comes.
+
+## Delivery
+<!-- id: delivery -->
+
+Parent: Shopping
+
+> The order comes in 2 days. Delivery costs 3 €.
+
+### Details
+- Saturday and Sunday count too.
+
+## Return
+<!-- id: return -->
+
+Parent: Shopping
+
+> People can send an order back within 30 days.
+
+### Chosen by the agent
+- People pay for sending it back.
+- Opened food cannot be sent back.
+
+### Details
+- The 30 days start on the day when the order comes.
+- The money goes back to the same card.

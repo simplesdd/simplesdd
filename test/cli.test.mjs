@@ -684,7 +684,7 @@ test('Pet Store shows the spec group, its two spec items, a spec item that stand
 
 test('the top row counts the confirmed specs, the end-to-end tests and the models', () => {
   const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
-  const row = () => render(data).match(/<div class="stats">([\s\S]*?)<\/div>\n<div class="tabs"/)[1];
+  const row = () => render(data).match(/<section id="specs"[^>]*>\n<div class="stats">([\s\S]*?)<\/div>\n<div class="views"/)[1];
   const models = () => [...row().matchAll(/<li title="([^"]+)"><i [^>]*><\/i><b>([^<]+)<\/b> (\d+%)<\/li>/g)].map((m) => m.slice(1));
   const bar = () => [...row().matchAll(/<i style="flex:(\d+);background:([^"]+)"><\/i>/g)].map((m) => m.slice(1).join(' '));
   // Every spec can be confirmed, the spec group too: four.

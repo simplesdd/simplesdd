@@ -18,7 +18,7 @@ header,#note,.files{font-size:14px;color:var(--muted)}
 .brand :last-child{margin-left:-3px;font-weight:400;color:var(--muted)}
 .logo{background:#087354;color:white;border-radius:7px;display:grid;place-items:center;width:26px;height:26px}
 h1{font-size:36px;line-height:1.15;letter-spacing:-1.3px;margin:20px 0 14px}
-.stats{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;margin-bottom:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;margin:18px 0;font-weight:600;font-variant-numeric:tabular-nums}
 .stat{gap:10px}
 .ring{flex:none;width:37px;height:37px;border-radius:50%;background:conic-gradient(var(--good) var(--part,0%),var(--line) 0);display:grid;place-items:center}
 .ring:after{content:'';width:26px;height:26px;border-radius:50%;background:var(--bg)}
@@ -44,7 +44,7 @@ main:has(#tab-constitution[aria-selected=true]) #rules-notice{display:none}
 #rules-diff:not(:empty){border-left:3px solid var(--amber);margin:12px 0;padding:4px 14px}
 .guide{margin:16px 0 4px;color:var(--muted)}
 .guide b{color:var(--ink)}
-.guide p{margin:4px 0}
+.guide p{margin:4px 0;text-wrap:pretty}
 .guide a{color:var(--brand);font-weight:600}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;margin:16px 0}
 .actions section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:15px;min-width:0}
@@ -146,7 +146,9 @@ figcaption{min-height:1.5em;margin:10px 0}
 .explains svg,#map a svg{flex:none;width:20px;height:20px;fill:var(--disc);color:var(--tick)}
 .explains .ok svg,#map .ok svg{fill:var(--good);color:var(--card)}
 .explains .stale svg{fill:none;color:var(--amber)}
-.explains .stale .tick,#map .stale .tick{display:none}
+/* Only a confirmed spec has a checkmark here. An empty dot waits for its first confirmation. */
+.explains li:not(.ok) .tick,#map a:not(.ok) .tick{display:none}
+.explains li:not(.ok,.stale) svg,#map a:not(.ok,.stale) svg{fill:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tick)}
 .explains .stale .again,#map .stale .again{display:block}
 .views{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:16px 0}
 .views .guide{margin:0}
@@ -171,8 +173,7 @@ figcaption{min-height:1.5em;margin:10px 0}
 #map a{position:relative;display:flex;align-items:center;gap:5px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.4;text-wrap:balance;pointer-events:auto}
 #map a>span{max-width:108px}
 #map i{padding-bottom:2px;font-style:normal;background:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#map a svg{position:relative;z-index:1;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--guide)}
-#map .ok svg,#map .stale svg{box-shadow:none}
+#map a svg{position:relative;z-index:1;border-radius:50%;background:var(--bg)}
 #map .stale svg{fill:var(--sun);color:var(--amber)}
 #map .stale,#map .ask{color:var(--amber)}
 #map .alone,#map .group{flex-direction:column;gap:2px;text-align:center}
@@ -230,7 +231,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   .changed .who{font-size:11px}
   .changed .title{margin-right:60px}
   h1{font-size:28px;margin:16px 0 10px}.rules li{padding:12px 14px;gap:11px}
-  .stats{gap:10px 20px;margin-bottom:12px;font-size:14px}.stat{gap:7px}.ring{width:27px;height:27px}.ring:after{width:19px;height:19px}
+  .stats{gap:10px 20px;margin:14px 0;font-size:14px}.stat{gap:7px}.ring{width:27px;height:27px}.ring:after{width:19px;height:19px}
   .tree{--step:18px}.tree .tree .tree{--step:12px}.tree .tree .tree .tree{--step:0px}
   .spec>summary,.head{padding:13px 15px 15px 30px}.fold{display:block}
   .spec>summary:before,.fold:before{left:12px;top:22px;width:6px;height:6px}.spec[open]>summary:before,.fold[aria-expanded=true]:before{top:20px}
@@ -252,10 +253,6 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <header><div class="brand"><span class="logo" aria-hidden="true">✓</span>SimpleSDD <span>dashboard</span></div>
 <span>Example</span></header>
 <h1>Pet Store</h1>
-<div class="stats"><div class="stat"><i class="ring" id="ring" aria-hidden="true"></i><span aria-live="polite"><b id="confirmed">0</b> of 9 specs confirmed</span></div><div class="stat"><i class="ring" style="--part:86%" aria-hidden="true"></i><span><b>6</b> of 7 with E2E</span></div><div class="stat models">
-    <div class="bar" aria-hidden="true"><i style="flex:5;background:var(--m1)"></i><i style="flex:2;background:var(--m2)"></i></div>
-    <ul><li>Built by</li><li title="5 specs"><i style="background:var(--m1)" aria-hidden="true"></i><b>Sonnet 5.6</b> 71%</li><li title="2 specs"><i style="background:var(--m2)" aria-hidden="true"></i><b>Opus 5.6</b> 29%</li></ul>
-  </div></div>
 <div class="tabs" role="tablist" aria-label="Dashboard">
   <button role="tab" id="tab-specs" aria-controls="specs" aria-selected="true">Specs</button>
   <button role="tab" id="tab-architecture" aria-controls="architecture" aria-selected="false" tabindex="-1">Architecture</button>
@@ -263,53 +260,49 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 </div>
 <button id="rules-notice" hidden>The constitution changed · Review the changes</button>
 <section id="specs" role="tabpanel" aria-labelledby="tab-specs">
+<div class="stats"><div class="stat"><i class="ring" id="ring" aria-hidden="true"></i><span aria-live="polite"><b id="confirmed">0</b> of 7 specs confirmed</span></div><div class="stat"><i class="ring" style="--part:83%" aria-hidden="true"></i><span><b>5</b> of 6 with E2E</span></div><div class="stat models">
+    <div class="bar" aria-hidden="true"><i style="flex:4;background:var(--m1)"></i><i style="flex:2;background:var(--m2)"></i></div>
+    <ul><li>Built by</li><li title="4 specs"><i style="background:var(--m1)" aria-hidden="true"></i><b>Sonnet 5.6</b> 67%</li><li title="2 specs"><i style="background:var(--m2)" aria-hidden="true"></i><b>Opus 5.6</b> 33%</li></ul>
+  </div></div>
 <div class="views"><div id="view" role="group" aria-label="View"><button aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>List</button><button aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.4 4.3l7.8 2.4-5.4 5.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.4" cy="4.3" r="2.6"/><circle cx="12.2" cy="6.7" r="2"/><circle cx="6.8" cy="12.2" r="2"/></g></svg>Map</button></div></div>
 <div id="review-specs"></div>
-<div id="map" hidden><svg aria-hidden="true"></svg><div class="groups" style="--groups:2"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+<div id="map" hidden><svg aria-hidden="true"></svg><div class="groups" style="--groups:1"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Shopping</i></span></a><ul><li style="--out:0.97"><a id="dot-s-1" href="#s-1" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Shopping</i></span></a><ul><li style="--out:0.90"><a id="dot-s-1" href="#s-1" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Search</i></span></a></li><li style="--out:0.97"><a id="dot-s-2" href="#s-2" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Search</i></span></a></li><li style="--out:1.00"><a id="dot-s-2" href="#s-2" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Filter</i></span></a></li></ul><ul><li style="--out:0.97"><a id="dot-s-3" href="#s-3" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Cart</i></span></a></li><li style="--out:0.90"><a id="dot-s-3" href="#s-3" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Cart</i></span></a></li><li style="--out:0.97"><a id="dot-s-4" href="#s-4" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Pay</i></span></a></li></ul><ul><li style="--out:0.90"><a id="dot-s-4" href="#s-4" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Pay</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-5" href="#s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Order email</i></span></a></li><li style="--out:1.00"><a id="dot-s-5" href="#s-5" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Orders</i></span></a><ul><li style="--out:0.97"><a id="dot-s-6" href="#s-6" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Delivery</i></span></a></li><li style="--out:0.97"><a id="dot-s-7" href="#s-7" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Order email</i></span></a></li></ul><ul><li style="--out:1.00"><a id="dot-s-8" href="#s-8" data-group="s-5"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+      </svg><span><i>Delivery</i></span></a></li><li style="--out:0.90"><a id="dot-s-6" href="#s-6" data-group="s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg><span><i>Return</i></span></a></li></ul></div></div></div>
 <div id="peek" popover><button class="close" popovertarget="peek" popovertargetaction="hide" aria-label="Close">×</button></div>
 <div id="list">
-<ul class="tree"><li><article id="s-0" data-revision="fa734bc94580c1085c1a9dd158550b50d3af680af28b39d046f253fbc3b6a03c" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;shopping&quot;,&quot;title&quot;:&quot;Shopping&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;People find what their pet needs and buy it.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
+<ul class="tree"><li><article id="s-0" data-revision="bcda5e812c260c7e8f41170525593f4960349c5f0412d803a7c97a3300b31e26" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;shopping&quot;,&quot;title&quot;:&quot;Shopping&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;People buy food and toys for their pet.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
     <div class="head">
-        <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Shopping</span></button><span class="count">4 specs</span>
-        <span class="teaser">People find what their pet needs and buy it.</span>
+        <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Shopping</span></button><span class="count">6 specs</span>
+        <span class="teaser">People buy food and toys for their pet.</span>
       </div>
-    <button data-key="fa734bc94580c1085c1a9dd158550b50d3af680af28b39d046f253fbc3b6a03c" aria-label="Confirm Shopping" aria-pressed="false" title="Confirm Shopping">
+    <button data-key="bcda5e812c260c7e8f41170525593f4960349c5f0412d803a7c97a3300b31e26" aria-label="Confirm Shopping" aria-pressed="false" title="Confirm Shopping">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -337,30 +330,10 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-2" data-revision="88d1887029736455a175ccd19952c26a8eb80f5ca6c5ed01d846156def875e82" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;filter&quot;,&quot;title&quot;:&quot;Filter&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People can choose to see only things for dogs or only things for cats.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The buttons All, Dogs and Cats stand above the list. One is on at a time.&quot;,&quot;- The list starts on All.&quot;]}" data-older="f6bc4da5a6bdad336ad4ceefab125184b45b6a493e666823b11ae440f78c6db1" aria-labelledby="name-2">
+<li><article id="s-2" data-revision="8aa6cb94266939b1f6cf40e079a9b2fb6e006dce097af43ddd185b169ec58725" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;cart&quot;,&quot;title&quot;:&quot;Cart&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People can put things in the cart and take them out.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The buttons + and – change the number of each thing.&quot;,&quot;- The cart stays full when people close the browser.&quot;]}" data-older="32268ca57b8967983c9ba158aba108ffd0780e78ea8a2ce48f042a785e0faff3" aria-labelledby="name-2">
     <details class="spec">
       <summary>
-        <span class="title" id="name-2">Filter</span>
-        <span class="teaser">People can choose to see only things for dogs or only things for cats.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/filter.spec.ts">✓ E2E</span></span>
-      </summary>
-      <div class="body"><ul><li>The buttons All, Dogs and Cats stand above the list. One is on at a time.</li><li>The list starts on All.</li></ul>
-        <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/filter/ · e2e/filter.spec.ts</details>
-      </div>
-    </details>
-    <button data-key="88d1887029736455a175ccd19952c26a8eb80f5ca6c5ed01d846156def875e82" aria-label="Confirm Filter" aria-pressed="false" title="Confirm Filter">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></li>
-<li><article id="s-3" data-revision="8aa6cb94266939b1f6cf40e079a9b2fb6e006dce097af43ddd185b169ec58725" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;cart&quot;,&quot;title&quot;:&quot;Cart&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People can put things in the cart and take them out.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The buttons + and – change the number of each thing.&quot;,&quot;- The cart stays full when people close the browser.&quot;]}" data-older="32268ca57b8967983c9ba158aba108ffd0780e78ea8a2ce48f042a785e0faff3" aria-labelledby="name-3">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-3">Cart</span>
+        <span class="title" id="name-2">Cart</span>
         <span class="teaser">People can put things in the cart and take them out.</span>
         <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/cart.spec.ts">✓ E2E</span></span>
       </summary>
@@ -377,10 +350,10 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-4" data-revision="13eb79723404a697061ccc890ec7aa3c6e41f1371b5754613ea6b3a716ed5721" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;pay&quot;,&quot;title&quot;:&quot;Pay&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People pay by card.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The full price, with delivery, stands above the button Pay.&quot;,&quot;- When the card does not work, the cart stays full.&quot;]}" data-older="50215f857afca51d0c12e9f151503a2fe25bae790890e77fc8f455d8054491a6" aria-labelledby="name-4">
+<li><article id="s-3" data-revision="13eb79723404a697061ccc890ec7aa3c6e41f1371b5754613ea6b3a716ed5721" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;pay&quot;,&quot;title&quot;:&quot;Pay&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People pay by card.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The full price, with delivery, stands above the button Pay.&quot;,&quot;- When the card does not work, the cart stays full.&quot;]}" data-older="50215f857afca51d0c12e9f151503a2fe25bae790890e77fc8f455d8054491a6" aria-labelledby="name-3">
     <details class="spec">
       <summary>
-        <span class="title" id="name-4">Pay</span>
+        <span class="title" id="name-3">Pay</span>
         <span class="teaser">People pay by card.</span>
         <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/pay.spec.ts">✓ E2E</span></span>
       </summary>
@@ -396,49 +369,16 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article></li></ul></li>
-<li><article id="s-5" data-revision="a4a067b7d340fc563026057b7ee01dc0fce4470832e3916c2037152a09bd0113" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;orders&quot;,&quot;title&quot;:&quot;Orders&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;People get what they bought.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-5">
-    <div class="head">
-        <button class="fold" aria-expanded="true" aria-controls="kids-5"><span class="title" id="name-5">Orders</span></button><span class="count">3 specs</span>
-        <span class="teaser">People get what they bought.</span>
-      </div>
-    <button data-key="a4a067b7d340fc563026057b7ee01dc0fce4470832e3916c2037152a09bd0113" aria-label="Confirm Orders" aria-pressed="false" title="Confirm Orders">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article><ul class="tree" id="kids-5"><li><article id="s-6" data-revision="0c9b8c290c197400808acd5fb48d390e0ccf2a74fee40d4cb6e1092fac233f6e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;delivery&quot;,&quot;title&quot;:&quot;Delivery&quot;,&quot;parent&quot;:&quot;Orders&quot;,&quot;summary&quot;:&quot;The order comes in 2 days. Delivery costs 3 €.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Saturday and Sunday count too.&quot;]}" data-older="1ab4b766cd81e361c97825e64f1ed3c4d81f60b16b6489aa6651670b93a7eb62" aria-labelledby="name-6">
-    <details class="spec">
-      <summary>
-        <span class="title" id="name-6">Delivery</span>
-        <span class="teaser">The order comes in 2 days. Delivery costs 3 €.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/delivery.spec.ts">✓ E2E</span></span>
-      </summary>
-      <div class="body"><ul><li>Saturday and Sunday count too.</li></ul>
-        <details class="files"><summary>Files</summary>specs/orders.md · src/orders/delivery/ · e2e/delivery.spec.ts</details>
-      </div>
-    </details>
-    <button data-key="0c9b8c290c197400808acd5fb48d390e0ccf2a74fee40d4cb6e1092fac233f6e" aria-label="Confirm Delivery" aria-pressed="false" title="Confirm Delivery">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
   </article></li>
-<li><article id="s-7" data-revision="e712e3995c730be9cf9291cb16e9cadf677cb7c243f3fdf60360c498b899e4a9" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;order-email&quot;,&quot;title&quot;:&quot;Order email&quot;,&quot;parent&quot;:&quot;Orders&quot;,&quot;summary&quot;:&quot;People get an email when their order is on its way.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The email says what is in the order and on which day it comes.&quot;]}" data-older="50b3ce36b32538cb57f4953e58d2dbf79ea9412b830e06f91610f24d2a6ae22a" aria-labelledby="name-7">
+<li><article id="s-4" data-revision="e712e3995c730be9cf9291cb16e9cadf677cb7c243f3fdf60360c498b899e4a9" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;order-email&quot;,&quot;title&quot;:&quot;Order email&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People get an email when their order is on its way.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The email says what is in the order and on which day it comes.&quot;]}" data-older="49775f6e816ffe3eeb37f4577798f0e04165064913a419f1dafc44b8ddaf9a7a" aria-labelledby="name-4">
     <details class="spec">
       <summary>
-        <span class="title" id="name-7">Order email</span>
+        <span class="title" id="name-4">Order email</span>
         <span class="teaser">People get an email when their order is on its way.</span>
         <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/email.spec.ts">✓ E2E</span></span>
       </summary>
       <div class="body"><ul><li>The email says what is in the order and on which day it comes.</li></ul>
-        <details class="files"><summary>Files</summary>specs/orders.md · src/orders/email/ · e2e/email.spec.ts</details>
+        <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/email/ · e2e/email.spec.ts</details>
       </div>
     </details>
     <button data-key="e712e3995c730be9cf9291cb16e9cadf677cb7c243f3fdf60360c498b899e4a9" aria-label="Confirm Order email" aria-pressed="false" title="Confirm Order email">
@@ -450,16 +390,36 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-8" data-revision="219c0faf0066e7565ce1202fb8bae33bfd1652b4aedaab18b2870022bdbd410e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;return&quot;,&quot;title&quot;:&quot;Return&quot;,&quot;parent&quot;:&quot;Orders&quot;,&quot;summary&quot;:&quot;People can send an order back within 30 days.&quot;,&quot;chosen&quot;:[&quot;- People pay for sending it back.&quot;,&quot;- Opened food cannot be sent back.&quot;],&quot;details&quot;:[&quot;- The 30 days start on the day when the order comes.&quot;,&quot;- The money goes back to the same card.&quot;]}" aria-labelledby="name-8">
+<li><article id="s-5" data-revision="0c9b8c290c197400808acd5fb48d390e0ccf2a74fee40d4cb6e1092fac233f6e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;delivery&quot;,&quot;title&quot;:&quot;Delivery&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;The order comes in 2 days. Delivery costs 3 €.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Saturday and Sunday count too.&quot;]}" data-older="0ee2fad94b33863728436b5932056797ef1c4fce88d68c858858937216d0910a" aria-labelledby="name-5">
     <details class="spec">
       <summary>
-        <span class="title" id="name-8">Return</span>
+        <span class="title" id="name-5">Delivery</span>
+        <span class="teaser">The order comes in 2 days. Delivery costs 3 €.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/delivery.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>Saturday and Sunday count too.</li></ul>
+        <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/delivery/ · e2e/delivery.spec.ts</details>
+      </div>
+    </details>
+    <button data-key="0c9b8c290c197400808acd5fb48d390e0ccf2a74fee40d4cb6e1092fac233f6e" aria-label="Confirm Delivery" aria-pressed="false" title="Confirm Delivery">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-6" data-revision="219c0faf0066e7565ce1202fb8bae33bfd1652b4aedaab18b2870022bdbd410e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;return&quot;,&quot;title&quot;:&quot;Return&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People can send an order back within 30 days.&quot;,&quot;chosen&quot;:[&quot;- People pay for sending it back.&quot;,&quot;- Opened food cannot be sent back.&quot;],&quot;details&quot;:[&quot;- The 30 days start on the day when the order comes.&quot;,&quot;- The money goes back to the same card.&quot;]}" aria-labelledby="name-6">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-6">Return</span>
         <span class="teaser">People can send an order back within 30 days.</span>
         <div class="chosen"><b>Chosen by the agent</b><ul><li>People pay for sending it back.</li><li>Opened food cannot be sent back.</li></ul></div>
         <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e">No E2E</span></span>
       </summary>
       <div class="body"><ul><li>The 30 days start on the day when the order comes.</li><li>The money goes back to the same card.</li></ul>
-        <details class="files"><summary>Files</summary>specs/orders.md · src/orders/return/</details>
+        <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/return/</details>
       </div>
     </details>
     <button data-key="219c0faf0066e7565ce1202fb8bae33bfd1652b4aedaab18b2870022bdbd410e" aria-label="Confirm Return" aria-pressed="false" title="Confirm Return">
@@ -552,7 +512,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 </section>
 <div id="review-visuals"></div><section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
 <div class="guide">
-<p><b>You control these rules.</b> Your agent must ask before changing a rule or making an exception.</p>
+<p><b>Your agent must follow these rules.</b> Only you can change them.</p>
 <div id="rules-diff" class="diff"></div>
 <div class="watch"><span id="watch-label"></span><button id="watch-rules" data-rules="# Constitution
 

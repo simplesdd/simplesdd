@@ -140,7 +140,7 @@ For new and existing projects
 
 ## Dashboard
 
-[![The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” has a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
+[![The dashboard of the example “Pet Store”. 5 of 7 specs are confirmed: they have a green checkmark. “Pay” and “Delivery” have a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
 
 [![The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. Beside it stands a gray checkmark with the word “Confirm”.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
 
@@ -169,11 +169,14 @@ For new and existing projects
 
 | On the map | It means |
 | :--- | :--- |
+| Green dot | You confirmed the spec |
+| Empty dot | You have not confirmed it yet |
+| Yellow dot | It changed after you confirmed it |
 | Gray line | The spec belongs to this group |
 | Blue line | One spec mentions the other |
 | Question mark | The spec is not finished. Ask your agent to finish it |
 
-**The numbers at the top of the dashboard.** Pet Store has 7 specs in 2 groups, **Shopping** and **Orders**. A group has its own checkmark, so the dashboard counts 7 + 2 = 9: “6 of 9 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 7 specs can have a test: “6 of 7 with E2E”.
+**The numbers above the specs.** Pet Store has 6 specs in one group, **Shopping**. The group has its own checkmark, so the dashboard counts 6 + 1 = 7: “5 of 7 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 6 specs can have a test: “5 of 6 with E2E”.
 
 <details>
 <summary>Where is the dashboard page saved?</summary>
@@ -234,7 +237,7 @@ This is one spec of Pet Store. Your agent writes it, so you do not have to learn
 ## Return
 <!-- id: return -->
 
-Parent: Orders
+Parent: Shopping
 
 > People can send an order back within 30 days.
 
@@ -247,7 +250,7 @@ Parent: Orders
 - The money goes back to the same card.
 ```
 
-**Orders** is its group. Specs that belong together are in one group, and one sentence says what they are for.
+**Shopping** is its group. Specs that belong together are in one group, and one sentence says what they are for.
 
 **Chosen by the agent** lists what your agent decided without asking you. To change it, say so in chat.
 
@@ -256,7 +259,7 @@ All specs are in one list, `simplesdd/specs/INDEX.md`. **Feature** is the name o
 ```markdown
 | Feature | Spec | Code | Built by | E2E |
 | :--- | :--- | :--- | :--- | :--- |
-| Return | orders.md | src/orders/return/ | Opus 5.6 (high) | - |
+| Return | shopping.md | src/shopping/return/ | Opus 5.6 (high) | - |
 ```
 
 [See all files of Pet Store](examples/pet-store/)

@@ -126,7 +126,7 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   const used = [...site.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]);
   for (const file of used) assert.ok(fs.existsSync(path.join(repo, 'docs', file)), file);
   // Each small screenshot is a link to the full one. A narrow screen may open a picture of its own.
-  const links = [...site.matchAll(/<li(?: class="low")?><a href="(shot-[^"]*\.png)"(?: data-narrow="([^"]*)")?><img src="([^"]*)"[^>]*>([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
+  const links = [...site.matchAll(/<li(?: style="--from:\d+%")?><a href="(shot-[^"]*\.png)"(?: data-narrow="([^"]*)")?><img src="([^"]*)"[^>]*>([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
   assert.equal(links.length, 6);
   for (const [, full, narrow, small, label, words] of links) {
     assert.ok([full, narrow].includes(small), small);
@@ -258,7 +258,7 @@ test('the index has the same five columns in the workflow, the template, the exa
 });
 
 test('the docs show Return as it stands in the Pet Store example, in the format of the workflow', () => {
-  const spec = read('examples', 'pet-store', 'simplesdd', 'specs', 'orders.md').match(/## Return\n[\s\S]*$/)[0].trim();
+  const spec = read('examples', 'pet-store', 'simplesdd', 'specs', 'shopping.md').match(/## Return\n[\s\S]*$/)[0].trim();
   assert.match(spec, /\n### Chosen by the agent\n- [\s\S]*\n\n### Details\n- /);
   const row = read('examples', 'pet-store', 'simplesdd', 'specs', 'INDEX.md').match(/^\| Return \|.*$/m)[0];
   for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`\n${spec}\n`) && read(file).includes(`\n${row}\n`), file);
@@ -297,7 +297,8 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
   const index = read('examples', 'pet-store', 'simplesdd', 'specs', 'INDEX.md').split('\n').filter((l) => /^\| (?!Feature|:---)/.test(l));
   const tested = index.filter((l) => /e2e\//.test(l)).length;
   const groups = index.filter((l) => /\| - \| - \|$/.test(l)).length;
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`Pet Store has ${index.length - groups} specs in ${groups} groups`) && read(file).includes(`so the dashboard counts ${index.length - groups} + ${groups} = ${index.length}: “6 of ${index.length} specs confirmed”`) && read(file).includes(`“${tested} of ${index.length - groups} with E2E”`), file);
+  assert.equal(groups, 1, 'the map of the example is one piece');
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`Pet Store has ${index.length - groups} specs in one group, **Shopping**`) && read(file).includes(`so the dashboard counts ${index.length - groups} + ${groups} = ${index.length}: “5 of ${index.length} specs confirmed”`) && read(file).includes(`“${tested} of ${index.length - groups} with E2E”`), file);
 });
 
 test('one thing has one name: the list of rules is the constitution, and a question asks with the word of its answer', () => {

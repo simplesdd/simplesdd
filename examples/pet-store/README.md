@@ -2,7 +2,7 @@
 
 A small online shop with food and toys for pets, built by vibe coding. Everybody has bought something online, so its specs are easy to read.
 
-**Two spec groups.** [Shopping](simplesdd/specs/shopping.md#shopping) says how people find and buy things. [Orders](simplesdd/specs/orders.md#orders) says what comes after that.
+**One group of specs.** [Shopping](simplesdd/specs/shopping.md#shopping) has six specs, from the search to the return of an order.
 
 **What you cannot see in the app.** The [architecture](simplesdd/ARCHITECTURE.md) says where the app runs, what is saved, who can log in and which other companies help.
 

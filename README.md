@@ -48,14 +48,14 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 <p align="center">Your specs say what your app does. You can read and confirm them in the dashboard, a page in your browser.<br>Example project: <b>Pet Store</b></p>
 
 <p align="center">
-<a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” has a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card."></a>
-<a href="docs/shot-map.png"><img src="docs/readme/small-map.png" width="172" alt="Map. The same specs as a map. Two groups, Shopping and Orders, with lines to their specs. Six dots are green, three are gray."></a>
+<a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Pet Store”. 5 of 7 specs are confirmed: they have a green checkmark. “Pay” and “Delivery” have a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card."></a>
+<a href="docs/shot-map.png"><img src="docs/readme/small-map.png" width="172" alt="Map. The same specs as a map. “Shopping” stands in the middle, with lines to its six specs. Five dots are green: they are confirmed. “Pay” and “Delivery” are empty."></a>
 <a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Confirm a spec. The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. Beside it stands a gray checkmark with the word “Confirm”."></a>
 <a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: never ask people for personal data that the app does not need."></a>
 </p>
 <p align="center">
 <a href="docs/shot-architecture.png"><img src="docs/readme/small-architecture.png" width="172" alt="Architecture. Architecture topics: where the app runs, what is saved and who can log in. The first one is confirmed."></a>
-<a href="docs/shot-changed.png"><img src="docs/readme/small-changed.png" width="172" alt="Changed spec. A spec that changed after the confirmation. “Return” is yellow and shows the old and the new number: people can send an order back within 30 days, not 14. Here each spec also shows its AI model and whether it has a test."></a>
+<a href="docs/shot-changed.png"><img src="docs/readme/small-changed.png" width="172" alt="Changed spec. The map with a spec that changed after the confirmation. “Return” is yellow, and its spec shows the old and the new number: people can send an order back within 30 days, not 14."></a>
 <a href="https://simplesdd.dev/dashboard.html"><img src="docs/readme/small-try.png" width="172" alt="Try the example dashboard"></a>
 </p>
 
@@ -159,11 +159,14 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 | On the map | It means |
 | :--- | :--- |
+| Green dot | You confirmed the spec |
+| Empty dot | You have not confirmed it yet |
+| Yellow dot | It changed after you confirmed it |
 | Gray line | The spec belongs to this group |
 | Blue line | One spec mentions the other |
 | Question mark | The spec is not finished. Ask your agent to finish it |
 
-**The numbers at the top of the dashboard.** Pet Store has 7 specs in 2 groups, **Shopping** and **Orders**. A group has its own checkmark, so the dashboard counts 7 + 2 = 9: “6 of 9 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 7 specs can have a test: “6 of 7 with E2E”.
+**The numbers above the specs.** Pet Store has 6 specs in one group, **Shopping**. The group has its own checkmark, so the dashboard counts 6 + 1 = 7: “5 of 7 specs confirmed”. This checkmark confirms only the one sentence of the group, not its specs. Only the 6 specs can have a test: “5 of 6 with E2E”.
 
 </details>
 
@@ -176,7 +179,7 @@ This is one spec of Pet Store. Your agent writes it, so you do not have to learn
 ## Return
 <!-- id: return -->
 
-Parent: Orders
+Parent: Shopping
 
 > People can send an order back within 30 days.
 
@@ -189,7 +192,7 @@ Parent: Orders
 - The money goes back to the same card.
 ```
 
-**Orders** is its group. Specs that belong together are in one group, and one sentence says what they are for.
+**Shopping** is its group. Specs that belong together are in one group, and one sentence says what they are for.
 
 **Chosen by the agent** lists what your agent decided without asking you. To change it, say so in chat.
 
@@ -198,7 +201,7 @@ All specs are in one list, `simplesdd/specs/INDEX.md`. **Feature** is the name o
 ```markdown
 | Feature | Spec | Code | Built by | E2E |
 | :--- | :--- | :--- | :--- | :--- |
-| Return | orders.md | src/orders/return/ | Opus 5.6 (high) | - |
+| Return | shopping.md | src/shopping/return/ | Opus 5.6 (high) | - |
 ```
 
 [See all files of Pet Store](examples/pet-store/)
