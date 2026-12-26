@@ -57,9 +57,10 @@ h1 b{font-weight:inherit;white-space:nowrap}
 #chat{scroll-margin-top:120px}
 .command button{min-width:76px;padding-inline:8px}
 figure{margin:0}
-.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px;list-style:none;margin:0;padding:0}
+.shots{display:flex;flex-wrap:wrap;justify-content:center;gap:32px 20px;list-style:none;margin:0;padding:0}
 .app{margin:-12px 0 28px;text-wrap:balance;text-align:center;font-size:18px;color:var(--muted)}
 .app b{color:var(--ink)}
+.shots li{width:calc((100% - 60px)/4)}
 .shots a{display:block;color:var(--ink);font-size:16px;font-weight:600;text-align:center;cursor:zoom-in}
 .shots a:hover{text-decoration:none}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;margin-bottom:12px;border:1px solid var(--line);border-radius:12px}
@@ -198,7 +199,7 @@ h1{font-size:clamp(32px,8.5vw,46px);margin-top:20px}
 .command{padding:14px 16px;gap:12px}
 .command code{font-size:clamp(13px,3.7vw,16px)}
 section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
-.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+.shots{gap:24px 16px}.shots li{width:calc((100% - 16px)/2)}
 .cmp :is(td,th){min-width:125px;padding:10px 6px}
 .cmp :is(td,th):first-child{min-width:92px}
 }
@@ -326,13 +327,12 @@ header,nav{gap:8px}
 <h2>Screenshots</h2>
 <p class="app">Your specs say what your app does. You can read and confirm them in the dashboard, a page in your browser.<br>Example project: <b>Pet Store</b></p>
 <ul class="shots">
-<li><a href="shot-specs.png" data-narrow="shot-specs-mobile.png"><img src="shot-specs.png" width="1700" height="1840" loading="lazy" alt="The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” is new and has a gray one. Under each title stands what the app does, like: people pay by card.">Specs</a><p hidden><strong>Each box is a spec.</strong> Green: you confirmed it. Gray: new. Confirm it when you want.</p></li>
+<li><a href="shot-specs.png" data-narrow="shot-specs-mobile.png"><img src="shot-specs.png" width="1700" height="1840" loading="lazy" alt="The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” has a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card.">Specs</a><p hidden><strong>Each box is a spec.</strong> Green: you confirmed it. Gray: not yet. Confirm it when you want.</p></li>
 <li class="low"><a href="shot-map.png" data-narrow="shot-map-mobile.png"><img src="shot-map-mobile.png" width="780" height="1060" loading="lazy" alt="The same specs as a map. Two groups, Shopping and Orders, with lines to their specs. Six dots are green, three are gray.">Map</a><p hidden><strong>See which specs belong together.</strong> Each dot is a spec. The big ones are the groups.</p></li>
-<li class="low"><a href="shot-map-spec.png" data-narrow="shot-map-spec-mobile.png"><img src="shot-map-spec-mobile.png" width="780" height="1060" loading="lazy" alt="The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. It is new, and its checkmark is gray.">Confirm a spec</a><p hidden><strong>To confirm a spec,</strong> read it and click the gray checkmark. It turns green.</p></li>
+<li class="low"><a href="shot-map-spec.png" data-narrow="shot-map-spec-mobile.png"><img src="shot-map-spec-mobile.png" width="780" height="1060" loading="lazy" alt="The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. Beside it stands a gray checkmark with the word “Confirm”.">Confirm a spec</a><p hidden><strong>To confirm a spec,</strong> read it and click Confirm. The checkmark turns green.</p></li>
 <li class="low"><a href="shot-rules.png" data-narrow="shot-rules-mobile.png"><img src="shot-rules.png" width="992" height="1000" loading="lazy" alt="The constitution of the app: three rules, like: always show the full price before people pay.">Constitution</a><p hidden><strong>The constitution is the list of your rules.</strong> Your agent asks you before it breaks one.</p></li>
-<li class="low"><a href="shot-table.png" data-narrow="shot-table-mobile.png"><img src="shot-table.png" width="992" height="1020" loading="lazy" alt="A table with one order, day by day: on Monday Eva buys a toy, on Tuesday she gets an email, on Wednesday the toy is at her door. Under it: confirms Delivery and Order email.">Table</a><p hidden><strong>Confirm a table,</strong> and its specs are confirmed too. Your agent makes one when you ask.</p></li>
 <li class="low"><a href="shot-architecture.png" data-narrow="shot-architecture-mobile.png"><img src="shot-architecture.png" width="992" height="1354" loading="lazy" alt="Architecture topics: where the app runs, what is saved and who can log in. The first one is confirmed.">Architecture</a><p hidden><strong>See what you cannot see in the app:</strong> where it runs, what is saved, who can log in.</p></li>
-<li class="low"><a href="shot-changed.png" data-narrow="shot-changed-mobile.png"><img src="shot-changed.png" width="1700" height="2208" loading="lazy" alt="A spec that changed after the confirmation. “Return” is yellow and shows the old and the new number: people can send an order back within 30 days, not 14. Here each spec also shows its AI model and whether it has a test.">Changed spec</a><p hidden><strong>Yellow: it changed after you confirmed it.</strong> Read the old and the new words, and click the arrow to confirm it again. E2E: a test that uses the app like a person.</p></li>
+<li class="low"><a href="shot-changed.png" data-narrow="shot-changed-mobile.png"><img src="shot-changed.png" width="1700" height="2208" loading="lazy" alt="A spec that changed after the confirmation. “Return” is yellow and shows the old and the new number: people can send an order back within 30 days, not 14. Here each spec also shows its AI model and whether it has a test.">Changed spec</a><p hidden><strong>Yellow: it changed after you confirmed it.</strong> Read the old and the new words, then click Reconfirm. E2E: a test that uses the app like a person.</p></li>
 <li><a class="try" href="dashboard.html"><span>Try it →</span>Example dashboard</a></li>
 </ul>
 </section>
@@ -384,7 +384,7 @@ header,nav{gap:8px}
 <p><strong>Architecture:</strong> what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what is saved, who can log in and what the app costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.</p></details>
 <details><summary>What happens when I confirm a spec?</summary>
 <p><strong>The checkmark turns green.</strong> It means: you read this text, and it is right.</p>
-<p><strong>The spec is not locked.</strong> When your agent changes it later, it turns yellow and shows the old and the new words. To confirm the new text, click the round arrow.</p>
+<p><strong>The spec is not locked.</strong> When your agent changes it later, it turns yellow and shows the old and the new words. To confirm the new text, click <b>Reconfirm</b>.</p>
 <p><strong>You do not have to confirm.</strong> Your agent never waits for it.</p>
 <p><strong>Your confirmations are saved in your browser,</strong> not in your project. In another browser, on another computer or in a copy of the project folder, all specs are gray again. The same happens when you clear the browser data, or move or rename the project folder. SimpleSDD sends nothing to the internet.</p></details>
 <details><summary>Why not Spec Kit or OpenSpec?</summary>

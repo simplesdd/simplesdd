@@ -140,9 +140,9 @@ For new and existing projects
 
 ## Dashboard
 
-[![The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” is new and has a gray one. Under each title stands what the app does, like: people pay by card.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
+[![The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” has a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card.](docs/shot-specs.png)](https://simplesdd.dev/dashboard.html)
 
-[![The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. It is new, and its checkmark is gray.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
+[![The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. Beside it stands a gray checkmark with the word “Confirm”.](docs/shot-map-spec.png)](https://simplesdd.dev/dashboard.html)
 
 [Try the example dashboard →](https://simplesdd.dev/dashboard.html) · No sign-in
 
@@ -158,14 +158,14 @@ For new and existing projects
 | You see | It means |
 | :--- | :--- |
 | Green, **You** | You confirmed it. To undo, click the checkmark again |
-| Gray, **New** | You have not confirmed it yet. To confirm it, click the checkmark |
-| Yellow, **Changed** | It changed after you confirmed it. You see the old and the new words. To confirm the new text, click the round arrow |
+| Gray, **Confirm** | You have not confirmed it yet. To confirm it, click **Confirm** |
+| Yellow, **Reconfirm** | It changed after you confirmed it. You see the old and the new words. To confirm the new text, click **Reconfirm** |
 | **Removed**, at the top | You confirmed it, and it is no longer there. **Confirm removal** only takes it off this list |
 | **Chosen by the agent** | Your agent decided this without asking you. To change it, say so in chat |
 | **Built by** | The AI model that last changed the code, and its effort setting, like “high” |
 | **✓ E2E** | An end-to-end test covers it: a test that uses your app as a person would. **No E2E**: there is no such test yet. To get one, ask in chat |
 
-**The map** shows which specs belong together. With two specs or more, click **Map** above them. Each small dot is a spec, each big dot is a group. Click a dot to read and confirm its spec.
+**The map** shows which specs belong together. With two specs or more, click **Map** above them. Each dot is a spec. The big ones are the groups. Click a dot to read and confirm its spec.
 
 | On the map | It means |
 | :--- | :--- |
@@ -187,7 +187,7 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **The checkmark turns green.** It means: you read this text, and it is right.
 
-**The spec is not locked.** When your agent changes it later, it turns yellow and shows the old and the new words. To confirm the new text, click the round arrow.
+**The spec is not locked.** When your agent changes it later, it turns yellow and shows the old and the new words. To confirm the new text, click **Reconfirm**.
 
 **You do not have to confirm.** Your agent never waits for it.
 
@@ -266,7 +266,7 @@ All specs are in one list, `simplesdd/specs/INDEX.md`. **Feature** is the name o
 <details>
 <summary>What are visuals and decisions?</summary>
 
-**A visual** is a table or a diagram that explains several specs at once. In Pet Store one table shows, day by day, what happens when Eva buys a toy.
+**A visual** is a table or a diagram that explains several specs at once.
 
 **One click confirms a visual and its specs.** Your agent offers a visual when it helps. You can also ask: “Show me this as a table.”
 

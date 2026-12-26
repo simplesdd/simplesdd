@@ -54,7 +54,7 @@ main:has(#tab-constitution[aria-selected=true]) #rules-notice{display:none}
 .command button:hover{color:var(--good)}
 .topics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 .again{display:none}
-.new .who{color:var(--muted);font-size:12px;font-weight:500}
+.new .who{color:var(--ink)}
 .changed,#peek:has(.changed){background:#fff8dc}
 .changed{border-color:var(--amber)}
 .changed>button .tick{display:none}
@@ -85,8 +85,8 @@ article{position:relative;border:1px solid var(--line);border-radius:16px;backgr
 summary,button{cursor:pointer}
 summary:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 summary::marker{color:var(--muted)}
-.spec>summary{list-style:none;position:relative;padding:16px 114px 17px 46px;border-radius:16px}
-.head{padding:16px 114px 17px 46px}
+.spec>summary{list-style:none;position:relative;padding:16px 138px 17px 46px;border-radius:16px}
+.head{padding:16px 138px 17px 46px}
 .fold{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:6px;padding:0}
 .spec>summary::-webkit-details-marker{display:none}
 .spec>summary:before,.fold:before{content:'';position:absolute;left:21px;top:27px;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg)}
@@ -121,7 +121,7 @@ ul>.step,ol>.step{list-style:none}
 .see{color:var(--brand);text-decoration:none}
 .see:hover,.seen:hover,.explains a:hover{text-decoration:underline}
 .visual{padding:0 22px 18px}
-.visual .head{padding:16px 92px 12px 0}
+.visual .head{padding:16px 121px 12px 0}
 .visual>button{right:18px}
 .show>*{margin:0 0 12px}
 .show ul,.show ol{padding-left:22px}
@@ -200,7 +200,7 @@ figcaption{min-height:1.5em;margin:10px 0}
 #peek article>button{right:50px}
 #peek .spec>summary,#peek .head{padding-right:20px}
 #peek .title,#peek .fold{display:block}
-#peek .title{margin-right:132px}
+#peek .title{margin-right:150px}
 #peek .area,#peek .count{margin:2px 0 0}
 #peek .fold{pointer-events:none;visibility:hidden}
 #peek .title{visibility:visible}
@@ -258,13 +258,12 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   </div></div>
 <div class="tabs" role="tablist" aria-label="Dashboard">
   <button role="tab" id="tab-specs" aria-controls="specs" aria-selected="true">Specs</button>
-  <button role="tab" id="tab-visuals" aria-controls="visuals" aria-selected="false" tabindex="-1">Visuals</button>
   <button role="tab" id="tab-architecture" aria-controls="architecture" aria-selected="false" tabindex="-1">Architecture</button>
   <button role="tab" id="tab-constitution" aria-controls="constitution" aria-selected="false" tabindex="-1">Constitution</button>
 </div>
 <button id="rules-notice" hidden>The constitution changed · Review the changes</button>
 <section id="specs" role="tabpanel" aria-labelledby="tab-specs">
-<div class="views"><div id="view" role="group" aria-label="View"><button aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>List</button><button aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.4 4.3l7.8 2.4-5.4 5.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.4" cy="4.3" r="2.6"/><circle cx="12.2" cy="6.7" r="2"/><circle cx="6.8" cy="12.2" r="2"/></g></svg>Map</button></div><p class="guide" id="quicker"><a href="#visuals">1 visual</a> confirms 2 of these specs with one click</p></div>
+<div class="views"><div id="view" role="group" aria-label="View"><button aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>List</button><button aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.4 4.3l7.8 2.4-5.4 5.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.4" cy="4.3" r="2.6"/><circle cx="12.2" cy="6.7" r="2"/><circle cx="6.8" cy="12.2" r="2"/></g></svg>Map</button></div></div>
 <div id="review-specs"></div>
 <div id="map" hidden><svg aria-hidden="true"></svg><div class="groups" style="--groups:2"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -416,7 +415,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       <summary>
         <span class="title" id="name-6">Delivery</span>
         <span class="teaser">The order comes in 2 days. Delivery costs 3 €.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/delivery.spec.ts">✓ E2E</span><a class="seen" href="#v-0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>One order, day by day</a></span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/delivery.spec.ts">✓ E2E</span></span>
       </summary>
       <div class="body"><ul><li>Saturday and Sunday count too.</li></ul>
         <details class="files"><summary>Files</summary>specs/orders.md · src/orders/delivery/ · e2e/delivery.spec.ts</details>
@@ -436,7 +435,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       <summary>
         <span class="title" id="name-7">Order email</span>
         <span class="teaser">People get an email when their order is on its way.</span>
-        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/email.spec.ts">✓ E2E</span><a class="seen" href="#v-0"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3h12v10H2zM2 11l4-4 3 3 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>One order, day by day</a></span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/email.spec.ts">✓ E2E</span></span>
       </summary>
       <div class="body"><ul><li>The email says what is in the order and on which day it comes.</li></ul>
         <details class="files"><summary>Files</summary>specs/orders.md · src/orders/email/ · e2e/email.spec.ts</details>
@@ -551,32 +550,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     </button>
   </article></div>
 </section>
-<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden="until-found">
-<p class="guide">Visuals confirmed · <b id="visuals-confirmed">0</b> of 1</p>
-<div id="review-visuals"></div>
-<div class="topics"><article id="v-0" data-revision="dd468c2fafacca4c27a4778854ab4ea04b69dd17e81187992b37975ea6a69561" data-snapshot="{&quot;kind&quot;:&quot;visuals&quot;,&quot;id&quot;:&quot;one-order&quot;,&quot;title&quot;:&quot;One order, day by day&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;Day · What happens · Email&quot;,&quot;Monday · Eva buys a toy. Delivery costs 3 € · –&quot;,&quot;Tuesday · The toy is on its way · Sent&quot;,&quot;Wednesday · The toy is at Eva’s door · –&quot;],&quot;explains&quot;:[&quot;Delivery&quot;,&quot;Order email&quot;],&quot;prints&quot;:[]}" class="visual" data-explains="s-6 s-7" aria-labelledby="name-v-0">
-    <div class="head"><span class="title" id="name-v-0">One order, day by day</span></div>
-    <div class="show"><div class="table"><table><thead><tr data-row="Day · What happens · Email"><th>Day</th><th>What happens</th><th>Email</th></tr></thead><tbody><tr data-row="Monday · Eva buys a toy. Delivery costs 3 € · –"><th>Monday</th><td>Eva buys a toy. Delivery costs 3 €</td><td class="no">–</td></tr><tr data-row="Tuesday · The toy is on its way · Sent"><th>Tuesday</th><td>The toy is on its way</td><td>Sent</td></tr><tr data-row="Wednesday · The toy is at Eva’s door · –"><th>Wednesday</th><td>The toy is at Eva’s door</td><td class="no">–</td></tr></tbody></table></div></div>
-    <ul class="explains"><li>Confirms</li><li data-card="s-6"><a href="#s-6"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Delivery</a></li><li data-card="s-7"><a href="#s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>Order email</a></li></ul>
-    <button data-key="dd468c2fafacca4c27a4778854ab4ea04b69dd17e81187992b37975ea6a69561" aria-label="Confirm One order, day by day and what it explains" aria-pressed="false" title="Confirm One order, day by day and what it explains">
-      <span class="who"></span>
-      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
-        <circle cx="12" cy="12" r="11"/>
-          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </article></div>
-</section>
-<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
+<div id="review-visuals"></div><section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
 <div class="guide">
 <p><b>You control these rules.</b> Your agent must ask before changing a rule or making an exception.</p>
 <div id="rules-diff" class="diff"></div>
@@ -922,11 +896,11 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       for (const other of explains) if (other.changed) changes(card, other.entry, other.text, other.text.title, !item.own);
       if (!button) continue;
       if (confirmed) counts[text.kind]++;
-      const action = confirmed ? 'Undo confirmation for ' : changed ? 'Confirm changes to ' : 'Confirm ';
+      const action = confirmed ? 'Undo confirmation for ' : changed ? 'Reconfirm ' : 'Confirm ';
       button.setAttribute('aria-pressed', !!confirmed);
       button.setAttribute('aria-label', action + text.title + (explains.length ? ' and what it explains' : ''));
       button.title = confirmed ? 'Confirmed by you · ' + entry.date + ' · Click to undo' : action + text.title;
-      button.querySelector('.who').textContent = confirmed ? 'You' : changed ? 'Changed' : 'New';
+      button.querySelector('.who').textContent = confirmed ? 'You' : changed ? 'Reconfirm' : 'Confirm';
       button.onclick = () => {
         // An undo brings back what stood there before the click, also the change that waited.
         const undo = (what) => what.entry.before ? saved.set(what.id, what.entry.before) : saved.delete(what.id);

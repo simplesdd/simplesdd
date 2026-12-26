@@ -127,7 +127,7 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   for (const file of used) assert.ok(fs.existsSync(path.join(repo, 'docs', file)), file);
   // Each small screenshot is a link to the full one. A narrow screen may open a picture of its own.
   const links = [...site.matchAll(/<li(?: class="low")?><a href="(shot-[^"]*\.png)"(?: data-narrow="([^"]*)")?><img src="([^"]*)"[^>]*>([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
-  assert.equal(links.length, 7);
+  assert.equal(links.length, 6);
   for (const [, full, narrow, small, label, words] of links) {
     assert.ok([full, narrow].includes(small), small);
     if (narrow) assert.ok(fs.existsSync(path.join(repo, 'docs', narrow)), narrow);
@@ -135,7 +135,7 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   }
   // The page reserves the real size of each picture.
   const shots = [...site.matchAll(/(?:src|srcset)="(shot-[^"]*\.png)" width="(\d+)" height="(\d+)"/g)];
-  assert.ok(shots.length >= 7, `${shots.length} pictures`);
+  assert.ok(shots.length >= 6, `${shots.length} pictures`);
   for (const [, file, width, height] of shots) {
     const png = fs.readFileSync(path.join(repo, 'docs', file));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [+width, +height], file);
@@ -166,7 +166,7 @@ test('README.md has the parts of the site, in the same order, with pictures of t
   for (const file of fs.readdirSync(path.join(repo, 'docs', 'readme'))) assert.ok(used.includes(`docs/readme/${file}`), `nothing uses docs/readme/${file}`);
   // The same screenshots, with the same words for screen readers.
   const shots = [...site.matchAll(/<a href="(shot-[^"]+)"[^>]*><img [^>]*alt="([^"]*)">([^<]+)<\/a>/g)];
-  assert.ok(shots.length >= 7, `${shots.length} pictures`);
+  assert.ok(shots.length >= 6, `${shots.length} pictures`);
   for (const [, file, alt, name] of shots) {
     const small = readme.split(`<a href="docs/${file}"><img src="docs/readme/small-`)[1]?.split('</a>')[0];
     assert.ok(small?.includes(` alt="${name}. ${alt}">`), file);
@@ -277,8 +277,8 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
       '**Your confirmations are saved in your browser,** not in your project.',
       '**To open it,** say in chat: “Open my SimpleSDD dashboard.” The page does not change by itself, and a reload does not help.',
       '| Green, **You** | You confirmed it.',
-      '| Gray, **New** | You have not confirmed it yet.',
-      '| Yellow, **Changed** | It changed after you confirmed it.',
+      '| Gray, **Confirm** | You have not confirmed it yet.',
+      '| Yellow, **Reconfirm** | It changed after you confirmed it.',
       '| **Chosen by the agent** | Your agent decided this without asking you. To change it, say so in chat |',
       '| **Built by** | The AI model that last changed the code, and its effort setting, like “high” |',
       '**The map** shows which specs belong together. With two specs or more, click **Map** above them.',
@@ -289,7 +289,7 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
   }
   // The dashboard uses the same words for the three states and for the parts of a card.
   const page = read('docs', 'dashboard.html');
-  for (const [docs, dashboard] of [['**You** |', "'You'"], ['**New** |', "'New'"], ['**Changed** |', "'Changed'"], ['**Removed**', "'Removed · '"], ['**Confirm removal**', "'Confirm removal'"], ['**No E2E**', '>No E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['| **Architecture** |', '>Architecture<'], ['| **Constitution** |', '>Constitution<'], ['“Remember these rules”', 'Remember these rules']]) {
+  for (const [docs, dashboard] of [['**You** |', "'You'"], ['**Confirm** |', "'Confirm'"], ['**Reconfirm** |', "'Reconfirm'"], ['**Removed**', "'Removed · '"], ['**Confirm removal**', "'Confirm removal'"], ['**No E2E**', '>No E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['| **Architecture** |', '>Architecture<'], ['| **Constitution** |', '>Constitution<'], ['“Remember these rules”', 'Remember these rules']]) {
     assert.ok(page.includes(dashboard), dashboard);
     for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(docs), `${file}: ${docs}`);
   }

@@ -112,14 +112,14 @@ test('changing, reverting or removing a confirmed spec keeps the last text for r
   data.features.splice(1, 1);
   const after = openPage(storage, data);
   assert.equal(after.panels.get('confirmed').textContent, 2);
-  assert.equal(after.cards[1].who.textContent, 'Changed');
+  assert.equal(after.cards[1].who.textContent, 'Reconfirm');
   const diff = after.cards[1].children[0].children[1].children.flatMap(n => n.className === 'edit' ? n.children : n);
   assert.match(diff.find(n => n.tag === 'del').textContent, /24 hours/);
   assert.match(diff.find(n => n.tag === 'ins').textContent, /48/);
   const removed = after.panels.get('review-specs').children.find(n => n.className === 'removed');
   assert.match(removed.children[0].textContent, /^Removed/);
   const reverted = openPage(storage, plain());
-  assert.deepEqual(reverted.cards.map(c => c.who.textContent), ['You', 'Changed', 'Changed', 'You', 'You', 'You']);
+  assert.deepEqual(reverted.cards.map(c => c.who.textContent), ['You', 'Reconfirm', 'Reconfirm', 'You', 'You', 'You']);
   reverted.cards[1].button.onclick();
   assert.equal(openPage(storage, plain()).cards[1].who.textContent, 'You');
 });
@@ -131,7 +131,7 @@ test('a change in what the agent chose asks for a new confirmation and shows bot
   pickup.button.onclick();
   data.features[2].chosen = ['- A shopper can reserve two bags at a time.', data.features[2].chosen[1]];
   const changed = openPage(storage, data).cards[2];
-  assert.equal(changed.who.textContent, 'Changed');
+  assert.equal(changed.who.textContent, 'Reconfirm');
   const [title, line, ...others] = changed.children[0].children;
   assert.match(title.textContent, /^Changes since you confirmed/);
   assert.equal(line.children[0].textContent, 'Chosen by the agent · ');
@@ -159,7 +159,7 @@ test('a confirmation from before the list of choices still counts, and the new l
   assert.equal(removed.children[0].textContent, 'Removed · Store pickup');
   data.features[2].chosen = chosen;
   const card = openPage(storage, data).cards[2];
-  assert.equal(card.who.textContent, 'Changed');
+  assert.equal(card.who.textContent, 'Reconfirm');
   assert.equal(card.children[0].children[1].children[0].textContent, 'Chosen by the agent · ');
 });
 
@@ -172,8 +172,8 @@ test('a confirmation from an older dashboard, which counted the parent, still co
   for (const [, entry] of saved) entry.revision = 'older';
   storage.set(key, JSON.stringify(saved));
   data.features[1].details = [...data.features[1].details, '- One more line.'];
-  assert.deepEqual(openPage(storage, data).cards.map((c) => c.who.textContent), ['You', 'Changed', 'You', 'You', 'You', 'You']);
-  assert.deepEqual(openPage(storage, data).cards.map((c) => c.who.textContent), ['You', 'Changed', 'You', 'You', 'You', 'You']);
+  assert.deepEqual(openPage(storage, data).cards.map((c) => c.who.textContent), ['You', 'Reconfirm', 'You', 'You', 'You', 'You']);
+  assert.deepEqual(openPage(storage, data).cards.map((c) => c.who.textContent), ['You', 'Reconfirm', 'You', 'You', 'You', 'You']);
   // A format error elsewhere does not call the same text changed.
   storage.set(key, JSON.stringify(saved));
   const broken = { ...plain(), problems: [{ level: 'error', where: 'specs/INDEX.md:9', text: 'A bad row.' }] };
@@ -204,8 +204,8 @@ test('architecture topics have their own confirmations, track renames by ID and 
   assert.equal(page.panels.get('confirmed').textContent, 0);
   topic.title = 'New hosting';
   const changed = openPage(storage, data);
-  assert.equal(changed.cards.at(-1).who.textContent, 'Changed');
-  assert.equal(changed.cards[1].who.textContent, 'New');
+  assert.equal(changed.cards.at(-1).who.textContent, 'Reconfirm');
+  assert.equal(changed.cards[1].who.textContent, 'Confirm');
   changed.cards.at(-1).button.onclick();
   assert.equal(openPage(storage, data).cards.at(-1).who.textContent, 'You');
   data.architecture = [];
@@ -224,7 +224,7 @@ test('old dates migrate when text matches, but undo and future changes do not re
   assert.equal(moved.cards[0].who.textContent, 'You');
   assert.equal(storage.has('simplesdd:' + revision), false);
   moved.cards[0].button.onclick();
-  assert.equal(openPage(storage, data).cards[0].who.textContent, 'New');
+  assert.equal(openPage(storage, data).cards[0].who.textContent, 'Confirm');
 });
 
 // The three tabs and their panels, as far as the page's own code uses them.
@@ -346,7 +346,7 @@ test('an unrelated project or a broken index cannot discard valid confirmations'
   const storage = new Map();
   const data = load(example);
   openPage(storage, data).cards[0].button.onclick();
-  assert.equal(openPage(storage, data, 'another-shop').cards[0].who.textContent, 'New');
+  assert.equal(openPage(storage, data, 'another-shop').cards[0].who.textContent, 'Confirm');
   const broken = { ...data, features: [], problems: [{ level: 'error', where: 'specs/INDEX.md', text: 'Missing' }] };
   assert.equal(openPage(storage, broken).panels.get('review-specs').children.length, 0);
   assert.equal(openPage(storage, data).cards[0].who.textContent, 'You');
@@ -360,24 +360,24 @@ test('one click on a visual confirms the specs it explains, and an undo takes ba
   const state = () => openPage(storage, data).cards.map((c) => c.who.textContent).join(' ');
   const click = (i) => openPage(storage, data).cards[i].button.onclick();
   // The cards: the group, Pet food filters, Store pickup, Low stock alerts, two topics, the visual.
-  assert.equal(state(), 'New New New New New New New');
+  assert.equal(state(), 'Confirm Confirm Confirm Confirm Confirm Confirm Confirm');
   click(6);
-  assert.equal(state(), 'New New You You New New You');
+  assert.equal(state(), 'Confirm Confirm You You Confirm Confirm You');
   const page = openPage(storage, data);
   assert.equal(page.panels.get('confirmed').textContent, 2);
   assert.equal(page.panels.get('visuals-confirmed').textContent, 1);
   assert.deepEqual(page.cards[6].marks.map((m) => [m.dataset.card, m.classList.ok, m.classList.stale]), [['s-2', true, false], ['s-3', true, false]]);
   click(6);
-  assert.equal(state(), 'New New New New New New New');
+  assert.equal(state(), 'Confirm Confirm Confirm Confirm Confirm Confirm Confirm');
   // A spec that the reader confirmed alone stays confirmed.
   click(2);
   click(6);
   click(6);
-  assert.equal(state(), 'New New You New New New New');
+  assert.equal(state(), 'Confirm Confirm You Confirm Confirm Confirm Confirm');
   // The visual is confirmed only together with everything it explains.
   click(6);
   click(3);
-  assert.equal(state(), 'New New You New New New New');
+  assert.equal(state(), 'Confirm Confirm You Confirm Confirm Confirm Confirm');
 });
 
 test('a change in a spec asks for the visual again, shows the change there and one click confirms both', () => {
@@ -386,7 +386,7 @@ test('a change in a spec asks for the visual again, shows the change there and o
   openPage(storage, data).cards[6].button.onclick();
   data.features[2].summary = ['Pickup takes 48 hours.'];
   const page = openPage(storage, data);
-  assert.deepEqual([2, 3, 6].map((i) => page.cards[i].who.textContent), ['Changed', 'You', 'Changed']);
+  assert.deepEqual([2, 3, 6].map((i) => page.cards[i].who.textContent), ['Reconfirm', 'You', 'Reconfirm']);
   assert.match(page.cards[6].children[0].children[0].textContent, /^Store pickup · Changes since you confirmed/);
   assert.equal(page.cards[6].children.length, 1);
   assert.equal(page.cards[6].marks[0].classList.stale, true);
@@ -403,7 +403,7 @@ test('a changed table and a changed picture ask for a new confirmation and show 
   const { data: old } = animation.pictures['step-2.svg'];
   animation.pictures['step-2.svg'] = { type: 'image/png', data: 'AAAA' };
   const { cards } = openPage(storage, data);
-  assert.deepEqual([3, 5, 6].map((i) => cards[i].who.textContent), ['You', 'Changed', 'Changed']);
+  assert.deepEqual([3, 5, 6].map((i) => cards[i].who.textContent), ['You', 'Reconfirm', 'Reconfirm']);
   const [, name, figure] = cards[5].children[0].children;
   assert.equal(name.textContent, 'Picture 2 before');
   assert.equal(cards[5].children[0].open, true);
@@ -428,12 +428,12 @@ test('an undo on one visual leaves what another confirmed visual explains', () =
   assert.equal(openPage(storage, data).panels.get('quicker').hidden, false);
   click(6);
   click(7);
-  assert.equal(state(), 'New New You You New New You You');
+  assert.equal(state(), 'Confirm Confirm You You Confirm Confirm You You');
   assert.equal(openPage(storage, data).panels.get('quicker').hidden, true);
   click(6);
-  assert.equal(state(), 'New New You New New New New You');
+  assert.equal(state(), 'Confirm Confirm You Confirm Confirm Confirm Confirm You');
   click(7);
-  assert.equal(state(), 'New New New New New New New New');
+  assert.equal(state(), 'Confirm Confirm Confirm Confirm Confirm Confirm Confirm Confirm');
 });
 
 test('an undo after a wrong click brings back the change that waited', () => {
@@ -445,7 +445,7 @@ test('an undo after a wrong click brings back the change that waited', () => {
     openPage(storage, data).cards[i].button.onclick();
     openPage(storage, data).cards[i].button.onclick();
     const { cards } = openPage(storage, data);
-    assert.deepEqual([2, 3, 6].map((n) => cards[n].who.textContent), ['Changed', 'You', 'Changed']);
+    assert.deepEqual([2, 3, 6].map((n) => cards[n].who.textContent), ['Reconfirm', 'You', 'Reconfirm']);
     assert.match(JSON.stringify(cards[2].children[0].children[1].children), /24 hours/);
   }
 });
@@ -471,7 +471,7 @@ test('a mark that moves to another column and new words under a picture ask for 
   table.body = table.body.map((line) => line.replace('| ✓ | |', '| | ✓ |'));
   animation.body = animation.body.map((line) => line.replace('![Third step]', '![Nobody arrives]'));
   const { cards } = openPage(storage, data);
-  assert.deepEqual([5, 6].map((i) => cards[i].who.textContent), ['Changed', 'Changed']);
+  assert.deepEqual([5, 6].map((i) => cards[i].who.textContent), ['Reconfirm', 'Reconfirm']);
   assert.deepEqual(cards[6].rows[3].cells.map((cell) => cell.children[0]?.textContent ?? ''), ['', '✓', '–']);
 });
 
@@ -494,7 +494,7 @@ test('a new visual shows the change of a spec that the reader confirmed before',
   openPage(storage, data).cards[2].button.onclick();
   data.features[2].summary = ['Pickup takes 48 hours.'];
   const { cards } = openPage(storage, data);
-  assert.equal(cards[6].who.textContent, 'New');
+  assert.equal(cards[6].who.textContent, 'Confirm');
   assert.match(cards[6].children[0].children[0].textContent, /^Store pickup · Changes since you confirmed/);
 });
 
@@ -527,7 +527,7 @@ test('a visual that gets an ID keeps its confirmation and its undo', () => {
   data.visuals[0].id = id;
   assert.equal(openPage(storage, data).cards[6].who.textContent, 'You');
   openPage(storage, data).cards[6].button.onclick();
-  assert.deepEqual([2, 3, 6].map((i) => openPage(storage, data).cards[i].who.textContent), ['New', 'New', 'New']);
+  assert.deepEqual([2, 3, 6].map((i) => openPage(storage, data).cards[i].who.textContent), ['Confirm', 'Confirm', 'Confirm']);
 });
 
 test('the table marks only the row that changed, also when two rows start with the same cell', () => {
@@ -557,11 +557,11 @@ test('an undo brings the change back when another visual explains the same spec'
   click(6);
   click(7);
   data.features[2].summary = ['Pickup takes 48 hours.'];
-  const waiting = 'New New Changed You New New Changed Changed';
+  const waiting = 'Confirm Confirm Reconfirm You Confirm Confirm Reconfirm Reconfirm';
   assert.equal(state(), waiting);
   for (const i of [6, 7]) {
     click(i);
-    assert.equal(state(), 'New New You You New New You You');
+    assert.equal(state(), 'Confirm Confirm You You Confirm Confirm You You');
     click(i);
     assert.equal(state(), waiting);
   }

@@ -48,13 +48,12 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 <p align="center">Your specs say what your app does. You can read and confirm them in the dashboard, a page in your browser.<br>Example project: <b>Pet Store</b></p>
 
 <p align="center">
-<a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” is new and has a gray one. Under each title stands what the app does, like: people pay by card."></a>
+<a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” has a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card."></a>
 <a href="docs/shot-map.png"><img src="docs/readme/small-map.png" width="172" alt="Map. The same specs as a map. Two groups, Shopping and Orders, with lines to their specs. Six dots are green, three are gray."></a>
-<a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Confirm a spec. The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. It is new, and its checkmark is gray."></a>
+<a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Confirm a spec. The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. Beside it stands a gray checkmark with the word “Confirm”."></a>
 <a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: always show the full price before people pay."></a>
 </p>
 <p align="center">
-<a href="docs/shot-table.png"><img src="docs/readme/small-table.png" width="172" alt="Table. A table with one order, day by day: on Monday Eva buys a toy, on Tuesday she gets an email, on Wednesday the toy is at her door. Under it: confirms Delivery and Order email."></a>
 <a href="docs/shot-architecture.png"><img src="docs/readme/small-architecture.png" width="172" alt="Architecture. Architecture topics: where the app runs, what is saved and who can log in. The first one is confirmed."></a>
 <a href="docs/shot-changed.png"><img src="docs/readme/small-changed.png" width="172" alt="Changed spec. A spec that changed after the confirmation. “Return” is yellow and shows the old and the new number: people can send an order back within 30 days, not 14. Here each spec also shows its AI model and whether it has a test."></a>
 <a href="https://simplesdd.dev/dashboard.html"><img src="docs/readme/small-try.png" width="172" alt="Try the example dashboard"></a>
@@ -109,7 +108,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **The checkmark turns green.** It means: you read this text, and it is right.
 
-**The spec is not locked.** When your agent changes it later, it turns yellow and shows the old and the new words. To confirm the new text, click the round arrow.
+**The spec is not locked.** When your agent changes it later, it turns yellow and shows the old and the new words. To confirm the new text, click **Reconfirm**.
 
 **You do not have to confirm.** Your agent never waits for it.
 
@@ -149,14 +148,14 @@ In chat, use your own words and your own language. Your agent writes the specs i
 | You see | It means |
 | :--- | :--- |
 | Green, **You** | You confirmed it. To undo, click the checkmark again |
-| Gray, **New** | You have not confirmed it yet. To confirm it, click the checkmark |
-| Yellow, **Changed** | It changed after you confirmed it. You see the old and the new words. To confirm the new text, click the round arrow |
+| Gray, **Confirm** | You have not confirmed it yet. To confirm it, click **Confirm** |
+| Yellow, **Reconfirm** | It changed after you confirmed it. You see the old and the new words. To confirm the new text, click **Reconfirm** |
 | **Removed**, at the top | You confirmed it, and it is no longer there. **Confirm removal** only takes it off this list |
 | **Chosen by the agent** | Your agent decided this without asking you. To change it, say so in chat |
 | **Built by** | The AI model that last changed the code, and its effort setting, like “high” |
 | **✓ E2E** | An end-to-end test covers it: a test that uses your app as a person would. **No E2E**: there is no such test yet. To get one, ask in chat |
 
-**The map** shows which specs belong together. With two specs or more, click **Map** above them. Each small dot is a spec, each big dot is a group. Click a dot to read and confirm its spec.
+**The map** shows which specs belong together. With two specs or more, click **Map** above them. Each dot is a spec. The big ones are the groups. Click a dot to read and confirm its spec.
 
 | On the map | It means |
 | :--- | :--- |
@@ -209,7 +208,7 @@ All specs are in one list, `simplesdd/specs/INDEX.md`. **Feature** is the name o
 <details>
 <summary>What are visuals and decisions?</summary>
 
-**A visual** is a table or a diagram that explains several specs at once. In Pet Store one table shows, day by day, what happens when Eva buys a toy.
+**A visual** is a table or a diagram that explains several specs at once.
 
 **One click confirms a visual and its specs.** Your agent offers a visual when it helps. You can also ask: “Show me this as a table.”
 
