@@ -24,14 +24,16 @@ Free and open source
 
 </div>
 
-<h2 align="center">AI updates your specs, you stay in control</h2>
+<h2 align="center">Don’t lose control of your project</h2>
+
+<p align="center">Know what AI built, without reading code</p>
 
 <p align="center">
 <picture>
 <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/scene-mobile-dark.png">
 <source media="(max-width: 600px)" srcset="docs/readme/scene-mobile.png">
 <source media="(prefers-color-scheme: dark)" srcset="docs/readme/scene-dark.png">
-<img src="docs/readme/scene.png" alt="You vibe code as usual. The specs update automatically. You confirm specs and control your project. In the picture you asked: “Add a button”, then “Make it bigger”. The page shows the bigger button, and the spec says: “The page has a big button”. The checkmark is gray: you have not confirmed the spec yet.">
+<img src="docs/readme/scene.png" alt="You vibe code as usual. The specs update automatically. You can read and confirm specs any time. In the picture you asked: “Add a button”, then “Make it bigger”. The page shows the bigger button, and the spec says: “The page has a big button”. The checkmark is gray: you have not confirmed the spec yet.">
 </picture>
 </p>
 

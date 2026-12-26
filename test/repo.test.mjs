@@ -389,7 +389,7 @@ test('the title and the subtitle are the same on the site and in the docs', () =
   const title = `${head.replace(/<[^>]+>/g, '')} ${second}`;
   // The subtitle is three lines. The descriptions join them into three sentences.
   // On the site the three lines stand around the scene as notes. An arrow leads from each note to its thing.
-  const notes = site.match(/<section id="idea">\n<h2>[^<]+<\/h2>\n<figure class="flow">\n<ul class="intro">\n([\s\S]*?)\n<\/ul>\n<div class="demo"/)[1].split('\n');
+  const notes = site.match(/<section id="idea">\n<h2>[^<]+<\/h2>\n<p class="app">[^<]+<\/p>\n<figure class="flow">\n<ul class="intro">\n([\s\S]*?)\n<\/ul>\n<div class="demo"/)[1].split('\n');
   assert.equal(notes.length, 3);
   for (const note of notes) assert.match(note, /^<li>[^<]+<br>[^<]+<svg class="pen" aria-hidden="true"><path [\s\S]+<\/svg><\/li>$/);
   const parts = notes.map((note) => note.replace(/<svg[\s\S]*<\/svg>|<[^>]+>/g, ''));
@@ -406,6 +406,9 @@ test('the title and the subtitle are the same on the site and in the docs', () =
   // Right under the title stands one line on new and existing projects.
   const [, sub] = site.match(/<\/h1>\n<p class="sub">([^<]+)<\/p>\n/);
   assert.equal(sub, 'For new and existing projects');
+  // The title over the scene and the line under it are the same on both pages.
+  const [, over, under] = site.match(/<section id="idea">\n<h2>([^<]+)<\/h2>\n<p class="app">([^<]+)<\/p>\n/);
+  assert.ok(read('README.md').includes(`\n<h2 align="center">${over}</h2>\n\n<p align="center">${under}</p>\n`), over);
   // README.md shows the picture of the scene. Its text for screen readers starts with the subtitle.
   const readme = read('README.md');
   assert.ok(readme.includes(`<h1>${title.replace(` ${second}`, `<br>${second}`)}</h1>\n\n${sub}\n\n`), 'README.md');

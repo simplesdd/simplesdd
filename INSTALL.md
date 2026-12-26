@@ -134,7 +134,7 @@ For new and existing projects
 
 ✓ You vibe code as usual<br>
 ✓ The specs update automatically<br>
-✓ You confirm specs and control your project
+✓ You can read and confirm specs any time
 
 ![Vibe code as usual: chat with your AI agent, try the result, change it. The spec is updated automatically. Confirm it in the dashboard when you want.](docs/daily.svg)
 
