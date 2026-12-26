@@ -7,6 +7,7 @@
 - **Map.** An empty dot is a spec that you have not confirmed yet. Before, it had a gray checkmark.
 - **Numbers.** The confirmed specs, the tests and the models stand in the tab Specs, above the specs. Before, they stood above every tab, the constitution too.
 - **Constitution.** The tab says it in plain words: your agent must follow these rules, and only you can change them. It names the file and has buttons to edit, remove or add a rule. A button writes a message that you send in chat: the dashboard itself changes no file. The tab no longer has “Remember these rules” and the two boxes on how to choose rules. `simplesdd-constitution` in chat and `npx @simplesdd/cli constitution` work as before.
+- **Tech stack.** `ARCHITECTURE.md` also says what your app is built with: the languages, the frameworks and the database.
 - **Example.** [Pet Store](examples/pet-store/) is now a small online shop with 6 specs in one group. The example dashboard shows it.
 
 ## 0.1.1 — 2026-12-23

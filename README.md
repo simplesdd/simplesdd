@@ -54,7 +54,7 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 <a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: never ask people for personal data that the app does not need. It names the file, CONSTITUTION.md. Each rule has a button to edit it and one to remove it, and under the rules stands “Add a rule”."></a>
 </p>
 <p align="center">
-<a href="docs/shot-architecture.png"><img src="docs/readme/small-architecture.png" width="172" alt="Architecture. Architecture topics: where the app runs, what is saved and who can log in. The first one is confirmed."></a>
+<a href="docs/shot-architecture.png"><img src="docs/readme/small-architecture.png" width="172" alt="Architecture. Architecture topics: where the app runs, the tech stack and what is saved. The first one is confirmed."></a>
 <a href="docs/shot-changed.png"><img src="docs/readme/small-changed.png" width="172" alt="Changed spec. The map with a spec that changed after the confirmation. “Pay” is yellow, and its spec shows the old and the new words: people now see the full price, with delivery."></a>
 <a href="https://simplesdd.dev/dashboard.html"><img src="docs/readme/small-try.png" width="172" alt="Try the example dashboard"></a>
 </p>
@@ -99,7 +99,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
 
-**Architecture:** what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what is saved, who can log in and what the app costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.
+**Architecture:** what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what is saved, who can log in and what it costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.
 
 </details>
 
@@ -144,7 +144,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 | :--- | :--- |
 | **Specs** | What your app does. Click the title of a spec to read everything |
 | **Visuals** | Tables and diagrams that explain several specs at once. You see this tab after your first visual |
-| **Architecture** | What you cannot see in your app: where it runs, what is saved, who can log in, what it costs |
+| **Architecture** | What you cannot see in your app: where it runs, what it is built with, what is saved, who can log in, what it costs |
 | **Constitution** | The list of your rules, with buttons to edit, remove or add one |
 
 | You see | It means |

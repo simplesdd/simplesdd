@@ -41,6 +41,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 **Answer what the user cannot see in the product.** Maintain `ARCHITECTURE.md` as you work, also when only the technology changes. Give each question its own topic. In a small project three topics may hold all the answers. “None” is an answer too. In an existing project, start with the part you touch.
 
 - Where does it run, how does a change reach people, and what is missing before everyone can use it?
+- What is it built with: languages, frameworks, database?
 - What is kept, where, and is there a backup?
 - Who can get in?
 - Which other companies or systems receive which data?
