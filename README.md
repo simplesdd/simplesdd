@@ -10,15 +10,9 @@ For new and existing projects
 
 <table align="center"><tr><td>
 
-1\. Install in a terminal, in your project folder
-
 ```sh
 npx @simplesdd/cli init
 ```
-
-2\. Start a new chat and vibe code as usual
-
-3\. Open the dashboard any time
 
 ```sh
 npx @simplesdd/cli dashboard
@@ -26,12 +20,11 @@ npx @simplesdd/cli dashboard
 
 </td></tr></table>
 
-Free and open source. Needs Node.js 18 or newer.<br>
-No Node.js? [Install from chat](#chat).
+Free and open source
 
 </div>
 
-<h2 align="center">Main idea</h2>
+<h2 align="center">AI updates your specs, you stay in control</h2>
 
 <p align="center">
 <picture>

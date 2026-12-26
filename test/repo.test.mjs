@@ -419,7 +419,7 @@ test('the title and the subtitle are the same on the site and in the docs', () =
 test('under the title the site shows the commands to install and to open the dashboard, with a tab per package manager', () => {
   const site = read('docs', 'index.html');
   const hero = site.split('<div class="hero">')[1].split('<section id="idea">')[0];
-  // The order: the title, the line on new and existing projects, the box with three steps: install, start a new chat, and open the dashboard.
+  // The order: the title, the line on new and existing projects, the box with two commands: install, and open the dashboard.
   const [title, sub, box, init, dashboard] = ['</h1>', 'class="sub"', 'class="get"', '@simplesdd/cli init', '@simplesdd/cli dashboard'].map((s) => hero.indexOf(s));
   assert.ok(title > 0 && title < sub && sub < box && box < init && init < dashboard);
   // Four tabs. Each one names its package manager and the start of its commands.
@@ -432,17 +432,19 @@ test('under the title the site shows the commands to install and to open the das
   ]);
   // Without a choice the page shows npm. A tab changes the start of both commands.
   assert.ok(hero.includes('<div id="get" role="tabpanel" aria-labelledby="pm-npm">'));
-  const steps = [...hero.matchAll(/<div class="command"><p>(\d)\. ([^<]+)<\/p>(?:<code><span class="run">npx<\/span> @simplesdd\/cli (\w+)<\/code><button>Copy<\/button>)?<\/div>/g)].map((m) => m.slice(1, 4));
-  assert.deepEqual(steps, [['1', 'Install in a terminal, in your project folder', 'init'], ['2', 'Start a new chat and vibe code as usual', undefined], ['3', 'Open the dashboard any time', 'dashboard']]);
-  // README.md and INSTALL.md give the same three steps. README.md has the line under the box too.
+  // The box holds the two commands and no other words.
+  const commands = hero.split('aria-labelledby="pm-npm">\n')[1].split('\n</div>\n</div>')[0].split('\n');
+  assert.deepEqual(commands, ['init', 'dashboard'].map((command) => `<div class="command"><code><span class="run">npx</span> @simplesdd/cli ${command}</code><button>Copy</button></div>`));
+  // README.md shows the same two commands, and the same line under them.
   const readme = read('README.md');
-  for (const [n, what, command] of steps) assert.ok(readme.includes(`\n${n}\\. ${what}\n${command ? `\n\`\`\`sh\nnpx @simplesdd/cli ${command}\n\`\`\`\n` : ''}`), what);
-  const [, need] = hero.match(/<p class="need">([^<]+)<br>No Node\.js\? <a href="#chat">Install from chat<\/a>\.<\/p>/);
-  // The link leads to the question on the install from chat, on both pages.
+  const [, need] = hero.match(/<p class="need">([^<]+)<\/p>/);
+  assert.ok(readme.includes(`<table align="center"><tr><td>\n\n\`\`\`sh\nnpx @simplesdd/cli init\n\`\`\`\n\n\`\`\`sh\nnpx @simplesdd/cli dashboard\n\`\`\`\n\n</td></tr></table>\n\n${need}\n`), need);
+  // INSTALL.md gives the steps in words, says what SimpleSDD needs, and links to the question on the install from chat.
+  const install = read('INSTALL.md');
+  assert.ok(install.includes('It needs Node.js 18 or newer. No Node.js? [Install from chat](#chat).'));
   assert.ok(site.includes('<p id="chat"><strong>Yes.</strong> Paste this prompt in chat.'));
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes('[Install from chat](#chat)') && read(file).includes('\n<details id="chat">\n<summary>Can I install SimpleSDD from chat, without Node.js?</summary>\n'), file);
-  assert.ok(readme.includes(`\n${need}<br>\nNo Node.js? [Install from chat](#chat).\n`), need);
-  for (const step of ['**1. Run this in a terminal, in your project folder.**', '**2. Start a new chat**', '**3. Open the dashboard any time.**']) assert.ok(read('INSTALL.md').includes(`\n${step} `), step);
+  for (const text of [readme, install]) assert.ok(text.includes('\n<details id="chat">\n<summary>Can I install SimpleSDD from chat, without Node.js?</summary>\n'));
+  for (const step of ['**1. Run this in a terminal, in your project folder.**', '**2. Start a new chat**', '**3. Open the dashboard any time.**']) assert.ok(install.includes(`\n${step} `), step);
   assert.match(site, /for \(const run of document\.querySelectorAll\('\.run'\)\) run\.textContent = tab\.dataset\.run;/);
   // A tab is no copy button.
   assert.ok(site.includes("document.querySelectorAll('main button:not([role=tab])')"));

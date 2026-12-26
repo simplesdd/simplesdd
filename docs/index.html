@@ -50,13 +50,12 @@ h1 b{font-weight:inherit;white-space:nowrap}
 .pm button,.pm button:hover{color:var(--muted);background:none;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 0 10px}
 .pm button:hover{color:var(--ink)}
 .pm button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
-.command{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding:16px 20px}
+.command{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 20px}
 .command+.command{border-top:1px solid var(--line)}
-.command p{margin:0;text-wrap:balance;font-size:14px;line-height:20px;font-weight:600;color:var(--muted)}
-.command code{grid-column:1;padding:0;background:none;font-size:16.5px;font-weight:bold}
-.need{margin:16px 0 0;font-size:15px;color:var(--muted);text-wrap:balance}
+.command code{padding:0;background:none;font-size:16.5px;font-weight:bold}
+.need{margin:16px 0 0;font-size:15px;color:var(--muted)}
 #chat{scroll-margin-top:120px}
-.command button{grid-area:1/2/3/3;min-width:76px;padding-inline:8px}
+.command button{min-width:76px;padding-inline:8px}
 figure{margin:0}
 .shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px;list-style:none;margin:0;padding:0}
 .app{margin:-12px 0 28px;text-wrap:balance;text-align:center;font-size:18px;color:var(--muted)}
@@ -196,7 +195,7 @@ h1{font-size:clamp(32px,8.5vw,46px);margin-top:20px}
 .sub{font-size:18px}
 .get{margin-top:24px}
 .pm{padding:0 16px}
-.command{padding:14px 16px;column-gap:12px}
+.command{padding:14px 16px;gap:12px}
 .command code{font-size:clamp(13px,3.7vw,16px)}
 section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
 .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
@@ -267,7 +266,7 @@ header,nav{gap:8px}
 </head>
 <body>
 <header><a class="brand" href="index.html"><img src="favicon.svg" width="32" height="32" alt="">SimpleSDD</a>
-<nav><a href="#idea">Main idea</a><a href="#screenshots">Screenshots</a><a href="#commands">Commands</a><a href="https://github.com/simplesdd/simplesdd">GitHub ↗</a></nav></header>
+<nav><a href="#idea">How it works</a><a href="#screenshots">Screenshots</a><a href="#commands">Commands</a><a href="https://github.com/simplesdd/simplesdd">GitHub ↗</a></nav></header>
 <main>
 <div class="hero">
 <h1>Simple <b>spec-driven</b> development<span>for vibe coders</span></h1>
@@ -275,15 +274,14 @@ header,nav{gap:8px}
 <div class="get">
 <p class="pm" role="tablist" aria-label="Package manager"><button role="tab" id="pm-npm" aria-controls="get" aria-selected="true" data-run="npx">npm</button><button role="tab" id="pm-pnpm" aria-controls="get" aria-selected="false" tabindex="-1" data-run="pnpm dlx">pnpm</button><button role="tab" id="pm-yarn" aria-controls="get" aria-selected="false" tabindex="-1" data-run="yarn dlx">yarn 2+</button><button role="tab" id="pm-bun" aria-controls="get" aria-selected="false" tabindex="-1" data-run="bunx">bun</button></p>
 <div id="get" role="tabpanel" aria-labelledby="pm-npm">
-<div class="command"><p>1. Install in a terminal, in your project folder</p><code><span class="run">npx</span> @simplesdd/cli init</code><button>Copy</button></div>
-<div class="command"><p>2. Start a new chat and vibe code as usual</p></div>
-<div class="command"><p>3. Open the dashboard any time</p><code><span class="run">npx</span> @simplesdd/cli dashboard</code><button>Copy</button></div>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli init</code><button>Copy</button></div>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli dashboard</code><button>Copy</button></div>
 </div>
 </div>
-<p class="need">Free and open source. Needs Node.js 18 or newer.<br>No Node.js? <a href="#chat">Install from chat</a>.</p>
+<p class="need">Free and open source</p>
 </div>
 <section id="idea">
-<h2>Main idea</h2>
+<h2>AI updates your specs, you stay in control</h2>
 <figure class="flow">
 <ul class="intro">
 <li>You vibe code <br>as usual<svg class="pen" aria-hidden="true"><path d="M66-45C44-47 33-24 46 7M48.2-4.3L46 7 36 1.4"/></svg></li>
@@ -486,9 +484,6 @@ for (const button of document.querySelectorAll('main button:not([role=tab])')) {
     setTimeout(() => button.textContent = label, 1800);
   };
 }
-
-// The link under the box opens its question, also in a browser that does not do it by itself.
-document.querySelector('.need a').onclick = () => { document.getElementById('chat').closest('details').open = true; };
 
 // The tabs under the title choose the package manager. All commands on the page follow the tab.
 const tabs = [...document.querySelectorAll('.pm [role=tab]')];
