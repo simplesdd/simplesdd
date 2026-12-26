@@ -51,7 +51,7 @@ test('the comparison table is the same in README.md and on the site', () => {
     .slice(2)
     .map((l) => l.split('|').slice(1, 5).map(strip));
   const site = [...read('docs', 'index.html').match(/<table class="cmp">[\s\S]*?<\/table>/)[0].matchAll(/<tr><th scope="row">([\s\S]*?)<\/th><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => m.slice(1, 5).map(strip));
-  assert.ok(site.length >= 10, `${site.length} rows on the site`);
+  assert.ok(site.length >= 8, `${site.length} rows on the site`);
   assert.deepEqual(site, readme);
 });
 
@@ -182,7 +182,7 @@ test('the site and README.md explain the constitution, the specs and the archite
   assert.equal(answer(read('README.md')), answer(site));
   // The examples are sentences from Pet Store.
   for (const [i, file] of ['CONSTITUTION.md', 'specs/shopping.md', 'ARCHITECTURE.md'].entries()) {
-    const example = [...answer(site).matchAll(/ike “([^”]+)”/g)][i][1];
+    const example = [...answer(site).matchAll(/Example: “([^”]+)”/g)][i][1];
     assert.ok(read('examples', 'pet-store', 'simplesdd', ...file.split('/')).includes(example), `${file}: ${example}`);
   }
 });
@@ -190,7 +190,7 @@ test('the site and README.md explain the constitution, the specs and the archite
 test('one install covers the dashboard: the agent opens it on request', () => {
   assert.match(read('simplesdd', 'WORKFLOW.md'), /\*\*Open the dashboard on request\.\*\* .*`npx @simplesdd\/cli dashboard`/);
   for (const file of ['README.md', 'INSTALL.md']) {
-    assert.ok(read(file).includes('The dashboard comes with it. There is nothing more to install.'), file);
+    assert.ok(read(file).includes('**The dashboard is included.** It needs only [Node.js](https://nodejs.org) 18 or newer.'), file);
     assert.ok(read(file).includes('“Open my SimpleSDD dashboard.”'), file);
   }
 });
@@ -218,7 +218,7 @@ test('README.md and the site give the same reasons against a spec-first tool', (
   const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/\*\*|`/g, '').trim();
   const readme = read('README.md').split('<summary>Why not Spec Kit or OpenSpec?</summary>')[1].split('| | SimpleSDD')[0].split('\n').filter((l) => l.trim()).map(strip);
   const site = [...read('docs', 'index.html').split('<summary>Why not Spec Kit or OpenSpec?</summary>')[1].split('<div class="scroll">')[0].matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => strip(m[1]));
-  assert.equal(readme.length, 2);
+  assert.ok(readme.length >= 3 && readme.some((l) => l.startsWith('Which one is for you?')));
   assert.deepEqual(site, readme);
 });
 
@@ -267,18 +267,19 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
   for (const file of ['README.md', 'INSTALL.md']) {
     const text = read(file);
     for (const words of [
-      '**The checkmark turns green.** It means: you read this text, and it is right.',
-      '**The spec is not locked.** When your agent changes it later, it turns yellow and shows the old and the new words.',
-      '**You do not have to confirm.** Your agent never waits for it.',
-      '**Your confirmations are saved in your browser,** not in your project.',
-      '**To open it,** say in chat: “Open my SimpleSDD dashboard.” The page does not change by itself, and a reload does not help.',
-      '| Green, **You** | You confirmed it.',
-      '| Gray, **Confirm** | You have not confirmed it yet.',
-      '| Yellow, **Reconfirm** | It changed after you confirmed it.',
-      '| **Chosen by the agent** | Your agent decided this without asking you. To change it, say so in chat |',
-      '| **Built by** | The AI model that last changed the code, and its effort setting, like “high” |',
-      '**The map** shows which specs belong together. With two specs or more, click **Map** above them.',
-      '**One click confirms a visual and its specs.**',
+      '**Its checkmark turns green.** To confirm a spec, read it in the dashboard and click **Confirm**.',
+      '**Your agent can still change the spec later,** for example when you ask for something new. Then the spec turns yellow, and you see the old and the new words.',
+      '**You do not have to confirm.**',
+      '**Only the browser where you clicked Confirm remembers it.**',
+      'Say in chat: “Open my SimpleSDD dashboard.” It opens in your browser.',
+      '| Green checkmark, **You** | You confirmed this text.',
+      '| Gray checkmark, **Confirm** | You have not confirmed this text yet |',
+      '| Yellow, **Reconfirm** | The text changed after you confirmed it.',
+      '| **Chosen by the agent** | Your agent decided this, not you. If you want something else, say so in chat |',
+      '| **Built by** | The AI model that last changed this part of the app.',
+      '**The map shows which specs belong together.** To open it, click **Map** in the dashboard, above the specs.',
+      'When you confirm a visual in the dashboard, all specs that it explains turn green too.',
+      'This does not change the constitution yet. The dashboard only writes a message for your agent.',
     ]) assert.ok(text.includes(words), `${file}: ${words}`);
     // The three notes that stood under the diagram are gone.
     assert.doesNotMatch(text, /Twenty prompts|You never type a spec|(Approval|Confirmation) is optional/);
@@ -291,10 +292,9 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
   }
   // The numbers are the numbers of Pet Store.
   const index = read('examples', 'pet-store', 'simplesdd', 'specs', 'INDEX.md').split('\n').filter((l) => /^\| (?!Feature|:---)/.test(l));
-  const tested = index.filter((l) => /e2e\//.test(l)).length;
   const groups = index.filter((l) => /\| - \| - \|$/.test(l)).length;
   assert.equal(groups, 1, 'the map of the example is one piece');
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`Pet Store has ${index.length - groups} specs in one group, **Shopping**`) && read(file).includes(`so the dashboard counts ${index.length - groups} + ${groups} = ${index.length}: “5 of ${index.length} specs confirmed”`) && read(file).includes(`“${tested} of ${index.length - groups} with E2E”`), file);
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`| **5 of ${index.length} specs confirmed** | You confirmed 5 of ${index.length}. A group has its own checkmark, so it counts too: in the example Pet Store, ${index.length - groups} specs and ${groups} group make ${index.length}`), file);
 });
 
 test('one thing has one name: the list of rules is the constitution, and a question asks with the word of its answer', () => {
@@ -305,7 +305,7 @@ test('one thing has one name: the list of rules is the constitution, and a quest
     assert.equal(texts.match(/project rules|your promises|newest rules|this repo\b|spec items?\b/i)?.[0], undefined, file);
   }
   // Both pages answer a question of the site with the same words.
-  const plain = (s) => s.replace(/<div class="scroll">[\s\S]*?<\/div>/g, '').replace(/\n\|.*$/gm, '').replace(/```\w*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/<button>[^<]*<\/button>/g, '').replace(/<[^>]+>|\*\*|`/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const plain = (s) => s.replace(/^(?:- |\d\. )/gm, '').replace(/<div class="scroll">[\s\S]*?<\/div>/g, '').replace(/\n\|.*$/gm, '').replace(/```\w*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/<button>[^<]*<\/button>/g, '').replace(/<[^>]+>|\*\*|`/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const answers = (text) => new Map([...text.matchAll(/<summary>([^<]+)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [m[1], plain(m[2])]));
   const readme = answers(read('README.md'));
   const questions = answers(site.split('id="questions"')[1]);

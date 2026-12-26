@@ -92,7 +92,9 @@ details{border-bottom:1px solid var(--line)}
 details[open]{padding-bottom:18px}
 details>:last-child{margin-bottom:0}
 details:first-of-type{border-top:1px solid var(--line)}
-details :is(p,ol){max-width:76ch}
+details :is(p,ol,ul){max-width:76ch}
+details :is(ol,ul){padding-left:22px}
+details li+li{margin-top:6px}
 summary{padding:18px 0;font-weight:620;cursor:pointer}
 summary+*{margin-top:0}
 summary:hover,summary::marker{color:var(--accent)}
@@ -186,8 +188,10 @@ h1{font-size:clamp(32px,8.5vw,46px);margin-top:20px}
 .command code{font-size:clamp(13px,3.7vw,16px)}
 section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
 .shots{gap:24px 16px}.shots li{width:calc((100% - 16px)/2)}
-.cmp :is(td,th){min-width:125px;padding:10px 6px}
-.cmp :is(td,th):first-child{min-width:92px}
+.cmp{table-layout:fixed;font-size:13px;line-height:1.5}
+.cmp :is(td,th){min-width:0;padding:10px 5px;overflow-wrap:break-word}
+.cmp :is(td,th):first-child{width:23%}
+.cmp :is(td,th):last-child{padding-right:0}
 }
 @media(max-width:780px){
 .flow{max-width:400px;margin:0 auto}
@@ -343,62 +347,79 @@ header,nav{gap:8px}
 <section id="questions">
 <h2>Questions</h2>
 <details><summary>What are the constitution, the specs and the architecture?</summary>
-<p><strong>Three kinds of text files about your app,</strong> in the folder <code>simplesdd/</code>. You choose the rules in the constitution. Your agent writes the rest.</p>
-<p><strong>Constitution:</strong> the list of your rules, like “Never ask people for personal data that the app does not need.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type <code>simplesdd-constitution</code> there.</p>
-<p><strong>Specs:</strong> what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for. Is something wrong? Say it in chat, and your agent corrects it.</p>
-<p><strong>Architecture:</strong> what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what is saved, who can log in and what it costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.</p></details>
+<p>They are text files about your app, in the folder <code>simplesdd/</code>. Your agent reads them before it changes your app.</p>
+<p><strong>The constitution is the list of your rules for the whole app.</strong> Example: “Never ask people for personal data that the app does not need.” You choose the rules. If you ask for something that breaks a rule, your agent asks you first.</p>
+<p><strong>The specs say what your app does.</strong> Example: “People can search for food and toys by name.” When your agent builds something, it also writes the spec. You read the spec, so you do not have to read code.</p>
+<p><strong>The architecture says what you cannot see in the app.</strong> Example: “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what data it saves, who can log in and what you pay for. Your agent writes it.</p>
+<p><strong>Do you read something in these files that you do not want?</strong> Say in chat what you want instead. Your agent changes the app and the text.</p></details>
 <details><summary>What happens when I confirm a spec?</summary>
-<p><strong>The checkmark turns green.</strong> It means: you read this text, and it is right.</p>
-<p><strong>The spec is not locked.</strong> When your agent changes it later, it turns yellow and shows the old and the new words. To confirm the new text, click <b>Reconfirm</b>.</p>
-<p><strong>You do not have to confirm.</strong> Your agent never waits for it.</p>
-<p><strong>Your confirmations are saved in your browser,</strong> not in your project. In another browser, on another computer or in a copy of the project folder, all specs are gray again. The same happens when you clear the browser data, or move or rename the project folder. SimpleSDD sends nothing to the internet.</p></details>
+<p><strong>Its checkmark turns green.</strong> To confirm a spec, read it in the dashboard and click <b>Confirm</b>. Green means that you read the text and agree with it.</p>
+<p><strong>Your agent can still change the spec later,</strong> for example when you ask for something new. Then the spec turns yellow, and you see the old and the new words. If you agree with the new text, click <b>Reconfirm</b>.</p>
+<p><strong>You do not have to confirm.</strong> Your agent keeps building, also when nothing is confirmed.</p>
+<p><strong>Only the browser where you clicked Confirm remembers it.</strong> In another browser or on another computer, all checkmarks are gray.</p>
+<p>You also start again with gray checkmarks when you:</p>
+<ul>
+<li>clear the browser data</li>
+<li>move or rename the project folder</li>
+<li>work in a copy of the project folder</li>
+</ul></details>
 <details><summary>Why not Spec Kit or OpenSpec?</summary>
-<p><strong>They start with a spec.</strong> Spec Kit and OpenSpec are two other tools for spec-driven development. By default they ask for a spec, a plan and a task list before the code.</p>
-<p><strong>SimpleSDD starts with your chat.</strong> You try things, and your agent writes the specs while it builds. You confirm them when you want.</p>
+<p>Spec Kit and OpenSpec are two other tools for spec-driven development.</p>
+<p><strong>With them, you plan first.</strong> Your agent writes a spec, a plan and a task list. The code comes after that.</p>
+<p><strong>With SimpleSDD, you build first.</strong> You ask for something in chat. Your agent builds it and writes the spec in the same step.</p>
+<p><strong>Which one is for you?</strong> Take SimpleSDD if you like to try things and then change them. Take Spec Kit or OpenSpec if you want to read a plan before the code.</p>
 <div class="scroll">
 <table class="cmp">
 <thead><tr><th scope="col"><span class="vh">What</span></th><th scope="col">SimpleSDD 0.1</th><th scope="col">Spec Kit 1.5</th><th scope="col">OpenSpec 2.4</th></tr></thead>
 <tbody>
-<tr><th scope="row">Install</th><td><code><span class="run">npx</span> @simplesdd/cli init</code>, or paste one prompt</td><td>A Python CLI, then <code>specify init</code></td><td>A CLI, then <code>openspec init</code></td></tr>
-<tr><th scope="row">You need</th><td>An AI agent. Node.js 18+ for the terminal commands</td><td>Python 3.11+ and uv, pipx or pip</td><td>The install script, or Node.js 22.20+ with npm</td></tr>
-<tr><th scope="row">Commands to learn</th><td>Plain words work</td><td>9 commands. The short path uses 5. One terminal command can run 4 of them in order</td><td>Plain words work. 7 skills by default, 13 in all</td></tr>
-<tr><th scope="row">Where one feature is written</th><td>In one part of a spec file</td><td>In its own folder. The <code>lean</code> preset uses 3 files</td><td>In a change folder with a proposal, design, tasks and spec changes. The agent archives it after updating the specs</td></tr>
-<tr><th scope="row">Plan and task list before code</th><td>No</td><td>Yes</td><td>Yes</td></tr>
-<tr><th scope="row">Specs stay up to date in one place</th><td>Yes</td><td>The team chooses how to keep them up to date</td><td>Yes</td></tr>
-<tr><th scope="row">How the agent finds specs</th><td>In one list, <code>specs/INDEX.md</code></td><td>In the active feature folder</td><td>With <code>openspec list --specs</code></td></tr>
-<tr><th scope="row">Rules for your agent</th><td>A constitution. You choose the rules, your agent can suggest them</td><td>A constitution with principles, sections and governance</td><td><code>context</code> and <code>rules</code> in <code>config.yaml</code></td></tr>
-<tr><th scope="row">Remembers what you tried and dropped</th><td>Yes, for the whole project</td><td>Inside one feature folder</td><td>Inside one change folder</td></tr>
-<tr><th scope="row">Dashboard</th><td>A page in your browser. It comes with the install</td><td>Not built into the standard workflow</td><td><code>openspec view</code> in the terminal</td></tr>
-<tr><th scope="row">Format check</th><td><code><span class="run">npx</span> @simplesdd/cli check</code></td><td>Scripts check required files. The agent checks the content</td><td><code>openspec validate</code></td></tr>
-<tr><th scope="row">Agents</th><td>Any that reads <code>AGENTS.md</code> or its own instruction file</td><td>41 named agents, plus <code>generic</code> for other agents</td><td>45 named tools in the support table, plus <code>agents</code> for other tools</td></tr>
+<tr><th scope="row">Before the code</th><td>You ask in chat</td><td>A spec, a plan and a task list</td><td>A proposal, specs, a design and a task list</td></tr>
+<tr><th scope="row">You need</th><td>Node.js 18 or newer. Without it, you can install from chat</td><td>Python 3.11 or newer</td><td>Node.js 22.20 or newer. Without it, you can use their install script</td></tr>
+<tr><th scope="row">Commands to learn for the chat</th><td>None. Use your own words</td><td>9 commands. 6 are enough to start</td><td>None. Use your own words</td></tr>
+<tr><th scope="row">Files for one feature</th><td>A part of one file</td><td>A folder with several files</td><td>A folder with several files</td></tr>
+<tr><th scope="row">Specs change together with the app</th><td>Yes</td><td>Not by itself. You choose how to do it</td><td>Yes</td></tr>
+<tr><th scope="row">Remembers ideas that you decided not to use</th><td>Yes, in one list for the whole project</td><td>No common list. Each idea stays in the folder of its feature</td><td>No common list. Each idea stays in the folder of its change</td></tr>
+<tr><th scope="row">Dashboard</th><td>In your browser</td><td>Only as an extra that you add</td><td>In the terminal</td></tr>
+<tr><th scope="row">AI agents</th><td>Any agent that follows project instructions and edits files</td><td>41 agents. You can add others</td><td>More than 45 agents. You can add others</td></tr>
 </tbody>
 </table>
 </div>
-<p class="quiet">Checked on 2026-12-22 against <a href="https://github.com/github/spec-kit">Spec Kit</a> 1.5.1 and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> 2.4.2. Is something wrong or out of date? <a href="https://github.com/simplesdd/simplesdd/issues">Tell us on GitHub</a>.</p></details>
+<p class="quiet">Checked on 2026-12-27 against <a href="https://github.com/github/spec-kit">Spec Kit</a> 1.5.1 and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> 2.4.2. Is something wrong or out of date? <a href="https://github.com/simplesdd/simplesdd/issues">Tell us on GitHub</a>.</p></details>
 <details><summary>What does SimpleSDD change in my project?</summary>
-<p><strong>Your app stays as it is.</strong> You get one new folder with text files:</p>
-<pre class="tree">simplesdd/
-  WORKFLOW.md          Instructions for your agent
-  CONSTITUTION.md      Your rules. It starts empty
-  ARCHITECTURE.md      Where your app runs, what it costs
-  specs/INDEX.md       The list of all specs
-  visuals/README.md    How your agent makes tables and diagrams
-  decisions/INDEX.md   What you tried and dropped</pre>
-<p><strong>And two lines in <code>AGENTS.md</code>,</strong> a file that agents read at the start of a chat. The lines tell your agent to follow <code>simplesdd/WORKFLOW.md</code>.</p>
-<p><strong>A <code>CLAUDE.md</code> or a <code>GEMINI.md</code></strong> that is already there gets the same two lines, unless it loads <code>AGENTS.md</code>. Your own text in these files stays.</p>
-<p><strong>Your agent adds the specs as you build,</strong> in files like <code>specs/shopping.md</code>.</p>
-<p><strong>Do you already have code?</strong> The list of specs starts empty. Go on as usual: your agent writes a spec for each part that it changes. To get specs for the whole app at once, say in chat: “Write specs for what this project already does.”</p>
-<p><strong>No Git commit.</strong> SimpleSDD never commits. You do it as usual.</p>
-<p><strong>One install.</strong> The dashboard comes with it. There is nothing more to install.</p></details>
+<p><strong>It adds one folder and two lines of text.</strong> Your app stays as it is.</p>
+<p><strong>The folder <code>simplesdd/</code> has only text files:</strong></p>
+<ul>
+<li><code>WORKFLOW.md</code>: instructions for your agent</li>
+<li><code>CONSTITUTION.md</code>: your rules. Empty at first</li>
+<li><code>ARCHITECTURE.md</code>: what you cannot see in the app. Empty at first</li>
+<li><code>specs/INDEX.md</code>: the list of all specs. Empty at first</li>
+<li><code>decisions/INDEX.md</code>: ideas that you decided not to use. Empty at first</li>
+<li><code>visuals/README.md</code>: how your agent makes tables and diagrams</li>
+</ul>
+<p>When your agent builds something, it adds the specs to this folder, in files like <code>specs/shopping.md</code>.</p>
+<p><strong>The two lines tell your agent to use this folder.</strong> They go into <code>AGENTS.md</code>, the file where an agent looks for instructions.</p>
+<ul>
+<li>Is there no <code>AGENTS.md</code> in your project? The install creates it.</li>
+<li>Is there a <code>CLAUDE.md</code> or a <code>GEMINI.md</code>? The two lines go there too. If the file already has the text <code>@AGENTS.md</code>, the install does not change it.</li>
+</ul>
+<p><strong>Do you already have code?</strong> Then you can choose:</p>
+<ul>
+<li>Go on as usual. Your agent writes a spec for each part that it changes.</li>
+<li>Or say in chat: “Write specs for what this project already does.” Your agent then writes specs for the whole app.</li>
+</ul>
+<p><strong>Do you use Git?</strong> SimpleSDD does not commit. You do that yourself, as before.</p>
+<p><strong>The dashboard is included.</strong> It needs only <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a page on your computer, outside your project. It sends nothing to the internet.</p></details>
 <details><summary>What if my agent writes no specs?</summary>
-<p><strong>Start a new chat.</strong> Your agent reads its instructions only at the start of a chat. When it uses SimpleSDD, its reply ends with a list of the specs that it changed.</p>
-<p><strong>Still no specs?</strong> Then your agent does not read <code>AGENTS.md</code>. Paste this in chat, and start a new chat again.</p>
+<ol>
+<li><strong>Start a new chat</strong> and ask for a small change, like “Add a button”. Your agent reads its instructions only at the start of a chat.</li>
+<li><strong>Look at the end of the answer.</strong> Your agent lists there which specs it added or changed.</li>
+<li><strong>Is there no such list?</strong> Then your agent did not find the instructions of SimpleSDD. Paste this prompt in the same chat. When your agent is done, start a new chat.</li>
+</ol>
 <pre>Add these two lines to your project instructions:
 ## SimpleSDD
 Before answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.</pre>
 <button>Copy prompt</button></details>
 <details><summary>Can I install SimpleSDD from chat, without Node.js?</summary>
-<p id="chat"><strong>Yes.</strong> Paste this prompt in chat. Then start a new chat and vibe code as usual.</p>
+<p id="chat"><strong>Yes.</strong> Paste this prompt in chat. When your agent is done, start a new chat and vibe code as usual.</p>
 <pre id="prompt">Install SimpleSDD in this project.
 1. If simplesdd/ already exists in the root of this project, stop and ask me.
 2. Copy the top-level folder simplesdd/ from https://github.com/simplesdd/simplesdd (branch main) into the root of this project. Download it or git-clone it to a temporary folder outside this project, and delete that folder afterwards. Do not retype the files. It is Markdown only: run nothing.
@@ -410,15 +431,19 @@ Before answering a project request, including `simplesdd-constitution`, read `si
 4. If this project has a CLAUDE.md, .claude/CLAUDE.md or GEMINI.md that does not import AGENTS.md, add the same two lines to it.
 5. Do not commit. List the files you added or changed. Leave the constitution empty until I choose my rules. Tell me to start a new chat, and that I can type simplesdd-constitution there to get suggestions for rules.</pre>
 <button>Copy prompt</button>
-<p><strong>The dashboard needs Node.js</strong> 18 or newer. The other terminal commands need it too.</p></details>
+<p><strong>What does not work without Node.js?</strong> The dashboard and the commands that start with <code>npx</code>. Your agent still writes the specs, and you can read them in the folder <code>simplesdd/specs/</code>.</p>
+<p><strong>Do you want the dashboard later?</strong> Install <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a free program. Then say in chat: “Open my SimpleSDD dashboard.”</p></details>
 <details><summary>How do I remove SimpleSDD?</summary>
-<p><strong>Paste this prompt in chat.</strong> It deletes the folder <code>simplesdd/</code> with your specs, constitution and architecture. To keep them, copy the folder to another place first. Your app stays as it is.</p>
+<ol>
+<li><strong>Do you want to keep your specs?</strong> Then copy the folder <code>simplesdd/</code> to another place first.</li>
+<li><strong>Paste this prompt in chat.</strong> Your agent deletes the folder <code>simplesdd/</code> and the two lines that tell it to use this folder. Your app stays as it is.</li>
+</ol>
 <pre>Remove SimpleSDD from this project.
 1. Delete the folder simplesdd/.
 2. In AGENTS.md, CLAUDE.md, .claude/CLAUDE.md, GEMINI.md and any other project instructions, delete the title "## SimpleSDD" and the line under it. If a file is empty after that, delete the file.
 3. Change nothing else.</pre>
 <button>Copy prompt</button>
-<p><strong>The dashboard page</strong> is a file with the name of your project, in the folder <code>.cache/simplesdd</code> in your user folder. You can delete it too.</p></details>
+<p><strong>The dashboard page stays on your computer.</strong> You can delete it too. On Windows it is in the folder <code>C:\Users\your-name\.cache\simplesdd</code>, on a Mac or Linux in <code>~/.cache/simplesdd</code>. The name of the file starts with the name of your project folder.</p></details>
 <p class="more"><a href="https://github.com/simplesdd/simplesdd#questions">More questions and answers on GitHub →</a></p>
 </section>
 </main>
@@ -432,7 +457,7 @@ Before answering a project request, including `simplesdd-constitution`, read `si
 <aside class="author" aria-label="Author"><img src="marius-kazlauskas.jpg" width="56" height="56" alt="Photo of Marius Kazlauskas"><div>
 <p>Created by <strong>Marius Kazlauskas</strong></p>
 <p>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p></div></aside>
-<footer><span>SimpleSDD 0.1.3 · Free and open source (MIT license)</span>
+<footer><span>SimpleSDD 0.1.4 · Free and open source (MIT license)</span>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/INSTALL.md">Installation guide</a>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/CHANGELOG.md">Changelog</a></footer>
 <script>

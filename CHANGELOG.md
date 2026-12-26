@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 — 2026-12-27
+
+- **Docs.** The questions and answers are simpler: each one starts with the answer, and steps stand in a list. The marks in the dashboard and the map have their own questions. On a phone the comparison with Spec Kit and OpenSpec fits the screen. The command `simplesdd` and the dashboard did not change.
+
 ## 0.1.3 — 2026-12-27
 
 - **Docs.** The commands in the README and on the site are easier to read on a phone. The section “Who writes what” is gone: the first question says the same. The command `simplesdd` and the dashboard did not change.
