@@ -226,7 +226,7 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **Does your app already break a new rule?** Your agent tells you before you choose.
 
-**The constitution is not locked.** Anybody who works on your project can edit the file. To see changes, open the tab **Constitution** in the dashboard and click “Remember these rules”. Open the dashboard again later: it shows what changed.
+**The constitution is not locked.** Anybody who works on your project can edit the file. If your project uses Git, its history shows every change.
 
 </details>
 

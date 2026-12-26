@@ -850,8 +850,8 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   assert.match(architecture.split('<div class="body">')[0], /<b>Chosen by the agent<\/b><ul><li>The nightly copy stays on the same server\./);
   assert.match(architecture, /ARCHITECTURE\.md/);
   assert.doesNotMatch(architecture, /Built by|No E2E/);
-  assert.match(rules, /simplesdd-constitution/);
-  assert.match(rules, /npx @simplesdd\/cli constitution/);
+  // The buttons of the rules are the only way that the tab shows.
+  assert.doesNotMatch(rules, /simplesdd-constitution|npx @simplesdd\/cli constitution|Remember/);
   assert.match(specs, /<section id="specs" role="tabpanel" aria-labelledby="tab-specs">/);
   assert.equal(specs.match(/<article /g).length, 4);
   assert.doesNotMatch(rules, /<article /);

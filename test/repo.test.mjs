@@ -289,7 +289,7 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
   }
   // The dashboard uses the same words for the three states and for the parts of a card.
   const page = read('docs', 'dashboard.html');
-  for (const [docs, dashboard] of [['**You** |', "'You'"], ['**Confirm** |', "'Confirm'"], ['**Reconfirm** |', "'Reconfirm'"], ['**Removed**', "'Removed · '"], ['**Confirm removal**', "'Confirm removal'"], ['**No E2E**', '>No E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['| **Architecture** |', '>Architecture<'], ['| **Constitution** |', '>Constitution<'], ['“Remember these rules”', 'Remember these rules']]) {
+  for (const [docs, dashboard] of [['**You** |', "'You'"], ['**Confirm** |', "'Confirm'"], ['**Reconfirm** |', "'Reconfirm'"], ['**Removed**', "'Removed · '"], ['**Confirm removal**', "'Confirm removal'"], ['**No E2E**', '>No E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['| **Architecture** |', '>Architecture<'], ['| **Constitution** |', '>Constitution<'], ['“Add a rule”', '+ Add a rule<']]) {
     assert.ok(page.includes(dashboard), dashboard);
     for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(docs), `${file}: ${docs}`);
   }

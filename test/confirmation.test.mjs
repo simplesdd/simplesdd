@@ -26,8 +26,6 @@ function openPage(storage, data, project = 'shop') {
     };
   }
   const decode = s => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
-  const rules = html.match(/data-rules="([^"]*)"/);
-  panels.set('watch-rules', { ...element('button'), dataset: rules ? { rules: decode(rules[1]) } : {} });
   const cards = [...html.matchAll(/<article id="([^"]*)" data-revision="([^"]*)" data-snapshot="([^"]*)"[\s\S]*?<\/article>/g)]
     .map(([source, id, revision, snapshot]) => {
       const who = {};
@@ -63,32 +61,6 @@ function openPage(storage, data, project = 'shop') {
   runInNewContext(script, { document, localStorage, window: { addEventListener() {} }, location: { hash: '' } });
   return { cards, panels };
 }
-
-test('only the reader can set or replace the local copy of the project rules', () => {
-  const storage = new Map();
-  const data = load(example);
-  const panel = () => openPage(storage, data).panels;
-  const first = panel();
-  assert.equal(first.get('rules-notice').hidden, true);
-  assert.equal(storage.size, 0);
-  first.get('watch-rules').onclick();
-  const remembered = new Map(storage);
-  data.constitutionText += '\n4. **Billing.** Ask before adding a paid service.';
-  const changed = panel();
-  assert.equal(changed.get('rules-notice').hidden, false);
-  assert.equal(changed.get('rules-diff').children.length, 1);
-  // The button to accept the changes stands with them, above the rules. Without a change it stands below.
-  assert.deepEqual([changed, openPage(storage, data, 'elsewhere').panels].map((p) => ['rules-top', 'rules-end'].map((id) => p.get(id)?.children.length ?? 0)), [[1, 0], [0, 1]]);
-  assert.equal(openPage(storage, data, 'elsewhere').panels.get('rules-notice').hidden, true);
-  assert.deepEqual(storage, remembered);
-  // After the click the button stays where the reader clicked it.
-  changed.get('watch-rules').onclick();
-  assert.deepEqual(['rules-top', 'rules-end'].map((id) => changed.get(id)?.children.length ?? 0), [1, 0]);
-  assert.equal(panel().get('rules-notice').hidden, true);
-  assert.equal(openPage(storage, { ...data, constitutionText: undefined }).panels.get('rules-notice').hidden, false);
-  panel().get('watch-rules').onclick();
-  assert.equal(storage.size, 0);
-});
 
 test('a dot on the map has the state of its card', () => {
   const storage = new Map();
