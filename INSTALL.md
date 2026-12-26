@@ -44,7 +44,7 @@ simplesdd/
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.1.2 is in this project.
+SimpleSDD 0.1.3 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -114,15 +114,15 @@ Install SimpleSDD in this project.
 
 ## Commands
 
-| You want to | Do this | New project | Existing project |
-| :--- | :--- | :---: | :---: |
-| Install SimpleSDD | Terminal: `npx @simplesdd/cli init` | ✓ | ✓ |
-| Create specs from your code | Chat: “Write specs for what this project already does.” | – | ✓ |
-| Build something and get its spec | Chat: “Add a button” | ✓ | ✓ |
-| Open or refresh the dashboard | Terminal: `npx @simplesdd/cli dashboard`<br>Chat: “Open my SimpleSDD dashboard.” | ✓ | ✓ |
-| Change the constitution | Chat: `simplesdd-constitution` | ✓ | ✓ |
-| Ask about the architecture | Chat: “Where is my data saved?” | ✓ | ✓ |
-| Update SimpleSDD | Terminal: `npx @simplesdd/cli@latest update` | ✓ | ✓ |
+<table>
+<tr><td><b>Install SimpleSDD</b> · Terminal<br><code>npx @simplesdd/cli init</code></td></tr>
+<tr><td><b>Create specs from your code</b> · Chat<br>Only for an existing project<br>“Write specs for what this project already does.”</td></tr>
+<tr><td><b>Build something and get its spec</b> · Chat<br>“Add a button”</td></tr>
+<tr><td><b>Open or refresh the dashboard</b> · Terminal or chat<br><code>npx @simplesdd/cli dashboard</code><br>“Open my SimpleSDD dashboard.”</td></tr>
+<tr><td><b>Change the constitution</b> · Chat<br><code>simplesdd-constitution</code></td></tr>
+<tr><td><b>Ask about the architecture</b> · Chat<br>“Where is my data saved?”</td></tr>
+<tr><td><b>Update SimpleSDD</b> · Terminal<br><code>npx @simplesdd/cli@latest update</code></td></tr>
+</table>
 
 Run the terminal commands in your project folder, or ask your agent to run them. The first time, npx asks “Ok to proceed?”: press Enter. With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 
@@ -205,7 +205,7 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **Constitution:** the list of your rules, like “Never ask people for personal data that the app does not need.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
 
-**Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
+**Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for. Is something wrong? Say it in chat, and your agent corrects it.
 
 **Architecture:** what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what is saved, who can log in and what it costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.
 
@@ -303,8 +303,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.1.2
-This project: simplesdd/WORKFLOW.md is version 0.1.2
+simplesdd 0.1.3
+This project: simplesdd/WORKFLOW.md is version 0.1.3
 ```
 
 </details>

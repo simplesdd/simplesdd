@@ -59,30 +59,17 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 <a href="https://simplesdd.dev/dashboard.html"><img src="docs/readme/small-try.png" width="172" alt="Try the example dashboard"></a>
 </p>
 
-<h2 align="center">Who writes what</h2>
-
-<p align="center">Examples from <b>Pet Store</b></p>
-
-<p align="center">
-<picture>
-<source media="(max-width: 600px)" srcset="docs/readme/files-mobile.png">
-<img src="docs/readme/files.png" alt="Constitution: rules your agent must follow. You decide: your agent suggests rules and writes only the ones you choose. Specs: what your app does. Automatic: your agent writes them, and you confirm them when you want. Architecture: where your app runs, what it costs. Automatic: your agent writes it, and you confirm it when you want.">
-</picture>
-</p>
-
-<p align="center">Is something wrong or missing? Say it in chat, and your agent corrects it.</p>
-
 <h2 align="center">Commands</h2>
 
-| You want to | Do this | New project | Existing project |
-| :--- | :--- | :---: | :---: |
-| Install SimpleSDD | Terminal: `npx @simplesdd/cli init` | ✓ | ✓ |
-| Create specs from your code | Chat: “Write specs for what this project already does.” | – | ✓ |
-| Build something and get its spec | Chat: “Add a button” | ✓ | ✓ |
-| Open or refresh the dashboard | Terminal: `npx @simplesdd/cli dashboard`<br>Chat: “Open my SimpleSDD dashboard.” | ✓ | ✓ |
-| Change the constitution | Chat: `simplesdd-constitution` | ✓ | ✓ |
-| Ask about the architecture | Chat: “Where is my data saved?” | ✓ | ✓ |
-| Update SimpleSDD | Terminal: `npx @simplesdd/cli@latest update` | ✓ | ✓ |
+<table align="center">
+<tr><td><b>Install SimpleSDD</b> · Terminal<br><code>npx @simplesdd/cli init</code></td></tr>
+<tr><td><b>Create specs from your code</b> · Chat<br>Only for an existing project<br>“Write specs for what this project already does.”</td></tr>
+<tr><td><b>Build something and get its spec</b> · Chat<br>“Add a button”</td></tr>
+<tr><td><b>Open or refresh the dashboard</b> · Terminal or chat<br><code>npx @simplesdd/cli dashboard</code><br>“Open my SimpleSDD dashboard.”</td></tr>
+<tr><td><b>Change the constitution</b> · Chat<br><code>simplesdd-constitution</code></td></tr>
+<tr><td><b>Ask about the architecture</b> · Chat<br>“Where is my data saved?”</td></tr>
+<tr><td><b>Update SimpleSDD</b> · Terminal<br><code>npx @simplesdd/cli@latest update</code></td></tr>
+</table>
 
 Run the terminal commands in your project folder, or ask your agent to run them. The first time, npx asks “Ok to proceed?”: press Enter. With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 
@@ -97,7 +84,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **Constitution:** the list of your rules, like “Never ask people for personal data that the app does not need.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
 
-**Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
+**Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for. Is something wrong? Say it in chat, and your agent corrects it.
 
 **Architecture:** what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what is saved, who can log in and what it costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.
 
@@ -355,6 +342,6 @@ Remove SimpleSDD from this project.
 <br>
 <p><img src="docs/readme/author.png" width="56" height="56" alt="Photo of Marius Kazlauskas"><br>Created by <b>Marius Kazlauskas</b><br>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p>
 
-[Installation guide](INSTALL.md) · [Version 0.1.2](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
+[Installation guide](INSTALL.md) · [Version 0.1.3](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
 
 </div>

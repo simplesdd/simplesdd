@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-27
+
+- **Docs.** The commands in the README and on the site are easier to read on a phone. The section “Who writes what” is gone: the first question says the same. The command `simplesdd` and the dashboard did not change.
+
 ## 0.1.2 — 2026-12-26
 
 - **The whole plan stands in the specs.** Your agent writes formats, calculations, limits and steps into the Details of a spec or an architecture topic, where you can confirm them. It makes no page of its own for them, also not one “for the agent”. If your project has such a page, your agent asks once whether to move it.

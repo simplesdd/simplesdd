@@ -116,6 +116,7 @@ td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-
 .cmds q{display:inline-block;padding:4px 12px;border-radius:13px;background:#efece2;color:#29261b;quotes:none;text-wrap:pretty}
 .cmds .yes{color:var(--accent);font-size:19px;font-weight:700}
 .cmds .no{color:var(--muted)}
+.cmds small{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .author{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 56px}
 .author img{border-radius:50%}
@@ -162,20 +163,6 @@ footer span{margin-right:auto}
 .new:before,.btn:before{content:'';position:absolute;left:-13px;top:-11px;width:13px;height:13px;background:#8b5cf6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .btn:before{left:auto;right:33px;top:-15px}
 .check{position:absolute;right:10px;top:9px;width:28px;height:28px}
-.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:16px;background:linear-gradient(100deg,#eef1f9 35%,#e6f4ee);color:#1d2b2c;border-radius:22px;line-height:1.45}
-.files .win{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;height:auto}
-.files p{margin:0}
-.files :is(q,.who){text-wrap:pretty}
-.about{padding:18px 18px 20px}
-.about h3{margin:0;font-size:21px;line-height:28px;letter-spacing:-.02em}
-.about h3+p{font-size:16px;color:#45585b}
-.about q{display:block;margin-top:14px;padding:10px 13px;background:#f6f8f8;border:1px solid #dce4e5;border-radius:11px;font-size:15px;quotes:none}
-.who{padding:14px 18px 16px;border-top:1px solid #dfe5e3;background:#eef1fb;font-size:15px;color:#45585b}
-.who b{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:17px;color:#304bad}
-.who svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.who.you{background:#e1f3ec}
-.who.you b{color:#087354}
-.fix{margin:20px 0 0;text-align:center;text-wrap:balance}
 .intro{--x:calc(60.81% + 181px);display:contents;list-style:none}
 .intro li{position:relative;z-index:1;grid-area:1/1;font-size:20px;line-height:27px;font-weight:650;letter-spacing:-.01em}
 .intro li:nth-child(1){justify-self:start;padding:0 0 18px 74px}
@@ -204,17 +191,18 @@ section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
 }
 @media(max-width:780px){
 .flow{max-width:400px;margin:0 auto}
-.files{grid-template-columns:minmax(0,1fr);gap:8px;max-width:400px;margin:0 auto;padding:10px}
-.files .win{display:flex;grid-row:auto}
-.cmds,.cmds tbody,.cmds tr{display:block}
-.cmds thead{display:none}
-.cmds tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:16px 0}
+.cmds,.cmds :is(tbody,tr,th,td){display:block}
+.cmds :is(thead,td:nth-child(n+3)){display:none}
+.cmds tr+tr{margin-top:26px}
 .cmds :is(tbody th,td){width:auto;border:0;padding:0}
-.cmds :is(th,td):nth-child(-n+2){grid-column:1/-1}
-.cmds td{margin-top:8px}
-.cmds :is(th,td):nth-child(n+3){width:auto;text-align:left;font-size:14px}
-.cmds td:nth-child(3):after{content:' New project'}
-.cmds td:nth-child(4):after{content:' Existing project'}
+.cmds tbody th{font-size:17px;line-height:24px}
+.cmds small{display:block;font-size:14.5px;font-weight:400;line-height:22px;color:var(--muted)}
+.cmds td div{justify-content:space-between;gap:12px;margin-top:8px;padding:11px 14px;border-radius:11px;background:var(--tint)}
+.cmds td div:has(q){border-radius:16px;background:#efece2}
+.cmds div>span{order:1;width:auto;font-size:13px}
+.cmds div:has(q)>span{color:#6b6553}
+.cmds :is(code,q){padding:0;background:none}
+.cmds code{font-size:clamp(12.5px,3.55vw,15px)}
 .intro li{font-size:17px;line-height:25px}
 .intro li:nth-child(2){grid-row:3;justify-self:start;max-width:44%;padding:46px 0 0;text-align:left}
 .intro li:nth-child(3){max-width:58%;padding:46px 0 0}
@@ -335,35 +323,13 @@ header,nav{gap:8px}
 <li><a class="try" href="dashboard.html"><span>Try it →</span>Example dashboard</a></li>
 </ul>
 </section>
-<section id="files">
-<h2>Who writes what</h2>
-<p class="app">Examples from <b>Pet Store</b></p>
-<ul class="files">
-<li class="win">
-<p class="bar file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>/CONSTITUTION.md</p>
-<div class="about"><h3>Constitution</h3><p>Rules your agent must follow</p><q>Never ask people for personal data that the app does not need.</q></div>
-<p class="who you"><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c.8-4.3 4-6.3 8-6.3s7.2 2 8 6.3"/></svg>You decide</b>Your agent suggests rules and writes only the ones you choose.</p>
-</li>
-<li class="win">
-<p class="bar file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>/specs/shopping.md</p>
-<div class="about"><h3>Specs</h3><p>What your app does</p><q>People can search for food and toys by name.</q></div>
-<p class="who"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v6.2M12 15.3v6.2M2.5 12h6.2M15.3 12h6.2M5.3 5.3l4.4 4.4M14.3 14.3l4.4 4.4M5.3 18.7l4.4-4.4M14.3 9.7l4.4-4.4"/></svg>Automatic</b>Your agent writes them. You confirm them when you want.</p>
-</li>
-<li class="win">
-<p class="bar file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>/ARCHITECTURE.md</p>
-<div class="about"><h3>Architecture</h3><p>Where your app runs, what it costs</p><q>The app runs on Azure Static Web Apps, on the Free plan.</q></div>
-<p class="who"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v6.2M12 15.3v6.2M2.5 12h6.2M15.3 12h6.2M5.3 5.3l4.4 4.4M14.3 14.3l4.4 4.4M5.3 18.7l4.4-4.4M14.3 9.7l4.4-4.4"/></svg>Automatic</b>Your agent writes it. You confirm it when you want.</p>
-</li>
-</ul>
-<p class="fix">Is something wrong or missing? Say it in chat, and your agent corrects it.</p>
-</section>
 <section id="commands">
 <h2>Commands</h2>
 <table class="cmds">
 <thead><tr><th scope="col">You want to</th><th scope="col">Do this</th><th scope="col">New project</th><th scope="col">Existing project</th></tr></thead>
 <tbody>
 <tr><th scope="row">Install SimpleSDD</th><td><div><span>Terminal</span><code><span class="run">npx</span> @simplesdd/cli init</code></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
-<tr><th scope="row">Create specs from your code</th><td><div><span>Chat</span><q>Write specs for what this project already does.</q></div></td><td class="no">–</td><td class="yes">✓</td></tr>
+<tr><th scope="row">Create specs from your code<small>Only for an existing project</small></th><td><div><span>Chat</span><q>Write specs for what this project already does.</q></div></td><td class="no">–</td><td class="yes">✓</td></tr>
 <tr><th scope="row">Build something and get its spec</th><td><div><span>Chat</span><q>Add a button</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
 <tr><th scope="row">Open or refresh the dashboard</th><td><div><span>Terminal</span><code><span class="run">npx</span> @simplesdd/cli dashboard</code></div><div><span>Chat</span><q>Open my SimpleSDD dashboard.</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
 <tr><th scope="row">Change the constitution</th><td><div><span>Chat</span><q>simplesdd-constitution</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
@@ -379,7 +345,7 @@ header,nav{gap:8px}
 <details><summary>What are the constitution, the specs and the architecture?</summary>
 <p><strong>Three kinds of text files about your app,</strong> in the folder <code>simplesdd/</code>. You choose the rules in the constitution. Your agent writes the rest.</p>
 <p><strong>Constitution:</strong> the list of your rules, like “Never ask people for personal data that the app does not need.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type <code>simplesdd-constitution</code> there.</p>
-<p><strong>Specs:</strong> what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.</p>
+<p><strong>Specs:</strong> what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for. Is something wrong? Say it in chat, and your agent corrects it.</p>
 <p><strong>Architecture:</strong> what you cannot see on the screen, like “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what is saved, who can log in and what it costs. Your agent writes it while building. Is something missing? Ask in chat: “Where is my data saved?” Your agent adds the answer.</p></details>
 <details><summary>What happens when I confirm a spec?</summary>
 <p><strong>The checkmark turns green.</strong> It means: you read this text, and it is right.</p>
@@ -466,7 +432,7 @@ Before answering a project request, including `simplesdd-constitution`, read `si
 <aside class="author" aria-label="Author"><img src="marius-kazlauskas.jpg" width="56" height="56" alt="Photo of Marius Kazlauskas"><div>
 <p>Created by <strong>Marius Kazlauskas</strong></p>
 <p>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p></div></aside>
-<footer><span>SimpleSDD 0.1.2 · Free and open source (MIT license)</span>
+<footer><span>SimpleSDD 0.1.3 · Free and open source (MIT license)</span>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/INSTALL.md">Installation guide</a>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/CHANGELOG.md">Changelog</a></footer>
 <script>

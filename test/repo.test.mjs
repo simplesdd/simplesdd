@@ -175,26 +175,16 @@ test('README.md has the parts of the site, in the same order, with pictures of t
   for (const [, question] of site.split('id="questions"')[1].matchAll(/<summary>([^<]+)<\/summary>/g)) assert.ok(readme.includes(`<summary>${question}</summary>`), question);
 });
 
-test('the site and README.md say who writes the constitution, the specs and the architecture', () => {
+test('the site and README.md explain the constitution, the specs and the architecture with the same words', () => {
   const site = read('docs', 'index.html');
-  const text = (s) => s.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
-  const cards = [...site.split('<ul class="files">')[1].split('</ul>')[0].matchAll(/<p class="bar file">(.+)<\/p>\n<div class="about"><h3>(.+)<\/h3><p>(.+)<\/p><q>(.+)<\/q><\/div>\n<p class="who(?: you)?"><b>(.+)<\/b>(.+)<\/p>/g)].map((m) => m.slice(1).map(text));
-  assert.deepEqual(cards.map(([, title, , , who]) => [title, who]), [['Constitution', 'You decide'], ['Specs', 'Automatic'], ['Architecture', 'Automatic']]);
-  // The sentences stand in the Pet Store example, in the file that the card names.
-  for (const [file, , , example] of cards) assert.ok(read('examples', 'pet-store', 'simplesdd', ...file.slice(1).split('/')).includes(example), `${file}: ${example}`);
-  // The picture in README.md says the same to a screen reader.
-  const alt = read('README.md').match(/<img src="docs\/readme\/files\.png" alt="([^"]+)">/)[1];
-  for (const [, title, what, , who] of cards) assert.ok(alt.includes(`${title}: ${what[0].toLowerCase()}${what.slice(1)}. ${who}`), title);
-  // The first question explains the three files. Both pages give the same answer, with sentences from the example.
   const question = '<summary>What are the constitution, the specs and the architecture?</summary>';
   const answer = (s) => s.split(question)[1].split('</details>')[0].replace(/<[^>]+>|[*`]/g, '').replace(/\s+/g, ' ').trim();
   assert.equal(answer(read('README.md')), answer(site));
+  // The examples are sentences from Pet Store.
   for (const [i, file] of ['CONSTITUTION.md', 'specs/shopping.md', 'ARCHITECTURE.md'].entries()) {
     const example = [...answer(site).matchAll(/ike “([^”]+)”/g)][i][1];
     assert.ok(read('examples', 'pet-store', 'simplesdd', ...file.split('/')).includes(example), `${file}: ${example}`);
   }
-  const fix = 'Is something wrong or missing? Say it in chat, and your agent corrects it.';
-  assert.ok(site.includes(`<p class="fix">${fix}</p>`) && read('README.md').includes(fix));
 });
 
 test('one install covers the dashboard: the agent opens it on request', () => {
@@ -232,18 +222,24 @@ test('README.md and the site give the same reasons against a spec-first tool', (
   assert.deepEqual(site, readme);
 });
 
-test('the table of commands is the same in README.md, INSTALL.md and on the site, and names commands that exist', () => {
-  const plain = (s) => s.replace(/<br>/g, ' ').replace(/\b(Terminal|Chat):/g, '$1').replace(/<[^>]+>/g, ' ').replace(/[`“”]/g, '').replace(/&lt;/g, '<').replace(/\s+/g, ' ').trim();
-  const rows = (file) => read(file).split('| You want to | Do this | New project | Existing project |\n')[1]?.split('\n\n')[0].split('\n').slice(1).map((l) => l.split('|').slice(1, 5).map(plain));
-  const site = [...read('docs', 'index.html').split('<table class="cmds">')[1].split('</table>')[0].matchAll(/<tr><th scope="row">([\s\S]*?)<\/th><td>([\s\S]*?)<\/td><td class="(?:yes|no)">([\s\S]*?)<\/td><td class="(?:yes|no)">([\s\S]*?)<\/td><\/tr>/g)].map((m) => m.slice(1, 5).map(plain));
+test('the table of commands says the same in README.md, INSTALL.md and on the site, and names commands that exist', () => {
+  const plain = (s) => s.replace(/<[^>]+>/g, '').replace(/[“”]/g, '').replace(/&lt;/g, '<').trim();
+  const only = 'Only for an existing project';
+  // On the site a phone shows the words of <small>. A wide screen shows check marks for a new and for an existing project.
+  const site = [...read('docs', 'index.html').split('<table class="cmds">')[1].split('</table>')[0].matchAll(/<tr><th scope="row">([^<]+)(?:<small>([^<]+)<\/small>)?<\/th><td>(.+?)<\/td><td class="(yes|no)">[✓–]<\/td><td class="yes">✓<\/td><\/tr>/g)].map(([, name, note, ways, fresh]) => {
+    assert.equal(note, fresh === 'no' ? only : undefined, name);
+    const lines = [...ways.matchAll(/<div><span>(Terminal|Chat)<\/span>(.+?)<\/div>/g)];
+    return [name, lines.map((m) => m[1]).join(' or ').replace('or Chat', 'or chat'), ...(note ? [note] : []), ...lines.map((m) => plain(m[2]))];
+  });
   assert.ok(site.length >= 5, `${site.length} rows`);
-  assert.deepEqual(rows('README.md'), site, 'README.md');
-  assert.deepEqual(rows('INSTALL.md'), site, 'INSTALL.md');
+  for (const file of ['README.md', 'INSTALL.md']) {
+    const rows = [...read(file).matchAll(/^<tr><td><b>(.+?)<\/b> · (.+?)<br>(.+)<\/td><\/tr>$/gm)].map(([, name, where, rest]) => [name, where, ...rest.split('<br>').map(plain)]);
+    assert.deepEqual(rows, site, file);
+  }
   const help = read('lib', 'cli.mjs');
   for (const [, command] of site.flat().join('\n').matchAll(/npx @simplesdd\/cli(?:@latest)? (\w+)/g)) assert.match(help, new RegExp(`npx @simplesdd/cli ${command} `), command);
   // init only copies files. Specs of the code that is there come from the agent, in chat, and only an existing project needs that.
-  const row = site.find(([what]) => what === 'Create specs from your code');
-  assert.deepEqual(row, ['Create specs from your code', 'Chat Write specs for what this project already does.', '–', '✓']);
+  assert.deepEqual(site.filter((row) => row.includes(only)), [['Create specs from your code', 'Chat', only, 'Write specs for what this project already does.']]);
 });
 
 test('the index has the same five columns in the workflow, the template, the example and the docs', () => {
