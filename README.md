@@ -51,7 +51,7 @@ Works with any AI coding agent: **Claude Code, Codex, GitHub Copilot, Grok Build
 <a href="docs/shot-specs.png"><img src="docs/readme/small-specs.png" width="172" alt="Specs. The dashboard of the example “Pet Store”. 6 of 9 specs are confirmed. “Search”, “Filter” and “Cart” have a green checkmark. “Pay” has a gray one with the word “Confirm”. Under each title stands what the app does, like: people pay by card."></a>
 <a href="docs/shot-map.png"><img src="docs/readme/small-map.png" width="172" alt="Map. The same specs as a map. Two groups, Shopping and Orders, with lines to their specs. Six dots are green, three are gray."></a>
 <a href="docs/shot-map-spec.png"><img src="docs/readme/small-map-spec.png" width="172" alt="Confirm a spec. The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people pay by card. Beside it stands a gray checkmark with the word “Confirm”."></a>
-<a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: always show the full price before people pay."></a>
+<a href="docs/shot-rules.png"><img src="docs/readme/small-rules.png" width="172" alt="Constitution. The constitution of the app: three rules, like: never ask people for personal data that the app does not need."></a>
 </p>
 <p align="center">
 <a href="docs/shot-architecture.png"><img src="docs/readme/small-architecture.png" width="172" alt="Architecture. Architecture topics: where the app runs, what is saved and who can log in. The first one is confirmed."></a>
@@ -95,7 +95,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **Three kinds of text files about your app,** in the folder `simplesdd/`. You choose the rules in the constitution. Your agent writes the rest.
 
-**Constitution:** the list of your rules, like “Always show the full price before people pay.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
+**Constitution:** the list of your rules, like “Never ask people for personal data that the app does not need.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
 
 **Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
 
@@ -125,7 +125,7 @@ In chat, use your own words and your own language. Your agent writes the specs i
 
 **In a terminal, without AI.** Run `npx @simplesdd/cli constitution` in your project folder. There you add, edit or remove a rule yourself.
 
-**What is a good rule?** One that is true for the whole app, like “Always show the full price before people pay.” A wish about one feature belongs in the spec of that feature.
+**What is a good rule?** One that is true for the whole app, like “Never ask people for personal data that the app does not need.” A wish about one feature belongs in the spec of that feature.
 
 **Does your app already break a new rule?** Your agent tells you before you choose.
 

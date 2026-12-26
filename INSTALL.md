@@ -200,7 +200,7 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **Three kinds of text files about your app,** in the folder `simplesdd/`. You choose the rules in the constitution. Your agent writes the rest.
 
-**Constitution:** the list of your rules, like “Always show the full price before people pay.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
+**Constitution:** the list of your rules, like “Never ask people for personal data that the app does not need.” Your agent asks you before it breaks a rule. The list can stay empty. To change it, say so in chat. For ideas, type `simplesdd-constitution` there.
 
 **Specs:** what your app does, like “People can search for food and toys by name.” Ask for something in chat. Your agent builds it and writes the spec. So you can check the result without reading code. And your agent reads the specs before each change, so it does not forget what you asked for.
 
@@ -217,7 +217,7 @@ It is one file in the folder `.cache/simplesdd` in your user folder, and it work
 
 **In a terminal, without AI.** Run `npx @simplesdd/cli constitution` in your project folder. There you add, edit or remove a rule yourself.
 
-**What is a good rule?** One that is true for the whole app, like “Always show the full price before people pay.” A wish about one feature belongs in the spec of that feature.
+**What is a good rule?** One that is true for the whole app, like “Never ask people for personal data that the app does not need.” A wish about one feature belongs in the spec of that feature.
 
 **Does your app already break a new rule?** Your agent tells you before you choose.
 

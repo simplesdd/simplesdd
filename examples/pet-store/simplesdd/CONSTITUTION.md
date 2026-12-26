@@ -2,6 +2,6 @@
 
 ## Rules
 
-1. **Full price.** Always show the full price before people pay.
-2. **In stock.** Never sell a thing that the store does not have.
-3. **No ads.** Never show ads, and never sell an email address.
+1. **Privacy.** Never ask people for personal data that the app does not need.
+2. **Nothing gets lost.** Never delete saved data without asking me.
+3. **No surprise bills.** Ask me before you add a service that costs money.
