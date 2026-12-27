@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-27
+
+- **Docs.** The answers in the README and on the site hold the main idea and a sample from Pet Store. The details stand in `INSTALL.md`. The install from chat without Node.js is gone from the docs. The command `simplesdd` and the dashboard did not change.
+
 ## 0.3.0 — 2026-12-27
 
 - **Everything about a spec stands in one place.** Its code path, the AI model that built it, its end-to-end test and your confirmation are lines under its title: `Code:`, `Built by:`, `E2E:`, `Confirmed:`. Before, they stood in a table in `specs/INDEX.md` and in the file `CONFIRMED.md`. `npx @simplesdd/cli@latest update` moves them. Your confirmations stay. Then start a new chat.

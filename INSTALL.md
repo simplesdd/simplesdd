@@ -69,7 +69,7 @@ With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `n
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.3.0 is in this project.
+SimpleSDD 0.3.1 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -355,8 +355,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.3.0
-This project: simplesdd/WORKFLOW.md is version 0.3.0
+simplesdd 0.3.1
+This project: simplesdd/WORKFLOW.md is version 0.3.1
 ```
 
 </details>
