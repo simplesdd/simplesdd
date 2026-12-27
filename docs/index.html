@@ -55,7 +55,6 @@ h1 b{font-weight:inherit;white-space:nowrap}
 .command+.command{border-top:1px solid var(--line)}
 .command code{padding:0;background:none;font-size:16.5px;font-weight:bold}
 .need{margin:16px 0 0;font-size:15px;text-wrap:balance;color:var(--muted)}
-#chat{scroll-margin-top:120px}
 .copy,.copy:hover{display:grid;place-items:center;width:36px;height:36px;padding:0;color:var(--muted);background:none}
 .copy:hover{color:var(--accent);background:var(--line)}
 .copy svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -101,6 +100,11 @@ details>:not(summary){max-width:780px;margin-left:24px}
 details>button{display:block}
 details :is(ol,ul){padding-left:20px}
 details li+li{margin-top:6px}
+blockquote{margin:12px 0;padding:12px 18px;border-left:3px solid var(--accent);border-radius:0 12px 12px 0;background:var(--tint)}
+blockquote :is(p,ul){margin:0}
+blockquote p+p{margin-top:12px}
+del{color:var(--muted)}
+ins{color:var(--accent);font-weight:600;text-underline-offset:4px}
 summary{display:flex;gap:12px;padding:18px 0;font-weight:620;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:before{content:'';flex:none;width:7px;height:7px;margin:.55em 1px 0 2px;border:solid var(--accent);border-width:2px 2px 0 0;transform:rotate(45deg)}
@@ -348,28 +352,41 @@ header,nav{gap:8px}
 <p>See what your app does, and confirm specs when you want.</p></li>
 </ol>
 <p class="auto"><strong>Everything else happens by itself.</strong> You vibe code as usual. With each change, your agent updates the specs too, so they match your app.</p>
-<div class="update"><p><strong>Update SimpleSDD any time.</strong> Your specs and your rules stay as they are.</p>
+<div class="update"><p><strong>Update to a new version</strong></p>
 <div class="command"><code><span class="run">npx</span> @simplesdd/cli@latest update</code><button class="copy" aria-label="Copy" title="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 7.5h9v9h-9zM4.5 12.5h-1v-9h9v1"/><path d="M4 10.5l4 4 8-9"/></svg></button></div></div>
 </section>
 <section id="questions">
 <h2>Questions</h2>
-<details><summary>What are the constitution, the specs and the architecture?</summary>
-<p>They are text files about your app, in the folder <code>simplesdd/</code>. Your agent reads them before it changes your app.</p>
-<p><strong>The constitution is the list of your rules for the whole app.</strong> Example: “Never ask people for personal data that the app does not need.” You change them in the dashboard or in the file <code>simplesdd/CONSTITUTION.md</code>. If you ask for something that breaks a rule, your agent asks you first.</p>
-<p><strong>The specs say what your app does.</strong> Example: “People can search for food and toys by name.” When your agent builds something, it also writes the spec. You read the spec, so you do not have to read code.</p>
-<p><strong>The architecture says what you cannot see in the app.</strong> Example: “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what data it saves, who can log in and what you pay for. Your agent writes it.</p>
-<p><strong>Do you read something in the specs or in the architecture that you do not want?</strong> Say in chat what you want instead. Your agent changes the app and the text.</p></details>
+<details><summary>What are the specs, the architecture and the constitution?</summary>
+<p>They are text files about your app. You read them, so you do not have to read code.</p>
+<p><strong>The specs say what your app does:</strong></p>
+<blockquote>People can search for food and toys by name.</blockquote>
+<p><strong>The architecture says what you cannot see in the app:</strong></p>
+<blockquote>The app runs on Azure Static Web Apps, on the Free plan.</blockquote>
+<p><strong>The constitution is the list of your rules:</strong></p>
+<blockquote>Never ask people for personal data that the app does not need.</blockquote>
+<p>You decide the rules. Your agent writes the rest while you vibe code.</p></details>
+<details><summary>What does a spec look like?</summary>
+<p>You write in chat: “Let people send an order back for 30 days.” Your agent builds it and writes this spec:</p>
+<blockquote><p><strong>Return</strong><br>
+People can send an order back within 30 days.</p>
+<p><strong>Chosen by the agent</strong></p>
+<ul>
+<li>People pay for sending it back.</li>
+<li>Opened food cannot be sent back.</li>
+</ul></blockquote>
+<p><strong>Now you also see what your agent decided without you.</strong> Do you want something else? Write: “Make the return free.” Your agent changes the app and the spec.</p>
+<p><a href="dashboard.html">See all specs of Pet Store →</a></p></details>
 <details><summary>What happens when I confirm a spec?</summary>
-<p><strong>Its checkmark turns green.</strong> To confirm a spec, read it in the dashboard and click <b>Confirm</b>. Green means that you read the text and agree with it.</p>
-<p><strong>Your agent can still change the spec later,</strong> for example when you ask for something new. Then the spec turns yellow, and you see the old and the new words. If you agree with the new text, click <b>Reconfirm</b>.</p>
-<p><strong>You do not have to confirm.</strong> Your agent keeps building, also when nothing is confirmed.</p>
-<p><strong>The confirmation is saved in your project,</strong> in the file of the spec. A confirmed spec has a line like <code>Confirmed: 2026-12-27 · 23196b21b7ba</code>: the day, and a short code for its words. When the words change, the code no longer fits, and the dashboard asks you again.</p>
-<p><strong>The old words come from Git,</strong> so commit after you confirm. If you do not use Git, you see them until the dashboard stops.</p>
-<p><strong>Do you work on another computer too?</strong> The checkmarks go with the folder <code>simplesdd/</code>. If you use Git, commit and push this folder as usual.</p></details>
+<p><strong>Its checkmark turns green.</strong> Green means: you read the spec, and you agree.</p>
+<p><strong>If the spec changes later, it turns yellow.</strong> You see the old and the new words:</p>
+<blockquote>People see the <del>price</del> <ins>full price, with delivery,</ins> and pay by card.</blockquote>
+<p>Do you agree with the new words? Click <b>Reconfirm</b>.</p>
+<p><strong>You do not have to confirm.</strong> Your agent keeps building.</p></details>
 <details><summary>Why not Spec Kit or OpenSpec?</summary>
-<p><strong>With <a href="https://github.com/github/spec-kit">Spec Kit</a> and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>, you describe first.</strong> They are two other tools for spec-driven development. You have to say what you want before you see anything. Your agent writes a spec and a plan. The code comes after that.</p>
-<p><strong>With SimpleSDD, you see first.</strong> You ask for a button. You see it, and now you know: it must be bigger. You write “Make it bigger”, and your agent changes the button and its spec.</p>
-<p><strong>This is how vibe coding works.</strong> At the start nobody knows all the details. The best ideas come when you see the result. So it is more natural and more creative to see first and change later. At the end you still have the specs.</p></details>
+<p><strong>With <a href="https://github.com/github/spec-kit">Spec Kit</a> and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>, you describe first.</strong> You say what you want. Your agent writes a spec and a plan. The code comes after that.</p>
+<p><strong>With SimpleSDD, you see first.</strong> You write “Add a button”. You see it, and now you know what you want: “Make it bigger”. The spec updates by itself.</p>
+<p><strong>This is how vibe coding works.</strong> The best ideas come when you see the result. And at the end you still have the specs.</p></details>
 <details><summary>What does SimpleSDD change in my project?</summary>
 <p><strong>It adds two lines to <code>AGENTS.md</code>, and one folder.</strong> Your app stays as it is.</p>
 <figure class="adds">
@@ -384,36 +401,11 @@ header,nav{gap:8px}
 <dt>WORKFLOW.md</dt><dd>Instructions for your agent</dd></dl></div></div>
 <figcaption><strong>All data is in these text files.</strong> No database, no cloud, no account.</figcaption>
 </figure>
-<p><strong>At first the files say nothing about your app.</strong> Your agent and the dashboard fill them while you work.</p>
-<p><strong>The files are yours.</strong> You can read and edit them without SimpleSDD. If you stop using it, they stay in your project.</p>
-<p><strong>The two lines tell your agent to use the folder.</strong> They go into <code>AGENTS.md</code>, the file where an agent looks for instructions. If you have no such file, the install creates it. If you have a <code>CLAUDE.md</code> or a <code>GEMINI.md</code>, the two lines go there too. A file that already has the text <code>@AGENTS.md</code> does not need them.</p>
-<p><strong>Do you already have an app?</strong> When you ask for the first change, your agent also writes the specs, the architecture and the constitution of your app. You do not have to ask for this.</p>
-<p><strong>Do you use Git?</strong> SimpleSDD does not commit. You do that yourself, as before.</p>
-<p><strong>The dashboard is included.</strong> It needs only <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a page on your computer that shows these files and saves your clicks in them. It sends nothing to the internet. It stops by itself half an hour after you close the page.</p></details>
-<details><summary>Can I install SimpleSDD from chat, without Node.js?</summary>
-<p id="chat"><strong>Yes.</strong> Paste this prompt in chat. When your agent is done, start a new chat and vibe code as usual.</p>
-<pre id="prompt">Install SimpleSDD in this project.
-1. If simplesdd/ already exists in the root of this project, stop and ask me.
-2. Copy the top-level folder simplesdd/ from https://github.com/simplesdd/simplesdd (branch main) into the root of this project. Download it or git-clone it to a temporary folder outside this project, and delete that folder afterwards. Do not retype the files. It is Markdown only: run nothing.
-3. Add these two lines to AGENTS.md. Create the file if it is missing. Change nothing else in it.
-
-   ## SimpleSDD
-   Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.
-
-4. If this project has a CLAUDE.md, .claude/CLAUDE.md or GEMINI.md that does not import AGENTS.md, add the same two lines to it.
-5. Do not commit. List the files you added or changed. Tell me to start a new chat and vibe code as usual.</pre>
-<button>Copy prompt</button>
-<p><strong>Your agent writes the specs in the same way.</strong> You can read them in the folder <code>simplesdd/specs/</code>.</p>
-<p><strong>Do you want the dashboard too?</strong> Install <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a free program. Then say in chat: “Open my SimpleSDD dashboard.”</p></details>
+<p><strong>Do you already have an app?</strong> Ask for any change, as usual. Your agent also writes the specs, the architecture and the constitution of your app.</p>
+<p><strong>The files are yours.</strong> If you stop using SimpleSDD, they stay in your project.</p></details>
 <details><summary>How do I remove SimpleSDD?</summary>
-<ol>
-<li><strong>Do you want to keep your specs?</strong> Then copy the folder <code>simplesdd/</code> to another place first.</li>
-<li><strong>Paste this prompt in chat.</strong> Your agent deletes the folder <code>simplesdd/</code> and the two lines that tell it to use this folder. Your app stays as it is.</li>
-</ol>
-<pre>Remove SimpleSDD from this project.
-1. Delete the folder simplesdd/.
-2. In AGENTS.md, CLAUDE.md, .claude/CLAUDE.md, GEMINI.md and any other project instructions, delete the title "## SimpleSDD" and the line under it. If a file is empty after that, delete the file.
-3. Change nothing else.</pre>
+<p><strong>Your app stays as it is.</strong> Do you want to keep your specs? Copy the folder <code>simplesdd/</code> to another place first. Then paste this in chat:</p>
+<pre>Remove SimpleSDD from this project. Delete the folder simplesdd/. In AGENTS.md, CLAUDE.md, .claude/CLAUDE.md and GEMINI.md, delete the title "## SimpleSDD" and the line under it. Change nothing else.</pre>
 <button>Copy prompt</button></details>
 <p class="more"><a href="https://github.com/simplesdd/simplesdd#questions">More questions and answers on GitHub →</a></p>
 </section>
