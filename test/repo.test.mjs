@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from '../lib/parse.mjs';
+import { releaseNotes } from '../.github/release-notes.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => fs.readFileSync(path.join(repo, ...parts), 'utf8').replace(/\r\n/g, '\n');
@@ -62,6 +63,25 @@ test('the package has the name that the docs use, and a new version goes to npm 
   for (const file of ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'docs/index.html', 'docs/dashboard.html', 'simplesdd/WORKFLOW.md', 'simplesdd/visuals/README.md', 'skills/simplesdd-init/SKILL.md', 'lib/cli.mjs', 'lib/confirm.mjs', 'lib/rules.mjs', 'lib/server.mjs', 'lib/dashboard.mjs', 'lib/parse.mjs']) {
     assert.doesNotMatch(read(...file.split('/')).replace(/<[^>]+>/g, ''), /(npx|dlx|bunx) simplesdd/, file);
   }
+});
+
+test('a new version gets a release on GitHub after npm, with its part of the changelog', () => {
+  const job = read('.github', 'workflows', 'publish.yml');
+  assert.match(job, /\n  release:\n    needs: publish\n/);
+  assert.ok(job.indexOf('|| npm publish') < job.indexOf('gh release create'));
+  // Only the job that makes the release can write to the repo.
+  assert.equal(job.match(/contents: write/g).length, 1);
+  assert.ok(job.indexOf('contents: write') > job.indexOf('\n  release:\n'));
+  const changelog = read('CHANGELOG.md');
+  const versions = [...changelog.matchAll(/^## (\S+) /gm)].map((m) => m[1]);
+  assert.ok(versions.includes(version));
+  for (const one of versions) {
+    const notes = releaseNotes(changelog, one);
+    assert.ok(notes.includes(`/v/${one})`), one);
+    assert.doesNotMatch(notes, /\]\((?!https:)/, `${one}: a link with no whole address`);
+    for (const other of versions) if (other !== one) assert.ok(!notes.includes(`## ${other} `), `${one} holds ${other}`);
+  }
+  assert.throws(() => releaseNotes(changelog, '9.9.9'), /no part about 9\.9\.9/);
 });
 
 test('a push to main puts docs/ on the website, only after the tests and with no stored key', () => {

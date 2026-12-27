@@ -13,7 +13,8 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 | `docs/` | The website simplesdd.dev, served by Azure Static Web Apps. One hand-written `index.html`. |
 | `examples/` | Filled-in `simplesdd/` folders. The example dashboard and the pictures on the site show `examples/pet-store/`, an online shop with 26 specs in 5 groups. The summary of each spec in it is one or two sentences. The docs take all their examples from it. `examples/chat/` and `examples/invoice-app/` are two more projects to read. `examples/sample/` has generic texts that name what they are: the tests use it. The tests also use `test/fixtures/pet-store/`, an older and smaller Pet Store. |
 | `skills/` | Optional Agent Skills. |
-| `.github/workflows/publish.yml` | Runs the tests after every push to `main`. Publishes to npm when `package.json` has a version that npm does not have. npm trusts this file by its name: do not rename it. |
+| `.github/workflows/publish.yml` | Runs the tests after every push to `main`. Publishes to npm when `package.json` has a version that npm does not have. Then it makes the tag and the release on GitHub, when they are missing. npm trusts this file by its name: do not rename it. |
+| `.github/release-notes.mjs` | Writes the text of a release: the part of `CHANGELOG.md` about its version. |
 | `.github/workflows/website.yml` | Runs the tests after every push to `main`, then puts `docs/` on simplesdd.dev. Azure trusts the `main` branch of this repo, so no key is stored. The site is `swa-simplesdd` in the resource group `rg-simplesdd`, on the Free plan. |
 
 ## Change these together
@@ -44,7 +45,7 @@ When you change one, change the others in the same task. Then run `npm test`.
 - **The messages of the command.** A test in `test/` reads the text. `INSTALL.md` shows the output of `init` and `version`. `README.md`, `INSTALL.md`, `CHANGELOG.md` and `skills/simplesdd-init/SKILL.md` say what `update` does.
 - **Spec Kit and OpenSpec.** The question “Why not Spec Kit or OpenSpec?” says the same in `README.md` and `docs/index.html`. It holds one idea: there you describe first, here you see the result first and then change it. No table and no other differences. Check against the live repos of both tools that the sentence about them is true.
 - **The package name.** On npm the package is `@simplesdd/cli`, and the command in it is `simplesdd`. The docs, the template and the messages write the whole command: `npx @simplesdd/cli dashboard`.
-- **The version.** A push to `main` with a new version publishes it. `package.json`, line 3 of `simplesdd/WORKFLOW.md`, `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md`.
+- **The version.** A push to `main` with a new version publishes it to npm and makes its release on GitHub. `package.json`, line 3 of `simplesdd/WORKFLOW.md`, `README.md`, `INSTALL.md`, `docs/index.html`, `CHANGELOG.md`.
 
 ## Limits
 

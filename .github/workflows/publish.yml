@@ -1,5 +1,6 @@
 # Runs the tests after every push to main.
 # When package.json has a version that npm does not have yet, it publishes that version.
+# Then it makes the release of that version on GitHub, with the text from CHANGELOG.md.
 # There is no password and no token here: npm trusts this file, by its name.
 name: Publish
 on:
@@ -20,3 +21,20 @@ jobs:
       - run: npm test
       - name: Publish a new version
         run: npm view "$(node -p "const { name, version } = require('./package.json'); name + '@' + version")" version || npm publish
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Make the release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          node .github/release-notes.mjs "$version" > "$RUNNER_TEMP/notes.md"
+          gh release view "v$version" || gh release create "v$version" --title "$version" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md"
