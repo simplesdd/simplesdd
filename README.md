@@ -134,81 +134,6 @@ Do you agree with the new words? Click **Reconfirm**.
 </details>
 
 <details>
-<summary>How do I use the dashboard?</summary>
-
-Run this in your project folder, or say in chat: “Open my SimpleSDD dashboard.”
-
-```sh
-npx @simplesdd/cli dashboard
-```
-
-It opens in your browser. Read what your app does, and click **Confirm** when you agree.
-
-**Keep it open while you vibe code.** When your agent changes a spec, you see the new words right away.
-
-[Try the example dashboard →](https://simplesdd.dev/dashboard.html)
-
-</details>
-
-<details>
-<summary>What do the marks in the dashboard mean?</summary>
-
-| Mark | What it means |
-| :--- | :--- |
-| Green, **Confirmed** | You read it, and you agree |
-| Gray, **Confirm** | You have not confirmed it yet |
-| Yellow, **Reconfirm** | It changed after you confirmed it |
-| **Chosen by the agent** | Your agent decided this. If you want something else, say so in chat |
-| **Built by** | The AI model that last changed this part of the app |
-| **E2E** | An automatic test uses this part of the app like a person |
-
-</details>
-
-<details>
-<summary>What does the map show?</summary>
-
-**All your specs on one big map.** Click **Map** in the dashboard, above the specs.
-
-Drag the map to move it. Turn the wheel of the mouse to zoom. Click a dot to read its spec.
-
-| On the map | What it means |
-| :--- | :--- |
-| Green dot | You confirmed it |
-| Empty dot | You have not confirmed it yet |
-| Yellow dot | It changed after you confirmed it |
-| Gray line | Connects a spec with its group, like “Pay” with “Shopping” |
-| Blue line | Connects two specs when one sends you to the other, like “(see Pay)” |
-| Question mark | The text is not finished. Ask your agent to finish it |
-
-</details>
-
-<details>
-<summary>How do I change the constitution?</summary>
-
-The constitution is the list of your rules. Open the tab **Constitution** in the dashboard and click “Add a rule”. You can edit and remove rules there too, or in the file `simplesdd/CONSTITUTION.md`. Example:
-
-> Never ask people for personal data that the app does not need.
-
-**Your agent follows the rules.** You write in chat: “Ask people for their birthday.” This breaks the rule, so your agent stops and asks you first.
-
-**Do you already have an app?** Your agent writes the first rules. Change what you do not want.
-
-</details>
-
-<details>
-<summary>What are visuals and decisions?</summary>
-
-**A visual is a table or a diagram.** You write in chat: “Show me in a table who can do what.” Then you see the table in the dashboard. When you confirm a visual in the dashboard, all specs that it explains turn green too.
-
-**A decision is an idea that you dropped, and why.** Your agent writes it down. Example from Pet Store:
-
-> 30 days to send an order back, not 14. People on holiday asked for more time.
-
-So your agent does not suggest 14 days again.
-
-</details>
-
-<details>
 <summary>Why not Spec Kit or OpenSpec?</summary>
 
 **With [Spec Kit](https://github.com/github/spec-kit) and [OpenSpec](https://github.com/Fission-AI/OpenSpec), you describe first.** You say what you want. Your agent writes a spec and a plan. The code comes after that.
@@ -240,19 +165,6 @@ So your agent does not suggest 14 days again.
 </details>
 
 <details>
-<summary>How do I update SimpleSDD?</summary>
-
-Run this in your project folder, and then start a new chat:
-
-```sh
-npx @simplesdd/cli@latest update
-```
-
-Your app, your specs and your rules stay. [See what is new](CHANGELOG.md)
-
-</details>
-
-<details>
 <summary>How do I remove SimpleSDD?</summary>
 
 **Your app stays as it is.** Do you want to keep your specs? Copy the folder `simplesdd/` to another place first. Then paste this in chat:
@@ -262,6 +174,8 @@ Remove SimpleSDD from this project. Delete the folder simplesdd/. In AGENTS.md, 
 ```
 
 </details>
+
+<p align="center"><a href="INSTALL.md">More in the installation guide →</a></p>
 
 <div align="center">
 

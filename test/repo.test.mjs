@@ -199,8 +199,11 @@ test('README.md has the parts of the site, in the same order, with pictures of t
     const small = readme.split(`<a href="docs/${file}"><img src="docs/readme/small-`)[1]?.split('</a>')[0];
     assert.ok(small?.includes(` alt="${name}. ${alt}">`), file);
   }
-  // Every question of the site has an answer in README.md.
-  for (const [, question] of site.split('id="questions"')[1].matchAll(/<summary>([^<]+)<\/summary>/g)) assert.ok(readme.includes(`<summary>${question}</summary>`), question);
+  // README.md has the questions of the site, in the same order, and no more. INSTALL.md holds the others.
+  const questions = (text) => [...text.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1]);
+  assert.deepEqual(questions(readme), questions(site.split('id="questions"')[1]));
+  assert.ok(readme.includes('<a href="INSTALL.md">More in the installation guide →</a>'));
+  assert.ok(site.includes('<a href="https://github.com/simplesdd/simplesdd/blob/main/INSTALL.md">More in the installation guide →</a>'));
 });
 
 test('the answer on the specs, the architecture and the constitution shows a sentence of Pet Store for each', () => {
@@ -215,19 +218,20 @@ test('the answer on the specs, the architecture and the constitution shows a sen
 test('the answers stay easy to read: at most 90 words, and a sample from Pet Store is true', () => {
   const answers = (file) => [...read(file).matchAll(/<summary>([^<]+)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [m[1], m[2]]);
   const readme = answers('README.md');
-  assert.ok(readme.length >= 10);
-  for (const [question, answer] of readme) {
+  const guide = new Map(answers('INSTALL.md'));
+  const more = ['What do the marks in the dashboard mean?', 'What does the map show?', 'How do I change the constitution?', 'What are visuals and decisions?'].map((question) => [question, guide.get(question)]);
+  assert.ok(readme.length >= 5);
+  for (const [question, answer] of [...readme, ...more]) {
     // A table, a picture and a command are quick to look at.
     const words = answer.replace(/^\|.*$/gm, '').replace(/<picture>[\s\S]*?<\/picture>/g, '').replace(/```[\s\S]*?```/g, '').replace(/\]\([^)]+\)|<[^>]+>/g, '').split(/\s+/).filter((w) => /\p{L}|\d/u.test(w)).length;
     assert.ok(words <= 90, `${question} ${words} words`);
   }
   // INSTALL.md gives the same answer to the same question.
-  const guide = new Map(answers('INSTALL.md'));
   const shared = readme.filter(([question]) => guide.has(question));
-  assert.ok(shared.length >= 7);
+  assert.ok(shared.length >= 3);
   for (const [question, answer] of shared) assert.equal(guide.get(question), answer, question);
   // The rule, the decision and the changed words are the ones of Pet Store.
-  const text = new Map(readme);
+  const text = new Map([...readme, ...more]);
   const pet = (...parts) => read('examples', 'pet-store', 'simplesdd', ...parts);
   assert.ok(pet('CONSTITUTION.md').includes(text.get('How do I change the constitution?').match(/^> (.+)$/m)[1]));
   assert.ok(text.get('What are visuals and decisions?').includes('30 days to send an order back, not 14. People on holiday asked for more time.'));
@@ -239,7 +243,7 @@ test('the answers stay easy to read: at most 90 words, and a sample from Pet Sto
 test('one install covers the dashboard: the agent opens it on request', () => {
   assert.match(read('simplesdd', 'WORKFLOW.md'), /\*\*Open the dashboard on request\.\*\* .*`npx @simplesdd\/cli dashboard`/);
   assert.ok(read('INSTALL.md').includes('**The dashboard is included.** It needs only [Node.js](https://nodejs.org) 18 or newer.'));
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes('“Open my SimpleSDD dashboard.”'), file);
+  assert.ok(read('INSTALL.md').includes('“Open my SimpleSDD dashboard.”'));
 });
 
 test('the diagram shows the daily loop, the automatic spec update and the confirmation', () => {
@@ -359,16 +363,18 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
       '**If the spec changes later, it turns yellow.** You see the old and the new words:',
       'Click **Reconfirm**.',
       '**You do not have to confirm.**',
-      'you see the new words right away.',
-      'say in chat: “Open my SimpleSDD dashboard.”',
-      '| Green, **Confirmed** | You read it, and you agree |',
-      '| Gray, **Confirm** | You have not confirmed it yet |',
-      '| Yellow, **Reconfirm** | It changed after you confirmed it |',
-      '| **Chosen by the agent** | Your agent decided this. If you want something else, say so in chat |',
-      '| **Built by** | The AI model that last changed this part of the app |',
-      'Click **Map** in the dashboard, above the specs.',
-      'When you confirm a visual in the dashboard, all specs that it explains turn green too.',
-      'Open the tab **Constitution** in the dashboard and click “Add a rule”. You can edit and remove rules there too, or in the file `simplesdd/CONSTITUTION.md`.',
+      ...(file === 'README.md' ? [] : [
+        'you see the new words right away.',
+        'say in chat: “Open my SimpleSDD dashboard.”',
+        '| Green, **Confirmed** | You read it, and you agree |',
+        '| Gray, **Confirm** | You have not confirmed it yet |',
+        '| Yellow, **Reconfirm** | It changed after you confirmed it |',
+        '| **Chosen by the agent** | Your agent decided this. If you want something else, say so in chat |',
+        '| **Built by** | The AI model that last changed this part of the app |',
+        'Click **Map** in the dashboard, above the specs.',
+        'When you confirm a visual in the dashboard, all specs that it explains turn green too.',
+        'Open the tab **Constitution** in the dashboard and click “Add a rule”. You can edit and remove rules there too, or in the file `simplesdd/CONSTITUTION.md`.',
+      ]),
     ]) assert.ok(text.includes(words), `${file}: ${words}`);
     // The three notes that stood under the diagram are gone.
     assert.doesNotMatch(text, /Twenty prompts|You never type a spec|(Approval|Confirmation) is optional/);
@@ -379,7 +385,7 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
   const page = read('docs', 'dashboard.html');
   for (const [docs, dashboard] of [['**Confirmed** |', "'Confirmed'"], ['**Confirm** |', "'Confirm'"], ['**Reconfirm** |', "'Reconfirm'"], ['| **E2E** |', 'E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['tab **Constitution**', '>Constitution<'], ['“Add a rule”', '+ Add a rule<']]) {
     assert.ok(page.includes(dashboard), dashboard);
-    for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(docs), `${file}: ${docs}`);
+    assert.ok(read('INSTALL.md').includes(docs), docs);
   }
   // The numbers are the numbers of Pet Store.
   const all = pets.features.length;
@@ -414,7 +420,7 @@ test('one thing has one name: the list of rules is the constitution, and a quest
   assert.ok(questions.size >= 5);
   for (const [question, answer] of questions) assert.equal(readme.get(question), answer, question);
   // The question says “the constitution”, like its answer, and not “a rule”.
-  for (const file of ['README.md', 'INSTALL.md']) assert.match(answers(read(file)).get('How do I change the constitution?') ?? '', /The constitution is the list of your rules\./, file);
+  assert.match(answers(read('INSTALL.md')).get('How do I change the constitution?') ?? '', /The constitution is the list of your rules\./);
 });
 
 test('the scene on the site is one still picture of the chat, the page and the spec', () => {
