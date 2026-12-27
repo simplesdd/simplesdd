@@ -84,6 +84,17 @@ test('a new version gets a release on GitHub after npm, with its part of the cha
   assert.throws(() => releaseNotes(changelog, '9.9.9'), /no part about 9\.9\.9/);
 });
 
+test('the README has three badges, for npm, the build and the license, and the site has none', () => {
+  const badges = [...read('README.md').matchAll(/\[!\[[^\]]+\]\((https:\/\/badgen\.net\/[^)]+)\)\]\(([^)]+)\)/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(badges, [
+    ['https://badgen.net/npm/v/@simplesdd/cli', 'https://www.npmjs.com/package/@simplesdd/cli'],
+    ['https://badgen.net/github/checks/simplesdd/simplesdd/main?label=build', 'https://github.com/simplesdd/simplesdd/actions'],
+    ['https://badgen.net/npm/license/@simplesdd/cli', 'LICENSE'],
+  ]);
+  assert.ok(fs.existsSync(path.join(repo, 'LICENSE')));
+  assert.doesNotMatch(read('docs', 'index.html'), /badgen\.net|shields\.io/);
+});
+
 test('a push to main puts docs/ on the website, only after the tests and with no stored key', () => {
   const job = read('.github', 'workflows', 'website.yml');
   assert.match(job, /branches: \[main\]/);

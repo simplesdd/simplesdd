@@ -8,6 +8,8 @@ For new and existing projects
 
 [Website](https://simplesdd.dev) · [Example dashboard](https://simplesdd.dev/dashboard.html) · [Commands](#you-need-only-two-commands) · [Questions](#questions)
 
+[![npm version](https://badgen.net/npm/v/@simplesdd/cli)](https://www.npmjs.com/package/@simplesdd/cli) [![build status](https://badgen.net/github/checks/simplesdd/simplesdd/main?label=build)](https://github.com/simplesdd/simplesdd/actions) [![license](https://badgen.net/npm/license/@simplesdd/cli)](LICENSE)
+
 <table align="center"><tr><td>
 
 ```sh
