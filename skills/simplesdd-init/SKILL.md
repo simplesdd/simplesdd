@@ -17,14 +17,14 @@ Install SimpleSDD in this project.
 3. Add these two lines to AGENTS.md. Create the file if it is missing. Change nothing else in it.
 
    ## SimpleSDD
-   Before answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.
+   Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.
 
 4. If this project has a CLAUDE.md, .claude/CLAUDE.md or GEMINI.md that does not import AGENTS.md, add the same two lines to it.
-5. Do not commit. List the files you added or changed. Leave the constitution empty until I choose my rules. Tell me to start a new chat, and that I can type simplesdd-constitution there to get suggestions for rules.
+5. Do not commit. List the files you added or changed. Tell me to start a new chat and vibe code as usual.
 ```
 
 **If the folder exists.** Check that it holds a SimpleSDD installation before suggesting an update. `npx @simplesdd/cli@latest update` replaces `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`, including local edits. It adds missing columns to `simplesdd/specs/INDEX.md` and a missing `Why` column to `simplesdd/decisions/INDEX.md`, and restores missing indexes, `CONSTITUTION.md` or `ARCHITECTURE.md`. The constitution, architecture, specs, visuals, decisions and extra columns that are there stay in place.
 
-**After setup.** Tell the user to start a new chat in this project and ask for a feature as usual. Follow `simplesdd/WORKFLOW.md` to keep specs and architecture current. `npx @simplesdd/cli dashboard` opens a local snapshot.
+**After setup.** Tell the user to start a new chat in this project and ask for a feature as usual. Follow `simplesdd/WORKFLOW.md` to keep specs and architecture current. `npx @simplesdd/cli dashboard` opens the dashboard in the browser. It shows the files of `simplesdd/`, updates by itself and saves each confirmation in them.
 
-**Constitution.** For `simplesdd-constitution`, follow the project workflow. Show the proposed changes first and wait for the user to choose which ones to save. Always ask before making an exception.
+**Constitution.** The user changes the rules in the dashboard or in `simplesdd/CONSTITUTION.md`. Always ask before making an exception.

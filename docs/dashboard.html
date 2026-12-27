@@ -41,21 +41,22 @@ h1{font-size:36px;line-height:1.15;letter-spacing:-1.3px;margin:20px 0 14px}
 .guide .paper{display:flex;align-items:center;gap:6px;margin-bottom:10px;font:14px ui-monospace,Consolas,monospace}
 .tools{display:flex;align-self:flex-start;margin:-4px -8px -4px 0}
 .tools button{display:grid;place-items:center;width:34px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted)}
-.tools button:hover,.tools [aria-expanded=true]{color:var(--brand);background:var(--disc)}
+.tools button:hover{color:var(--brand);background:var(--disc)}
 #add-rule{width:100%;padding:12px;border:1.5px dashed var(--tick);border-radius:14px;background:none;font:600 15px system-ui;color:var(--brand)}
 #add-rule:hover{background:var(--disc)}
-#say{flex:1 0 100%;padding:12px 0 2px;font-size:15px;color:var(--muted)}
-#say b{color:var(--ink)}
-#say .command{align-items:flex-end;margin-top:8px}
-#say textarea{flex:1;min-width:0;min-height:52px;padding:2px 0;border:0;outline:0;background:none;color:var(--ink);font:inherit;resize:none;field-sizing:content}
-#say .command:focus-within{border-color:var(--brand)}
+#edit{flex:1 0 100%;padding:12px 0 2px}
+#edit textarea{display:block;width:100%;min-height:76px;padding:10px 12px;border:1px solid var(--tick);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical;field-sizing:content}
+#edit textarea[hidden],#edit p:empty{display:none}
+#edit textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
+#edit p{margin:8px 0 0}
+#edit .wrong{color:var(--amber)}
+#edit button{margin:10px 8px 0 0;padding:7px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 14px system-ui}
+#edit .save{border-color:transparent;background:#087354;color:white}
+.rules+div #edit,#add-rule+#edit{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 20px}
 .guide{margin:16px 0 4px;color:var(--muted)}
 .guide b{color:var(--ink)}
 .guide p{margin:4px 0;text-wrap:pretty}
 .guide a{color:var(--brand);font-weight:600}
-.command{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 10px}
-.command button{font:600 13px system-ui;color:var(--brand);padding:6px 8px;border:0;border-radius:6px;background:var(--card)}
-.command button:hover{color:var(--good)}
 .topics{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 .again{display:none}
 .new .who{color:var(--ink)}
@@ -162,20 +163,27 @@ figcaption{min-height:1.5em;margin:10px 0}
 #view [aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003}
 @media(prefers-color-scheme:dark){#view{background:var(--card)}#view [aria-pressed=true]{background:var(--guide)}}
 #specs:has(#map:not([hidden])) :is(#quicker,.jump){display:none}
-#map{position:relative;z-index:0;margin:0 calc(50% - min(50vw - 24px,780px))}
-#map .groups{columns:390px;column-gap:0;max-width:calc(var(--groups)*430px);margin:auto;padding-top:24px}
-#map .loose{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px;max-width:916px;margin:auto;padding:46px 0 12px}
-#map>svg{position:absolute;z-index:-1;inset:0;overflow:visible;width:100%;height:100%;fill:none;stroke:var(--guide);stroke-width:1.5}
+#map{position:relative;z-index:0;height:clamp(420px,100vh - 210px,860px);margin:0 calc(50% - min(50vw - 24px,780px));overflow:clip;border:1px solid var(--line);border-radius:16px;background:radial-gradient(circle,var(--line) 1.2px,transparent 1.3px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#map.drag,#map.drag a{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:calc(var(--columns,1)*400px + 48px);padding:24px;transform-origin:0 0}
+#map .groups{columns:var(--columns,1);column-gap:0}
+#map .loose{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px;padding:20px 0 12px}
+#world>svg,#tip{position:absolute;z-index:-1;inset:0;overflow:visible;width:100%;height:100%;fill:none;stroke:var(--guide);stroke-width:1.5}
+#tip{z-index:auto;pointer-events:none}
+#zoom{position:absolute;right:14px;bottom:14px;display:flex;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 2px 8px #0b1e231f;cursor:default}
+#zoom button{min-width:40px;height:38px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 14px system-ui;font-variant-numeric:tabular-nums}
+#zoom button:not(:nth-child(2)){font-size:21px;line-height:1}
+#zoom button:nth-child(2){min-width:58px;border-inline:1px solid var(--line);border-radius:0}
+#zoom button:hover{color:var(--brand)}
 #map .see{stroke:var(--brand);opacity:.4}
-#map>svg .near{stroke-width:2;opacity:1}
+#world>svg .near{stroke-width:2;opacity:1}
 #map.on a:not(.near) svg{opacity:.3}
-#map.on>svg path:not(.near,.arrow){opacity:.12}
+#map.on #world>svg path:not(.near){opacity:.12}
 #map.on a:not(.near) i{color:color-mix(in srgb,currentColor 35%,var(--bg))}
-@media(prefers-reduced-motion:no-preference){#map a svg,#map>svg path,#map i{transition:opacity .2s .12s,color .2s .12s}}
-@media print{#map>svg,#peek{display:none}}
-@media(max-width:828px){#map .see:not(.near){display:none}}
+@media(prefers-reduced-motion:no-preference){#map a svg,#world>svg path,#map i{transition:opacity .2s .12s,color .2s .12s}}
+@media print{#zoom,#tip,#peek{display:none}}
 #map a{position:relative;display:flex;align-items:center;gap:5px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.4;text-wrap:balance;pointer-events:auto}
-#map a>span{max-width:108px}
+#map a>span{max-width:112px}
 #map i{padding-bottom:2px;font-style:normal;background:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #map a svg{position:relative;z-index:1;border-radius:50%;background:var(--bg)}
 #map .stale svg{fill:var(--sun);color:var(--amber)}
@@ -192,7 +200,7 @@ figcaption{min-height:1.5em;margin:10px 0}
 #map .group.open:before{top:calc(50% - 19px);left:0;right:0}
 #map .open i{background:none}
 #map .arrow{fill:var(--brand);stroke:none}
-.round{break-inside:avoid;margin-bottom:34px;display:grid;grid-template-columns:1fr 1fr;align-items:center;--r:62px}
+.round{break-inside:avoid;padding:14px 0 22px;display:grid;grid-template-columns:1fr 1fr;align-items:center;--r:62px}
 .round .group{grid-area:1/1/2/3;justify-self:center}
 .round ul{grid-area:1/1;list-style:none;margin:0;padding:0;pointer-events:none}
 .round ul:last-child{grid-area:1/2}
@@ -214,7 +222,6 @@ figcaption{min-height:1.5em;margin:10px 0}
 .visual .files b{color:var(--ink);font-weight:600}
 .visual .files ul{margin:2px 0 8px;padding-left:19px}
 .visual .diff{margin:14px 0 0}
-.diff figure{margin:6px 0;opacity:.75}
 .files{margin-top:12px}
 .files summary{width:fit-content}
 article>button{position:absolute;right:13px;top:10px;padding:3px;background:none;border:0;display:flex;align-items:center;gap:7px;font:600 14px system-ui;color:var(--good);border-radius:24px}
@@ -222,8 +229,9 @@ article>button svg{fill:var(--disc);color:var(--tick);opacity:.64}
 article>button:hover svg,article>button:focus-visible svg{opacity:1;outline:2px solid var(--good);outline-offset:1px;border-radius:50%}
 article>button[aria-pressed=true] svg{fill:var(--good);color:var(--card);opacity:1}
 aside{margin:0 22px 14px 46px;color:var(--amber)}
-#note{margin:18px 0 0}
+#note{position:sticky;z-index:3;bottom:16px;width:fit-content;max-width:100%;margin:18px auto 0;padding:9px 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-align:center}
 #note:empty{display:none}
+#note code{user-select:all}
 .panel{border-top:1px solid var(--line);padding:14px 0;margin-top:22px}
 .panel summary{font-weight:600}
 pre{white-space:pre-wrap}
@@ -244,16 +252,14 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   .body,aside{margin:0 14px 14px 30px}.body{padding-left:9px}
   .visual{padding:0 14px 14px}.visual>button{right:7px}.visual .head{padding:13px 62px 24px 0}.visual .title{margin-right:0}
   figure{padding:8px}
-  #map{margin:0 -8px}.round{--r:56px}#map .group{font-size:14px}#peek article>button{right:42px}#peek .title{margin-right:92px}#peek .close{top:8px;margin-right:4px}#view button{padding:9px 16px}
+  #map{margin:0 -8px;height:clamp(380px,100vh - 220px,640px)}#peek article>button{right:42px}#peek .title{margin-right:92px}#peek .close{top:8px;margin-right:4px}#view button{padding:9px 16px}
   .table th,.table td{padding:7px 8px;font-size:14px}
   article>button{right:7px;top:5px;flex-direction:column-reverse;gap:0;min-width:44px;min-height:44px;font-size:12px}
   article>button svg{width:34px;height:34px}
 }
-@media(max-width:420px){#map a>span{max-width:104px}}
-@media(max-width:380px){#map a>span{max-width:80px}#map .open:before{left:-5px;right:-5px}}
 </style>
 </head>
-<body><main data-project="7b70947f7bf3f39402c8">
+<body><main>
 <header><div class="brand"><span class="logo" aria-hidden="true">✓</span>SimpleSDD <span>dashboard</span></div>
 <span>Example</span></header>
 <h1>Pet Store</h1>
@@ -263,13 +269,13 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
   <button role="tab" id="tab-constitution" aria-controls="constitution" aria-selected="false" tabindex="-1">Constitution</button>
 </div>
 <section id="specs" role="tabpanel" aria-labelledby="tab-specs">
-<div class="stats"><div class="stat"><i class="ring" id="ring" aria-hidden="true"></i><span aria-live="polite"><b id="confirmed">0</b> of 7 specs confirmed</span></div><div class="stat"><i class="ring" style="--part:83%" aria-hidden="true"></i><span><b>5</b> of 6 with E2E</span></div><div class="stat models">
-    <div class="bar" aria-hidden="true"><i style="flex:4;background:var(--m1)"></i><i style="flex:2;background:var(--m2)"></i></div>
-    <ul><li>Built by</li><li title="4 specs"><i style="background:var(--m1)" aria-hidden="true"></i><b>Sonnet 5.6</b> 67%</li><li title="2 specs"><i style="background:var(--m2)" aria-hidden="true"></i><b>Opus 5.6</b> 33%</li></ul>
+<div class="stats"><div class="stat"><i class="ring" id="ring" aria-hidden="true"></i><span aria-live="polite"><b id="confirmed">0</b> of 31 specs confirmed</span></div><div class="stat"><i class="ring" style="--part:85%" aria-hidden="true"></i><span><b>22</b> of 26 with E2E</span></div><div class="stat models">
+    <div class="bar" aria-hidden="true"><i style="flex:13;background:var(--m1)"></i><i style="flex:7;background:var(--m2)"></i><i style="flex:6;background:var(--m3)"></i></div>
+    <ul><li>Built by</li><li title="13 specs"><i style="background:var(--m1)" aria-hidden="true"></i><b>Sonnet 5.6</b> 50%</li><li title="7 specs"><i style="background:var(--m2)" aria-hidden="true"></i><b>Opus 5.6</b> 27%</li><li title="6 specs"><i style="background:var(--m3)" aria-hidden="true"></i><b>Haiku 5.5</b> 23%</li></ul>
   </div></div>
 <div class="views"><div id="view" role="group" aria-label="View"><button aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>List</button><button aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.4 4.3l7.8 2.4-5.4 5.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.4" cy="4.3" r="2.6"/><circle cx="12.2" cy="6.7" r="2"/><circle cx="6.8" cy="12.2" r="2"/></g></svg>Map</button></div></div>
 <div id="review-specs"></div>
-<div id="map" hidden><svg aria-hidden="true"></svg><div class="groups" style="--groups:1"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+<div id="map" hidden><div id="world"><svg aria-hidden="true"></svg><div class="groups"><div class="round"><a class="group" id="dot-s-0" href="#s-0"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -297,15 +303,113 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <circle cx="12" cy="12" r="11"/>
           <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg><span><i>Return</i></span></a></li></ul></div></div></div>
+      </svg><span><i>Return</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-7" href="#s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Products</i></span></a><ul><li style="--out:0.90"><a id="dot-s-8" href="#s-8" data-group="s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Product page</i></span></a></li><li style="--out:1.00"><a id="dot-s-9" href="#s-9" data-group="s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Photos</i></span></a></li><li style="--out:0.90"><a id="dot-s-10" href="#s-10" data-group="s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Filter</i></span></a></li></ul><ul><li style="--out:0.97"><a id="dot-s-11" href="#s-11" data-group="s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Reviews</i></span></a></li><li style="--out:0.97"><a id="dot-s-12" href="#s-12" data-group="s-7"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Sold out</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-13" href="#s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Offers</i></span></a><ul><li style="--out:0.97"><a id="dot-s-14" href="#s-14" data-group="s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Discount code</i></span></a></li><li style="--out:0.97"><a id="dot-s-15" href="#s-15" data-group="s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Gift card</i></span></a></li></ul><ul><li style="--out:0.97"><a id="dot-s-16" href="#s-16" data-group="s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Order again</i></span></a></li><li style="--out:0.97"><a id="dot-s-17" href="#s-17" data-group="s-13"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Newsletter</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-18" href="#s-18"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Help</i></span></a><ul><li style="--out:0.97"><a id="dot-s-19" href="#s-19" data-group="s-18"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Order status</i></span></a></li><li style="--out:0.97"><a id="dot-s-20" href="#s-20" data-group="s-18"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Food guide</i></span></a></li></ul><ul><li style="--out:0.97"><a id="dot-s-21" href="#s-21" data-group="s-18"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Questions</i></span></a></li><li style="--out:0.97"><a id="dot-s-22" href="#s-22" data-group="s-18"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Contact</i></span></a></li></ul></div><div class="round"><a class="group" id="dot-s-23" href="#s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Running the shop</i></span></a><ul><li style="--out:0.83"><a id="dot-s-24" href="#s-24" data-group="s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Owner login</i></span></a></li><li style="--out:1.00"><a id="dot-s-25" href="#s-25" data-group="s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>New product</i></span></a></li><li style="--out:1.00"><a id="dot-s-26" href="#s-26" data-group="s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Stock</i></span></a></li><li style="--out:0.83"><a id="dot-s-27" href="#s-27" data-group="s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Low stock email</i></span></a></li></ul><ul><li style="--out:0.90"><a id="dot-s-28" href="#s-28" data-group="s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Order list</i></span></a></li><li style="--out:1.00"><a id="dot-s-29" href="#s-29" data-group="s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Refund</i></span></a></li><li style="--out:0.90"><a id="dot-s-30" href="#s-30" data-group="s-23"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span><i>Sales</i></span></a></li></ul></div></div></div>
+<svg id="tip" aria-hidden="true"></svg>
+<div id="zoom" role="group" aria-label="Zoom"><button aria-label="Zoom out" title="Zoom out">−</button><button title="Show the whole map">100%</button><button aria-label="Zoom in" title="Zoom in">+</button></div></div>
 <div id="peek" popover><button class="close" popovertarget="peek" popovertargetaction="hide" aria-label="Close">×</button></div>
 <div id="list">
-<ul class="tree"><li><article id="s-0" data-revision="bcda5e812c260c7e8f41170525593f4960349c5f0412d803a7c97a3300b31e26" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;shopping&quot;,&quot;title&quot;:&quot;Shopping&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;People buy food and toys for their pet.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
+<ul class="tree"><li><article id="s-0" data-key="specs:id:shopping" data-check="2f1f78bbdd2a" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People buy food and toys for their pet.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-0">
     <div class="head">
         <button class="fold" aria-expanded="true" aria-controls="kids-0"><span class="title" id="name-0">Shopping</span></button><span class="count">6 specs</span>
         <span class="teaser">People buy food and toys for their pet.</span>
       </div>
-    <button data-key="bcda5e812c260c7e8f41170525593f4960349c5f0412d803a7c97a3300b31e26" aria-label="Confirm Shopping" aria-pressed="false" title="Confirm Shopping">
+    <button class="confirm" aria-label="Confirm Shopping" aria-pressed="false" title="Confirm Shopping">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -313,7 +417,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-revision="309ebbec07cfa49d6f2b9e8d9932ef443c432038e826d58d0d148bed426ac29e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;search&quot;,&quot;title&quot;:&quot;Search&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People can search for food and toys by name.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Big and small letters make no difference.&quot;,&quot;- When nothing matches, the page says “Nothing found”.&quot;]}" data-older="4ca4a30ffa938cd0b2b04dc089186fd65eee86228a33f0b71efad17e6bfcc8ef" aria-labelledby="name-1">
+  </article><ul class="tree" id="kids-0"><li><article id="s-1" data-key="specs:id:search" data-check="728cef014d30" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Search&quot;,&quot;summary&quot;:&quot;People can search for food and toys by name.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Big and small letters make no difference.&quot;,&quot;- When nothing matches, the page says “Nothing found”.&quot;]}" aria-labelledby="name-1">
     <details class="spec">
       <summary>
         <span class="title" id="name-1">Search</span>
@@ -324,7 +428,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/search/ · e2e/search.spec.ts</details>
       </div>
     </details>
-    <button data-key="309ebbec07cfa49d6f2b9e8d9932ef443c432038e826d58d0d148bed426ac29e" aria-label="Confirm Search" aria-pressed="false" title="Confirm Search">
+    <button class="confirm" aria-label="Confirm Search" aria-pressed="false" title="Confirm Search">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -333,7 +437,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-2" data-revision="8aa6cb94266939b1f6cf40e079a9b2fb6e006dce097af43ddd185b169ec58725" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;cart&quot;,&quot;title&quot;:&quot;Cart&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People can put things in the cart and take them out.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The buttons + and – change the number of each thing.&quot;,&quot;- The cart stays full when people close the browser.&quot;]}" data-older="32268ca57b8967983c9ba158aba108ffd0780e78ea8a2ce48f042a785e0faff3" aria-labelledby="name-2">
+<li><article id="s-2" data-key="specs:id:cart" data-check="dbc328c0026a" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Cart&quot;,&quot;summary&quot;:&quot;People can put things in the cart and take them out.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The buttons + and – change the number of each thing.&quot;,&quot;- The cart stays full when people close the browser.&quot;]}" aria-labelledby="name-2">
     <details class="spec">
       <summary>
         <span class="title" id="name-2">Cart</span>
@@ -344,7 +448,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/cart/ · e2e/cart.spec.ts</details>
       </div>
     </details>
-    <button data-key="8aa6cb94266939b1f6cf40e079a9b2fb6e006dce097af43ddd185b169ec58725" aria-label="Confirm Cart" aria-pressed="false" title="Confirm Cart">
+    <button class="confirm" aria-label="Confirm Cart" aria-pressed="false" title="Confirm Cart">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -353,7 +457,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-3" data-revision="eafcf029bd51f7f930cedee54a5994495a389af68176250cbd9565168ccf4ce8" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;pay&quot;,&quot;title&quot;:&quot;Pay&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Visa and Mastercard work.&quot;,&quot;- The button shows the amount, like “Pay 23 €”.&quot;,&quot;- A second click does not pay twice.&quot;,&quot;- After the payment people see the number of their order.&quot;]}" data-older="3535d8cbb9988d4e352ff8d06d8ccafb27276ee4a95409fcd65c27345842c54b" aria-labelledby="name-3">
+<li><article id="s-3" data-key="specs:id:pay" data-check="d1058feecbe1" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Pay&quot;,&quot;summary&quot;:&quot;People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Visa and Mastercard work.&quot;,&quot;- The button shows the amount, like “Pay 23 €”.&quot;,&quot;- A second click does not pay twice.&quot;,&quot;- After the payment people see the number of their order.&quot;]}" aria-labelledby="name-3">
     <details class="spec">
       <summary>
         <span class="title" id="name-3">Pay</span>
@@ -364,7 +468,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/pay/ · e2e/pay.spec.ts</details>
       </div>
     </details>
-    <button data-key="eafcf029bd51f7f930cedee54a5994495a389af68176250cbd9565168ccf4ce8" aria-label="Confirm Pay" aria-pressed="false" title="Confirm Pay">
+    <button class="confirm" aria-label="Confirm Pay" aria-pressed="false" title="Confirm Pay">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -373,7 +477,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-4" data-revision="e712e3995c730be9cf9291cb16e9cadf677cb7c243f3fdf60360c498b899e4a9" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;order-email&quot;,&quot;title&quot;:&quot;Order email&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People get an email when their order is on its way.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The email says what is in the order and on which day it comes.&quot;]}" data-older="49775f6e816ffe3eeb37f4577798f0e04165064913a419f1dafc44b8ddaf9a7a" aria-labelledby="name-4">
+<li><article id="s-4" data-key="specs:id:order-email" data-check="980c5f2cd8c0" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Order email&quot;,&quot;summary&quot;:&quot;People get an email when their order is on its way.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The email says what is in the order and on which day it comes.&quot;]}" aria-labelledby="name-4">
     <details class="spec">
       <summary>
         <span class="title" id="name-4">Order email</span>
@@ -384,7 +488,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/email/ · e2e/email.spec.ts</details>
       </div>
     </details>
-    <button data-key="e712e3995c730be9cf9291cb16e9cadf677cb7c243f3fdf60360c498b899e4a9" aria-label="Confirm Order email" aria-pressed="false" title="Confirm Order email">
+    <button class="confirm" aria-label="Confirm Order email" aria-pressed="false" title="Confirm Order email">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -393,7 +497,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-5" data-revision="0c9b8c290c197400808acd5fb48d390e0ccf2a74fee40d4cb6e1092fac233f6e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;delivery&quot;,&quot;title&quot;:&quot;Delivery&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;The order comes in 2 days. Delivery costs 3 €.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Saturday and Sunday count too.&quot;]}" data-older="0ee2fad94b33863728436b5932056797ef1c4fce88d68c858858937216d0910a" aria-labelledby="name-5">
+<li><article id="s-5" data-key="specs:id:delivery" data-check="5a4029352742" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Delivery&quot;,&quot;summary&quot;:&quot;The order comes in 2 days. Delivery costs 3 €.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Saturday and Sunday count too.&quot;]}" aria-labelledby="name-5">
     <details class="spec">
       <summary>
         <span class="title" id="name-5">Delivery</span>
@@ -404,7 +508,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/delivery/ · e2e/delivery.spec.ts</details>
       </div>
     </details>
-    <button data-key="0c9b8c290c197400808acd5fb48d390e0ccf2a74fee40d4cb6e1092fac233f6e" aria-label="Confirm Delivery" aria-pressed="false" title="Confirm Delivery">
+    <button class="confirm" aria-label="Confirm Delivery" aria-pressed="false" title="Confirm Delivery">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -413,7 +517,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       </svg>
     </button>
   </article></li>
-<li><article id="s-6" data-revision="219c0faf0066e7565ce1202fb8bae33bfd1652b4aedaab18b2870022bdbd410e" data-snapshot="{&quot;kind&quot;:&quot;specs&quot;,&quot;id&quot;:&quot;return&quot;,&quot;title&quot;:&quot;Return&quot;,&quot;parent&quot;:&quot;Shopping&quot;,&quot;summary&quot;:&quot;People can send an order back within 30 days.&quot;,&quot;chosen&quot;:[&quot;- People pay for sending it back.&quot;,&quot;- Opened food cannot be sent back.&quot;],&quot;details&quot;:[&quot;- The 30 days start on the day when the order comes.&quot;,&quot;- The money goes back to the same card.&quot;]}" aria-labelledby="name-6">
+<li><article id="s-6" data-key="specs:id:return" data-check="23196b21b7ba" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Return&quot;,&quot;summary&quot;:&quot;People can send an order back within 30 days.&quot;,&quot;chosen&quot;:[&quot;- People pay for sending it back.&quot;,&quot;- Opened food cannot be sent back.&quot;],&quot;details&quot;:[&quot;- The 30 days start on the day when the order comes.&quot;,&quot;- The money goes back to the same card.&quot;]}" aria-labelledby="name-6">
     <details class="spec">
       <summary>
         <span class="title" id="name-6">Return</span>
@@ -425,7 +529,459 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/return/</details>
       </div>
     </details>
-    <button data-key="219c0faf0066e7565ce1202fb8bae33bfd1652b4aedaab18b2870022bdbd410e" aria-label="Confirm Return" aria-pressed="false" title="Confirm Return">
+    <button class="confirm" aria-label="Confirm Return" aria-pressed="false" title="Confirm Return">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li></ul></li>
+<li><article id="s-7" data-key="specs:id:products" data-check="ba7a99a5b8b3" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Products&quot;,&quot;summary&quot;:&quot;People see what the shop sells, with photos and prices.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-7">
+    <div class="head">
+        <button class="fold" aria-expanded="true" aria-controls="kids-7"><span class="title" id="name-7">Products</span></button><span class="count">5 specs</span>
+        <span class="teaser">People see what the shop sells, with photos and prices.</span>
+      </div>
+    <button class="confirm" aria-label="Confirm Products" aria-pressed="false" title="Confirm Products">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article><ul class="tree" id="kids-7"><li><article id="s-8" data-key="specs:id:product-page" data-check="c685451303b7" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Product page&quot;,&quot;summary&quot;:&quot;Each product has its own page with photos, the price and what is inside.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- One button puts it in the cart (see Cart).&quot;,&quot;- Food shows for which pet and age it is.&quot;]}" aria-labelledby="name-8">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-8">Product page</span>
+        <span class="teaser">Each product has its own page with photos, the price and what is inside.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/product-page.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>One button puts it in the cart (see <a class="see" href="#s-2" title="People can put things in the cart and take them out.">Cart</a>).</li><li>Food shows for which pet and age it is.</li></ul>
+        <details class="files"><summary>Files</summary>specs/products.md · src/products/product-page/ · e2e/product-page.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Product page" aria-pressed="false" title="Confirm Product page">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-9" data-key="specs:id:photos" data-check="4d9e49aa6f9e" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Photos&quot;,&quot;summary&quot;:&quot;People can make each photo bigger.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- On a phone two fingers work too.&quot;]}" aria-labelledby="name-9">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-9">Photos</span>
+        <span class="teaser">People can make each photo bigger.</span>
+        <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e on" title="e2e/photos.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>On a phone two fingers work too.</li></ul>
+        <details class="files"><summary>Files</summary>specs/products.md · src/products/photos/ · e2e/photos.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Photos" aria-pressed="false" title="Confirm Photos">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-10" data-key="specs:id:filter" data-check="f872b01ccbf4" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Filter&quot;,&quot;summary&quot;:&quot;People can show only things for dogs, cats, birds or fish.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- It also works on the results of a search (see Search).&quot;]}" aria-labelledby="name-10">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-10">Filter</span>
+        <span class="teaser">People can show only things for dogs, cats, birds or fish.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/filter.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>It also works on the results of a search (see <a class="see" href="#s-1" title="People can search for food and toys by name.">Search</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/products.md · src/products/filter/ · e2e/filter.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Filter" aria-pressed="false" title="Confirm Filter">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-11" data-key="specs:id:reviews" data-check="5c4a3d726449" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Reviews&quot;,&quot;summary&quot;:&quot;People who bought a product can give it 1 to 5 stars and write a few words.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The link for it comes by email, 7 days after the order (see Order email).&quot;,&quot;- No name stands beside a review.&quot;]}" aria-labelledby="name-11">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-11">Reviews</span>
+        <span class="teaser">People who bought a product can give it 1 to 5 stars and write a few words.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/reviews.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The link for it comes by email, 7 days after the order (see <a class="see" href="#s-4" title="People get an email when their order is on its way.">Order email</a>).</li><li>No name stands beside a review.</li></ul>
+        <details class="files"><summary>Files</summary>specs/products.md · src/products/reviews/ · e2e/reviews.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Reviews" aria-pressed="false" title="Confirm Reviews">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-12" data-key="specs:id:sold-out" data-check="4da34275dfbe" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Sold out&quot;,&quot;summary&quot;:&quot;A product that is sold out stays in the shop, but nobody can buy it.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The page says “Sold out” when none are left (see Stock).&quot;]}" aria-labelledby="name-12">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-12">Sold out</span>
+        <span class="teaser">A product that is sold out stays in the shop, but nobody can buy it.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/sold-out.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The page says “Sold out” when none are left (see <a class="see" href="#s-26" title="The shop counts how many of each product are left.">Stock</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/products.md · src/products/sold-out/ · e2e/sold-out.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Sold out" aria-pressed="false" title="Confirm Sold out">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li></ul></li>
+<li><article id="s-13" data-key="specs:id:offers" data-check="50cfac0b178f" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Offers&quot;,&quot;summary&quot;:&quot;People can pay less, or give something to a friend.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-13">
+    <div class="head">
+        <button class="fold" aria-expanded="true" aria-controls="kids-13"><span class="title" id="name-13">Offers</span></button><span class="count">4 specs</span>
+        <span class="teaser">People can pay less, or give something to a friend.</span>
+      </div>
+    <button class="confirm" aria-label="Confirm Offers" aria-pressed="false" title="Confirm Offers">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article><ul class="tree" id="kids-13"><li><article id="s-14" data-key="specs:id:discount-code" data-check="d1d45975a8e1" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Discount code&quot;,&quot;summary&quot;:&quot;People can type a code and pay less.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- One order takes one code.&quot;,&quot;- The new price shows before people pay (see Pay).&quot;]}" aria-labelledby="name-14">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-14">Discount code</span>
+        <span class="teaser">People can type a code and pay less.</span>
+        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/discount-code.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>One order takes one code.</li><li>The new price shows before people pay (see <a class="see" href="#s-3" title="People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.">Pay</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/offers.md · src/offers/discount-code/ · e2e/discount-code.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Discount code" aria-pressed="false" title="Confirm Discount code">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-15" data-key="specs:id:gift-card" data-check="d0dfca019375" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Gift card&quot;,&quot;summary&quot;:&quot;People can buy a gift card for 10, 25 or 50 €. It comes by email.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- People pay with it in the shop (see Pay).&quot;,&quot;- What is left stays on the card.&quot;]}" aria-labelledby="name-15">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-15">Gift card</span>
+        <span class="teaser">People can buy a gift card for 10, 25 or 50 €. It comes by email.</span>
+        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/gift-card.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>People pay with it in the shop (see <a class="see" href="#s-3" title="People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.">Pay</a>).</li><li>What is left stays on the card.</li></ul>
+        <details class="files"><summary>Files</summary>specs/offers.md · src/offers/gift-card/ · e2e/gift-card.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Gift card" aria-pressed="false" title="Confirm Gift card">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-16" data-key="specs:id:order-again" data-check="83e455385419" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Order again&quot;,&quot;summary&quot;:&quot;People can order the same things again with one click.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The button stands in the email about the order (see Order email).&quot;]}" aria-labelledby="name-16">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-16">Order again</span>
+        <span class="teaser">People can order the same things again with one click.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/order-again.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The button stands in the email about the order (see <a class="see" href="#s-4" title="People get an email when their order is on its way.">Order email</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/offers.md · src/offers/order-again/ · e2e/order-again.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Order again" aria-pressed="false" title="Confirm Order again">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-17" data-key="specs:id:newsletter" data-check="74b603ca7701" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Newsletter&quot;,&quot;summary&quot;:&quot;People who want it get one email a month with new offers.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The shop asks only for the email address.&quot;,&quot;- Each email has a link that stops it.&quot;]}" aria-labelledby="name-17">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-17">Newsletter</span>
+        <span class="teaser">People who want it get one email a month with new offers.</span>
+        <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e">No E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The shop asks only for the email address.</li><li>Each email has a link that stops it.</li></ul>
+        <details class="files"><summary>Files</summary>specs/offers.md · src/offers/newsletter/</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Newsletter" aria-pressed="false" title="Confirm Newsletter">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li></ul></li>
+<li><article id="s-18" data-key="specs:id:help" data-check="5e0c0162572f" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Help&quot;,&quot;summary&quot;:&quot;People find an answer by themselves, at any time.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-18">
+    <div class="head">
+        <button class="fold" aria-expanded="true" aria-controls="kids-18"><span class="title" id="name-18">Help</span></button><span class="count">4 specs</span>
+        <span class="teaser">People find an answer by themselves, at any time.</span>
+      </div>
+    <button class="confirm" aria-label="Confirm Help" aria-pressed="false" title="Confirm Help">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article><ul class="tree" id="kids-18"><li><article id="s-19" data-key="specs:id:order-status" data-check="883baaad924b" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Order status&quot;,&quot;summary&quot;:&quot;People can see where their order is now.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- They type the number of the order and their email address.&quot;,&quot;- The page shows the day when it comes (see Delivery).&quot;]}" aria-labelledby="name-19">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-19">Order status</span>
+        <span class="teaser">People can see where their order is now.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/order-status.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>They type the number of the order and their email address.</li><li>The page shows the day when it comes (see <a class="see" href="#s-5" title="The order comes in 2 days. Delivery costs 3 €.">Delivery</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/help.md · src/help/order-status/ · e2e/order-status.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Order status" aria-pressed="false" title="Confirm Order status">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-20" data-key="specs:id:food-guide" data-check="af4d0d8588ed" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Food guide&quot;,&quot;summary&quot;:&quot;People answer 3 questions about their pet and see the right food.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The questions are about the kind of pet, its age and its weight.&quot;,&quot;- The answers are not saved.&quot;,&quot;- The result opens as a filter (see Filter).&quot;]}" aria-labelledby="name-20">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-20">Food guide</span>
+        <span class="teaser">People answer 3 questions about their pet and see the right food.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/food-guide.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The questions are about the kind of pet, its age and its weight.</li><li>The answers are not saved.</li><li>The result opens as a filter (see <a class="see" href="#s-10" title="People can show only things for dogs, cats, birds or fish.">Filter</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/help.md · src/help/food-guide/ · e2e/food-guide.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Food guide" aria-pressed="false" title="Confirm Food guide">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-21" data-key="specs:id:questions" data-check="0209ba7ebc40" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Questions&quot;,&quot;summary&quot;:&quot;One page answers the questions that people ask most.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The first one is how to send an order back (see Return).&quot;]}" aria-labelledby="name-21">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-21">Questions</span>
+        <span class="teaser">One page answers the questions that people ask most.</span>
+        <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e">No E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The first one is how to send an order back (see <a class="see" href="#s-6" title="People can send an order back within 30 days.">Return</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/help.md · src/help/questions/</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Questions" aria-pressed="false" title="Confirm Questions">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-22" data-key="specs:id:contact" data-check="10b65e5d1c8f" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Contact&quot;,&quot;summary&quot;:&quot;People can write to the shop and get an answer by email in one day.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- A photo can go with the message.&quot;]}" aria-labelledby="name-22">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-22">Contact</span>
+        <span class="teaser">People can write to the shop and get an answer by email in one day.</span>
+        <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e on" title="e2e/contact.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>A photo can go with the message.</li></ul>
+        <details class="files"><summary>Files</summary>specs/help.md · src/help/contact/ · e2e/contact.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Contact" aria-pressed="false" title="Confirm Contact">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li></ul></li>
+<li><article id="s-23" data-key="specs:id:running-the-shop" data-check="a037813384dc" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Running the shop&quot;,&quot;summary&quot;:&quot;The owner does all the work of the shop on one page.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[]}" aria-labelledby="name-23">
+    <div class="head">
+        <button class="fold" aria-expanded="true" aria-controls="kids-23"><span class="title" id="name-23">Running the shop</span></button><span class="count">7 specs</span>
+        <span class="teaser">The owner does all the work of the shop on one page.</span>
+      </div>
+    <button class="confirm" aria-label="Confirm Running the shop" aria-pressed="false" title="Confirm Running the shop">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article><ul class="tree" id="kids-23"><li><article id="s-24" data-key="specs:id:owner-login" data-check="42c55bad3bb6" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Owner login&quot;,&quot;summary&quot;:&quot;Only the owner can log in.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The login goes through GitHub.&quot;]}" aria-labelledby="name-24">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-24">Owner login</span>
+        <span class="teaser">Only the owner can log in.</span>
+        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/owner-login.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The login goes through GitHub.</li></ul>
+        <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/owner-login/ · e2e/owner-login.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Owner login" aria-pressed="false" title="Confirm Owner login">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-25" data-key="specs:id:new-product" data-check="2938f570eca0" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;New product&quot;,&quot;summary&quot;:&quot;The owner can add a product with photos and a price.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- People see it right away (see Product page).&quot;]}" aria-labelledby="name-25">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-25">New product</span>
+        <span class="teaser">The owner can add a product with photos and a price.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/new-product.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>People see it right away (see <a class="see" href="#s-8" title="Each product has its own page with photos, the price and what is inside.">Product page</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/new-product/ · e2e/new-product.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm New product" aria-pressed="false" title="Confirm New product">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-26" data-key="specs:id:stock" data-check="02a51e412bff" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Stock&quot;,&quot;summary&quot;:&quot;The shop counts how many of each product are left.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Each paid order takes its products out of the stock (see Pay).&quot;]}" aria-labelledby="name-26">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-26">Stock</span>
+        <span class="teaser">The shop counts how many of each product are left.</span>
+        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/stock.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>Each paid order takes its products out of the stock (see <a class="see" href="#s-3" title="People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.">Pay</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/stock/ · e2e/stock.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Stock" aria-pressed="false" title="Confirm Stock">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-27" data-key="specs:id:low-stock-email" data-check="f150af509251" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Low stock email&quot;,&quot;summary&quot;:&quot;The owner gets an email when only 5 of a product are left.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- One email a day holds all such products.&quot;]}" aria-labelledby="name-27">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-27">Low stock email</span>
+        <span class="teaser">The owner gets an email when only 5 of a product are left.</span>
+        <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e on" title="e2e/low-stock.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>One email a day holds all such products.</li></ul>
+        <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/low-stock-email/ · e2e/low-stock.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Low stock email" aria-pressed="false" title="Confirm Low stock email">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-28" data-key="specs:id:order-list" data-check="134ec0530f08" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Order list&quot;,&quot;summary&quot;:&quot;The owner sees all orders, the newest first, and marks each one as sent.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The mark sends the email to the buyer (see Order email).&quot;]}" aria-labelledby="name-28">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-28">Order list</span>
+        <span class="teaser">The owner sees all orders, the newest first, and marks each one as sent.</span>
+        <span class="meta"><span>Built by <b>Sonnet 5.6</b> · medium effort</span><span class="e2e on" title="e2e/order-list.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>The mark sends the email to the buyer (see <a class="see" href="#s-4" title="People get an email when their order is on its way.">Order email</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/order-list/ · e2e/order-list.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Order list" aria-pressed="false" title="Confirm Order list">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-29" data-key="specs:id:refund" data-check="257ed46ba959" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Refund&quot;,&quot;summary&quot;:&quot;The owner can give the money back with one click.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- It is for orders that came back (see Return).&quot;]}" aria-labelledby="name-29">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-29">Refund</span>
+        <span class="teaser">The owner can give the money back with one click.</span>
+        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/refund.spec.ts">✓ E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>It is for orders that came back (see <a class="see" href="#s-6" title="People can send an order back within 30 days.">Return</a>).</li></ul>
+        <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/refund/ · e2e/refund.spec.ts</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Refund" aria-pressed="false" title="Confirm Refund">
+      <span class="who"></span>
+      <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
+        <circle cx="12" cy="12" r="11"/>
+          <path class="tick" d="M6.8 12.2l3.4 3.5 7.2-7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </article></li>
+<li><article id="s-30" data-key="specs:id:sales" data-check="b17ddbe07291" data-text="{&quot;kind&quot;:&quot;specs&quot;,&quot;title&quot;:&quot;Sales&quot;,&quot;summary&quot;:&quot;The owner sees how much the shop sold in each month.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Orders that came back do not count.&quot;]}" aria-labelledby="name-30">
+    <details class="spec">
+      <summary>
+        <span class="title" id="name-30">Sales</span>
+        <span class="teaser">The owner sees how much the shop sold in each month.</span>
+        <span class="meta"><span>Built by <b>Haiku 5.5</b> · low effort</span><span class="e2e">No E2E</span></span>
+      </summary>
+      <div class="body"><ul><li>Orders that came back do not count.</li></ul>
+        <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/sales/</details>
+      </div>
+    </details>
+    <button class="confirm" aria-label="Confirm Sales" aria-pressed="false" title="Confirm Sales">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -439,7 +995,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden="until-found">
 <p class="guide">Topics confirmed · <b id="topics-confirmed">0</b> of 4</p>
 <div id="review-architecture"></div>
-<div class="topics"><article id="a-topic-0" data-revision="119f078bf7b850475227d5997cc2654667928065e7248953daab7020c2add0b3" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;where-the-app-runs&quot;,&quot;title&quot;:&quot;Where the app runs&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;The app runs on Azure Static Web Apps, on the Free plan. When Azure has a problem, nobody can shop.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The plan allows 100 GB of traffic a month. Above that, the app stops. The limit was looked up in December 2026.&quot;,&quot;- A new version goes online through GitHub, a few minutes after each change.&quot;]}" aria-labelledby="name-topic-0">
+<div class="topics"><article id="a-topic-0" data-key="architecture:id:where-the-app-runs" data-check="f8d923173e90" data-text="{&quot;kind&quot;:&quot;architecture&quot;,&quot;title&quot;:&quot;Where the app runs&quot;,&quot;summary&quot;:&quot;The app runs on Azure Static Web Apps, on the Free plan. When Azure has a problem, nobody can shop.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The plan allows 100 GB of traffic a month. Above that, the app stops. The limit was looked up in December 2026.&quot;,&quot;- A new version goes online through GitHub, a few minutes after each change.&quot;]}" aria-labelledby="name-topic-0">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-0">Where the app runs</span>
@@ -449,7 +1005,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="119f078bf7b850475227d5997cc2654667928065e7248953daab7020c2add0b3" aria-label="Confirm Where the app runs" aria-pressed="false" title="Confirm Where the app runs">
+    <button class="confirm" aria-label="Confirm Where the app runs" aria-pressed="false" title="Confirm Where the app runs">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -457,7 +1013,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-1" data-revision="2c72125ae541c3769fd782554fcb9b02989a75f2fcfac65a607f719ff91ed909" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;tech-stack&quot;,&quot;title&quot;:&quot;Tech stack&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;The app uses React and TypeScript for the pages, Azure Functions for the server and Azure Cosmos DB for the data. All of it is free today.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Azure Functions come with the Free plan of Azure Static Web Apps.&quot;,&quot;- Playwright runs the tests.&quot;,&quot;- The exact versions stand in `package.json`.&quot;]}" aria-labelledby="name-topic-1">
+  </article><article id="a-topic-1" data-key="architecture:id:tech-stack" data-check="2a633c57d514" data-text="{&quot;kind&quot;:&quot;architecture&quot;,&quot;title&quot;:&quot;Tech stack&quot;,&quot;summary&quot;:&quot;The app uses React and TypeScript for the pages, Azure Functions for the server and Azure Cosmos DB for the data. All of it is free today.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- Azure Functions come with the Free plan of Azure Static Web Apps.&quot;,&quot;- Playwright runs the tests.&quot;,&quot;- The exact versions stand in `package.json`.&quot;]}" aria-labelledby="name-topic-1">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-1">Tech stack</span>
@@ -467,7 +1023,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="2c72125ae541c3769fd782554fcb9b02989a75f2fcfac65a607f719ff91ed909" aria-label="Confirm Tech stack" aria-pressed="false" title="Confirm Tech stack">
+    <button class="confirm" aria-label="Confirm Tech stack" aria-pressed="false" title="Confirm Tech stack">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -475,17 +1031,17 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-2" data-revision="290fb8c2d57e769279b9e3bcb1b1e8c4da1672831b90e59ce43847a3ef5b5523" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;what-is-saved&quot;,&quot;title&quot;:&quot;What is saved&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Orders, names, addresses and email addresses are saved in Azure Cosmos DB, on the free tier. Only the owner can log in and see them. If something breaks, the owner can bring back the data from any moment of the last 7 days.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The owner logs in with GitHub. Everybody else shops without an account.&quot;,&quot;- The free tier holds 25 GB. The limit was looked up in December 2026.&quot;,&quot;- The data is in the Netherlands.&quot;,&quot;- Azure makes the copy by itself.&quot;]}" aria-labelledby="name-topic-2">
+  </article><article id="a-topic-2" data-key="architecture:id:what-is-saved" data-check="e8ae8e6d5d8e" data-text="{&quot;kind&quot;:&quot;architecture&quot;,&quot;title&quot;:&quot;What is saved&quot;,&quot;summary&quot;:&quot;Orders, names, addresses and email addresses are saved in Azure Cosmos DB, on the free tier. Only the owner can log in and see them. If something breaks, the owner can bring back the data from any moment of the last 7 days.&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The owner logs in with GitHub. Everybody else shops without an account.&quot;,&quot;- Products, reviews and gift cards are saved there too. Each photo is made smaller first.&quot;,&quot;- The free tier holds 25 GB. The limit was looked up in December 2026.&quot;,&quot;- The data is in the Netherlands.&quot;,&quot;- Azure makes the copy by itself.&quot;]}" aria-labelledby="name-topic-2">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-2">What is saved</span>
         <span class="teaser">Orders, names, addresses and email addresses are saved in Azure Cosmos DB, on the free tier. Only the owner can log in and see them. If something breaks, the owner can bring back the data from any moment of the last 7 days.</span>
       </summary>
-      <div class="body"><ul><li>The owner logs in with GitHub. Everybody else shops without an account.</li><li>The free tier holds 25 GB. The limit was looked up in December 2026.</li><li>The data is in the Netherlands.</li><li>Azure makes the copy by itself.</li></ul>
+      <div class="body"><ul><li>The owner logs in with GitHub. Everybody else shops without an account.</li><li>Products, reviews and gift cards are saved there too. Each photo is made smaller first.</li><li>The free tier holds 25 GB. The limit was looked up in December 2026.</li><li>The data is in the Netherlands.</li><li>Azure makes the copy by itself.</li></ul>
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="290fb8c2d57e769279b9e3bcb1b1e8c4da1672831b90e59ce43847a3ef5b5523" aria-label="Confirm What is saved" aria-pressed="false" title="Confirm What is saved">
+    <button class="confirm" aria-label="Confirm What is saved" aria-pressed="false" title="Confirm What is saved">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -493,7 +1049,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
           <path class="again" d="M18 10a6.3 6.3 0 1 0 .1 4M18 5.7V10h-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </button>
-  </article><article id="a-topic-3" data-revision="22bb34a796f095183eb6a5c5d81ecb3028be8d488fd050e43105d2cfb8c00ba6" data-snapshot="{&quot;kind&quot;:&quot;architecture&quot;,&quot;id&quot;:&quot;other-companies&quot;,&quot;title&quot;:&quot;Other companies&quot;,&quot;parent&quot;:&quot;&quot;,&quot;summary&quot;:&quot;Stripe takes the card payments and keeps a small part of each one. Resend sends the emails, on its free plan. Microsoft keeps the saved data on Azure (see What is saved).&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The app never sees the card number.&quot;,&quot;- Stripe keeps 1.5 % and 0.25 € of a payment with a standard card from the EU. Some other cards cost more. It has no monthly price.&quot;,&quot;- The free plan of Resend sends 100 emails a day.&quot;,&quot;- The prices and limits were looked up in December 2026.&quot;,&quot;- When Stripe does not work, nobody can pay. When Resend does not work, the order comes without an email.&quot;,&quot;- When GitHub does not work, the owner cannot log in, and no new version goes online. People can still shop.&quot;,&quot;- The owner made the accounts at Azure, GitHub, Stripe and Resend by hand. Never delete one of them.&quot;,&quot;- The path of a payment:&quot;,&quot;&quot;,&quot;```text&quot;,&quot;people → Stripe → bank of the owner&quot;,&quot;```&quot;]}" aria-labelledby="name-topic-3">
+  </article><article id="a-topic-3" data-key="architecture:id:other-companies" data-check="bcb75550e932" data-text="{&quot;kind&quot;:&quot;architecture&quot;,&quot;title&quot;:&quot;Other companies&quot;,&quot;summary&quot;:&quot;Stripe takes the card payments and keeps a small part of each one. Resend sends the emails, on its free plan. Microsoft keeps the saved data on Azure (see What is saved).&quot;,&quot;chosen&quot;:[],&quot;details&quot;:[&quot;- The app never sees the card number.&quot;,&quot;- Stripe keeps 1.5 % and 0.25 € of a payment with a standard card from the EU. Some other cards cost more. It has no monthly price.&quot;,&quot;- The free plan of Resend sends 100 emails a day.&quot;,&quot;- The prices and limits were looked up in December 2026.&quot;,&quot;- When Stripe does not work, nobody can pay. When Resend does not work, the order comes without an email.&quot;,&quot;- When GitHub does not work, the owner cannot log in, and no new version goes online. People can still shop.&quot;,&quot;- The owner made the accounts at Azure, GitHub, Stripe and Resend by hand. Never delete one of them.&quot;,&quot;- The path of a payment:&quot;,&quot;```text&quot;,&quot;people → Stripe → bank of the owner&quot;,&quot;```&quot;]}" aria-labelledby="name-topic-3">
     <details class="spec">
       <summary>
         <span class="title" id="name-topic-3">Other companies</span>
@@ -503,7 +1059,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         <details class="files"><summary>Files</summary>ARCHITECTURE.md</details>
       </div>
     </details>
-    <button data-key="22bb34a796f095183eb6a5c5d81ecb3028be8d488fd050e43105d2cfb8c00ba6" aria-label="Confirm Other companies" aria-pressed="false" title="Confirm Other companies">
+    <button class="confirm" aria-label="Confirm Other companies" aria-pressed="false" title="Confirm Other companies">
       <span class="who"></span>
       <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">
         <circle cx="12" cy="12" r="11"/>
@@ -516,116 +1072,119 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
 <div id="review-visuals"></div><section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
 <div class="guide">
 <p class="paper"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3"/></svg>simplesdd/CONSTITUTION.md</p>
-<p><b>Your agent must follow these rules.</b> Only you can change them.</p>
+<p><b>Your agent must follow these rules.</b> Only you can change them, here or in the file.</p>
 </div>
-<ol class="rules"><li><b>1</b><span><strong>Privacy.</strong> Never ask people for personal data that the app does not need.</span><div class="tools"><button data-say="Change rule 1 of the constitution to: Privacy. Never ask people for personal data that the app does not need." aria-expanded="false" aria-label="Edit rule 1" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-say="Remove rule 1 from the constitution: Privacy. Never ask people for personal data that the app does not need." aria-expanded="false" aria-label="Remove rule 1" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li><li><b>2</b><span><strong>Nothing gets lost.</strong> Never delete saved data without asking me.</span><div class="tools"><button data-say="Change rule 2 of the constitution to: Nothing gets lost. Never delete saved data without asking me." aria-expanded="false" aria-label="Edit rule 2" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-say="Remove rule 2 from the constitution: Nothing gets lost. Never delete saved data without asking me." aria-expanded="false" aria-label="Remove rule 2" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li><li><b>3</b><span><strong>No surprise bills.</strong> Ask me before you add a service that costs money.</span><div class="tools"><button data-say="Change rule 3 of the constitution to: No surprise bills. Ask me before you add a service that costs money." aria-expanded="false" aria-label="Edit rule 3" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-say="Remove rule 3 from the constitution: No surprise bills. Ask me before you add a service that costs money." aria-expanded="false" aria-label="Remove rule 3" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li></ol>
-<div><button id="add-rule" data-say="Add a rule to the constitution: " aria-expanded="false">+ Add a rule</button></div>
-<div id="say" hidden><label for="say-text"><b>Send this in your project chat.</b> Your agent shows you the change, and saves it in the file after your yes.</label>
-<div class="command"><textarea id="say-text" rows="3"></textarea><button aria-label="Copy the message">Copy</button></div></div>
+<ol class="rules"><li data-n="1" data-words="Privacy. Never ask people for personal data that the app does not need."><b>1</b><span><strong>Privacy.</strong> Never ask people for personal data that the app does not need.</span><div class="tools"><button data-rule="edit" aria-label="Edit rule 1" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-rule="remove" aria-label="Remove rule 1" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li><li data-n="2" data-words="Nothing gets lost. Never delete saved data without asking me."><b>2</b><span><strong>Nothing gets lost.</strong> Never delete saved data without asking me.</span><div class="tools"><button data-rule="edit" aria-label="Edit rule 2" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-rule="remove" aria-label="Remove rule 2" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li><li data-n="3" data-words="No surprise bills. Ask me before you add a service that costs money."><b>3</b><span><strong>No surprise bills.</strong> Ask me before you add a service that costs money.</span><div class="tools"><button data-rule="edit" aria-label="Edit rule 3" title="Edit"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l.7-3.2 7.8-7.8 2.5 2.5-7.8 7.8zM9.4 4.1l2.5 2.5"/></svg></button><button data-rule="remove" aria-label="Remove rule 3" title="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2h11M6 4V2.3h4V4M4 4.4l.6 9.1h6.8l.6-9.1M6.7 7v4M9.3 7v4"/></svg></button></div></li></ol>
+<div><button id="add-rule" data-rule="add">+ Add a rule</button></div>
+<div id="edit" hidden><textarea aria-label="The rule" rows="3" placeholder="Never ask people for personal data that the app does not need."></textarea><p></p><button class="save">Save</button><button>Cancel</button></div>
 
 </section>
-<p id="note"></p>
+<p id="note" role="status"></p>
 
 </main>
 <script>
-(function review(valid) {
-  const project = document.querySelector('main').dataset.project;
-  const key = 'simplesdd:reviews:' + project;
-  const cards = [...document.querySelectorAll('article')];
+// With a token, lib/server.mjs saves each click in the files. Nothing is kept in the browser.
+let token = "";
+const say = text => { document.getElementById('note').textContent = text ?? "This is an example: your click is not saved."; };
+let since = "";
+// Where the reader was before the page loaded again.
+const kept = token ? history.state?.kept : null;
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const open = () => tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+const editor = document.getElementById('edit');
+let late = false;
+function refresh(now) {
+  // The rule that the reader writes now comes first. The page loads again after that, or when the reader opens another tab.
+  if (!now && !editor.hidden && open() === tabs.length - 1) return late = true;
+  const cards = selector => [...document.querySelectorAll(selector)].map(el => el.closest('article'));
+  const first = scrollY && cards('article').find(card => card.checkVisibility?.() && !card.closest('#peek') && card.getBoundingClientRect().bottom > 0);
+  const spot = document.activeElement?.matches(':focus-visible') ? document.activeElement : null;
+  const box = spot?.closest('article,.rules li');
+  const dot = spot?.closest('#map a');
+  history.replaceState({ kept: {
+    tab: tabs[open()].id, map: peek.at(), top: scrollY, first: first && [first.dataset.key, first.getBoundingClientRect().top],
+    open: cards('.spec[open]').map(card => card.dataset.key), removed: [...document.querySelectorAll('.removed[open]>summary')].map(s => s.textContent), folded: cards('.fold[aria-expanded=false]').map(card => card.dataset.key),
+    focus: spot && { id: spot.id, key: box?.dataset.key, dot: dot && document.getElementById(dot.hash.slice(1)).dataset.key, n: box?.dataset.n, at: box ? [...box.querySelectorAll('a,button,summary')].indexOf(spot) : -1 },
+    rule: editor.hidden ? null : { n: asked.closest('li')?.dataset.n, was: asked.closest('li')?.dataset.words, all: [...document.querySelectorAll('.rules li')].map(li => li.dataset.words), kind: asked.dataset.rule, text: editor.children[0].value },
+  } }, '');
+  location.reload();
+}
+// Asks the program whether a file changed. A program that started again has a new token.
+let missed = 0;
+let saving = false;
+let saves = 0;
+async function look() {
+  const at = saves;
+  try {
+    const now = await (await fetch('/alive', { signal: AbortSignal.timeout(5000) })).json();
+    if (now.project !== "") throw now;
+    if (missed > 1) state('Updates by itself', '');
+    missed = 0;
+    token = now.token;
+    // A click that is being saved changes a file too.
+    if (!saving && at === saves && now.since !== since) refresh();
+    return true;
+  } catch {
+    if (++missed > 1) state('Stopped', 'The dashboard stopped. To open it again, run: npx @simplesdd/cli dashboard');
+    return false;
+  }
+}
+function state(word, text) {
+  document.querySelector('header').lastElementChild.textContent = word;
+  say(text);
+}
+async function send(path, body, tell = say) {
+  if (saving) return null;
+  saving = true;
+  try {
+    const post = () => fetch(path, { method: 'POST', headers: { 'x-simplesdd': token }, body: JSON.stringify({ ...body, since }), signal: AbortSignal.timeout(10000) });
+    let answer = await post();
+    if (answer.status === 403 && await look()) answer = await post();
+    const result = await answer.json();
+    if (result.since) since = result.since;
+    if (answer.ok) return say(''), result;
+    if (result.stale) {
+      tell('The words changed a moment ago. Read them again.');
+      setTimeout(refresh, 1500);
+    } else tell(result.error);
+  } catch {
+    tell('Not saved: the dashboard does not answer. To open it again, run: npx @simplesdd/cli dashboard');
+  } finally {
+    saving = false;
+    saves++;
+  }
+  return null;
+}
+if (token) {
+  let timer;
+  const next = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => look().then(next), document.hidden ? 60000 : 1000);
+  };
+  document.addEventListener('visibilitychange', () => document.hidden || look().then(next));
+  next();
+}
+(function review({ valid, entries, toggle, send, say }) {
   const byId = id => document.getElementById(id);
-  const items = cards.map(card => {
-    const text = JSON.parse(card.dataset.snapshot);
-    const id = text.kind + (text.id ? ':id:' + text.id : ':title:' + text.title);
-    return { card, text, id, revision: card.dataset.revision, older: card.dataset.older, button: card.querySelector('[data-key]') };
-  });
+  const items = [...document.querySelectorAll('article')].map(card => ({
+    card, key: card.dataset.key, check: card.dataset.check, text: JSON.parse(card.dataset.text), button: card.querySelector('.confirm'),
+  }));
   // The specs and topics that a visual explains. The visual confirms the ones that can be confirmed.
   for (const item of items) {
     const named = (item.card.dataset.explains || '').split(' ');
-    item.explains = items.filter(other => other.button && named.includes(other.card.id));
+    item.parts = items.filter(other => other.button && named.includes(other.card.id));
+    item.explains = item.parts.map(other => other.key);
+    item.ready = !!item.button;
   }
-  const ids = new Set(items.map(item => item.id));
+  const keys = new Set(items.map(item => item.key));
+  let saved = new Map(entries);
+  const undo = new Map();
   const node = (tag, text, className = '') => {
     const el = document.createElement(tag);
     el.textContent = text;
     el.className = className;
     return el;
   };
-  let saved = new Map();
-  function warn() {
-    byId('note').textContent = 'Browser storage is unavailable or full. Changes may last only until you reload.';
-  }
-  function save() {
-    try { localStorage.setItem(key, JSON.stringify([...saved])); }
-    catch {
-      // Old pictures take the most room. A confirmation matters more than a picture of what was there before.
-      try { localStorage.setItem(key, JSON.stringify([...saved], (name, value) => name === 'images' ? undefined : value)); }
-      catch { warn(); }
-    }
-  }
-  function read() {
-    try {
-      const entries = JSON.parse(localStorage.getItem(key) || '[]');
-      saved = new Map(entries.filter(([, entry]) => {
-        const text = entry?.text;
-        return text && [text.title, text.summary, text.parent, entry.date, entry.revision].every(s => typeof s === 'string') &&
-          // A confirmation from before has no list of what the agent chose.
-          [text.details, text.chosen ?? []].every(list => Array.isArray(list) && list.every(s => typeof s === 'string'));
-      }));
-    } catch { warn(); }
-  }
-
-  // Old pages saved dates by content hash. Only an exact match can supply the missing text.
-  function migrate() {
-    const old = 'simplesdd:revisions:' + project;
-    const revisions = (localStorage.getItem(old) || '').split(',').filter(r => /^[0-9a-f]{64}$/.test(r));
-    if (!revisions.length) return;
-    for (const { id, text, revision, older } of items) {
-      const date = localStorage.getItem('simplesdd:' + revision) ?? (older && localStorage.getItem('simplesdd:' + older));
-      if (date && !saved.has(id)) saved.set(id, { revision, text, date });
-    }
-    localStorage.setItem(key, JSON.stringify([...saved]));
-    for (const revision of revisions) localStorage.removeItem('simplesdd:' + revision);
-    localStorage.removeItem(old);
-  }
-
-  // An older dashboard counted the parent too. The same text keeps its confirmation, also while the project has a format error.
-  function keep() {
-    const same = (t) => JSON.stringify([t.title, t.summary, t.chosen ?? [], t.details, t.explains ?? [], t.prints ?? []]);
-    let dirty = false;
-    for (const { id, text, revision } of items) {
-      const entry = saved.get(id);
-      if (!entry || entry.changed || entry.revision === revision || same(entry.text) !== same(text)) continue;
-      entry.revision = revision;
-      dirty = true;
-    }
-    if (dirty) save();
-  }
-
-  // Once a reader has seen a change, reverting the text still calls for a fresh confirmation.
-  function reconcile() {
-    if (!valid) return;
-    let dirty = false;
-    const current = new Map();
-    for (const { id, text, revision } of items) {
-      current.set(id, revision);
-      const legacy = text.kind + ':title:' + text.title;
-      if (text.id && !saved.has(id) && saved.has(legacy)) {
-        saved.set(id, saved.get(legacy));
-        saved.delete(legacy);
-        for (const entry of saved.values()) if (entry.via === legacy) entry.via = id;
-        dirty = true;
-      }
-    }
-    keep();
-    for (const [id, entry] of saved) {
-      if (!entry.changed && current.get(id) !== entry.revision) {
-        entry.changed = true;
-        dirty = true;
-      }
-    }
-    if (dirty) save();
-  }
-
   // How much two lines are alike, from 0 to 1. Rows of a table belong together when they start with the same cell.
   function alike(a, b) {
     const cell = a.split(' · ')[0];
@@ -692,29 +1251,14 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     diff.append(node('summary', (name && name + ' · ') + 'Changes since you confirmed on ' + entry.date));
     const old = entry.text;
     compare(diff, 'Title', old.title, text.title);
-    compare(diff, 'Group', old.parent, text.parent);
     compare(diff, 'Summary', old.summary, text.summary);
-    compare(diff, 'Chosen by the agent', (old.chosen ?? []).join('\n'), text.chosen.join('\n'));
+    compare(diff, 'Chosen by the agent', old.chosen.join('\n'), text.chosen.join('\n'));
     compare(diff, text.prints ? 'Text' : 'Details', old.details.join('\n'), text.details.join('\n'));
-    compare(diff, 'Explains', (old.explains ?? []).join(', '), (text.explains ?? []).join(', '));
     if (String(old.prints ?? '') !== String(text.prints ?? '')) {
-      const was = (old.prints ?? []).map((print, i) => [print, i]).filter(([print]) => !text.prints.includes(print));
-      if (!was.length) diff.append(node('p', 'The pictures changed.'));
-      // The last picture of an animation shows everything.
-      for (const [print, i] of was.slice(-1)) {
-        const src = old.images?.[print];
-        const name = old.prints.length > 1 ? 'Picture ' + (i + 1) : 'The picture';
-        diff.append(node('p', name + (src ? ' before' : ' changed.')));
-        if (!/^data:image\//.test(src)) continue;
-        const image = node('img', '');
-        image.src = src;
-        image.alt = name + ' before';
-        const figure = node('figure', '');
-        figure.append(image);
-        diff.append(figure);
-      }
+      const other = text.prints.map((print, i) => (print === old.prints[i] ? 0 : i + 1)).filter(Boolean);
+      diff.append(node('p', text.prints.length > 1 && other.length === 1 ? 'Picture ' + other[0] + ' changed.' : text.prints.length > 1 ? 'The pictures changed.' : 'The picture changed.'));
     }
-    if (diff.childElementCount === 1) diff.append(node('p', 'The text changed and now matches your last confirmation again.'));
+    if (diff.childElementCount === 1) diff.append(node('p', 'The words changed. The old ones are not saved.'));
     card.append(diff);
   }
   // A changed cell shows its old text in the table itself. When two changed rows start with the same cell, only the list under the table shows them.
@@ -731,54 +1275,58 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       now.forEach((text, i) => { if (text !== old[i]) row.cells[i].prepend(node('del', old[i], 'was'), ' '); });
     }
   }
-  function removal(container, id, { text, date }) {
+  function removal(container, key, { text, date }, open) {
     const box = node('details', '', 'removed');
+    box.open = open;
     box.append(node('summary', 'Removed · ' + text.title));
     box.append(node('p', 'Last confirmed · ' + date));
-    if (text.parent) box.append(node('p', 'Group · ' + text.parent));
     box.append(node('p', text.summary));
-    if (text.chosen?.length) box.append(node('p', 'Chosen by the agent\n' + text.chosen.join('\n')));
+    if (text.chosen.length) box.append(node('p', 'Chosen by the agent\n' + text.chosen.join('\n')));
     box.append(node('p', text.details.join('\n')));
     const dismiss = node('button', 'Confirm removal');
-    dismiss.onclick = () => {
-      saved.delete(id);
-      save();
-      paint();
-    };
+    dismiss.onclick = () => click('/forget', { key }, () => saved.delete(key));
     box.append(dismiss);
     container.append(box);
   }
 
-  // What the browser remembers of a visual: its pictures too, when they are small. They show what changed.
-  function remember({ card, text }) {
-    if (!text.prints?.length) return text;
-    const images = {};
-    [...card.querySelectorAll('.show img')].forEach((image, i) => {
-      if (image.src.length < 150000) images[text.prints[i]] = image.src;
-    });
-    return { ...text, images };
+  // The page shows a click only after it is saved.
+  let busy = false;
+  async function click(path, body, alone) {
+    if (!send) {
+      alone();
+      say();
+      return paint();
+    }
+    if (busy) return;
+    busy = true;
+    const answer = await send(path, body);
+    busy = false;
+    if (!answer) return;
+    saved = new Map(answer.entries);
+    paint();
   }
 
   function paint() {
     const counts = { specs: 0, architecture: 0, visuals: 0 };
     for (const item of items) {
-      item.entry = saved.get(item.id);
-      item.changed = !!item.entry && (item.entry.changed || item.entry.revision !== item.revision);
-      item.confirmed = !!item.entry && !item.changed && !!item.button;
+      item.entry = saved.get(item.key);
+      item.changed = !!item.entry && item.entry.check !== item.check;
+      item.confirmed = !!item.entry && !item.changed && item.ready;
     }
     // A visual stays confirmed as long as everything that it explains does.
     for (const item of items) {
       item.own = item.changed;
-      if (!item.explains.length || !item.entry) continue;
-      item.changed ||= item.explains.some(other => other.changed);
-      item.confirmed &&= item.explains.every(other => other.confirmed);
+      if (!item.parts.length || !item.entry) continue;
+      item.changed ||= item.parts.some(other => other.changed);
+      item.confirmed &&= item.parts.every(other => other.confirmed);
     }
     const jumps = new Map();
+    const read = [...document.querySelectorAll('.removed[open]>summary')].map(s => s.textContent);
     for (const kind of Object.keys(counts)) {
       byId('review-' + kind)?.replaceChildren();
     }
     for (const item of items) {
-      const { id, card, text, revision, button, entry, changed, confirmed, explains } = item;
+      const { key, card, text, button, entry, changed, confirmed, parts } = item;
       card.classList.toggle('changed', changed);
       card.classList.toggle('new', !changed && !confirmed);
       // The dot of the spec on the map.
@@ -788,7 +1336,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       dot?.setAttribute('aria-label', text.title + ' · ' + (confirmed ? 'Confirmed' : changed ? 'Changed' : button ? 'New' : 'Not ready'));
       for (const old of card.querySelectorAll('.diff,.was')) old.remove();
       for (const mark of card.querySelectorAll('[data-card]')) {
-        const other = explains.find(o => o.card.id === mark.dataset.card);
+        const other = parts.find(o => o.card.id === mark.dataset.card);
         mark.classList.toggle('ok', !!other?.confirmed);
         mark.classList.toggle('stale', !!other?.changed);
       }
@@ -805,43 +1353,22 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
         jumps.get(text.kind).append(link);
       }
       // The visual shows the change itself. The words of its specs stand under it, folded.
-      for (const other of explains) if (other.changed) changes(card, other.entry, other.text, other.text.title, !item.own);
+      for (const other of parts) if (other.changed) changes(card, other.entry, other.text, other.text.title, !item.own);
       if (!button) continue;
       if (confirmed) counts[text.kind]++;
       const action = confirmed ? 'Undo confirmation for ' : changed ? 'Reconfirm ' : 'Confirm ';
       button.setAttribute('aria-pressed', !!confirmed);
-      button.setAttribute('aria-label', action + text.title + (explains.length ? ' and what it explains' : ''));
-      button.title = confirmed ? 'Confirmed by you · ' + entry.date + ' · Click to undo' : action + text.title;
-      button.querySelector('.who').textContent = confirmed ? 'You' : changed ? 'Reconfirm' : 'Confirm';
+      button.setAttribute('aria-label', action + text.title + (parts.length ? ' and what it explains' : ''));
+      button.title = confirmed ? 'Confirmed on ' + entry.date + ' · Click to undo' : action + text.title;
+      button.querySelector('.who').textContent = confirmed ? 'Confirmed' : changed ? 'Reconfirm' : 'Confirm';
       button.onclick = () => {
-        // An undo brings back what stood there before the click, also the change that waited.
-        const undo = (what) => what.entry.before ? saved.set(what.id, what.entry.before) : saved.delete(what.id);
-        const date = new Date().toLocaleDateString();
-        const confirm = (what, more) => saved.set(what.id, { text: remember(what), revision: what.revision, date, at: Date.now(), ...(what.changed && what.entry && { before: { ...what.entry, before: undefined } }), ...more });
-        if (confirmed) {
-          // An undo on a visual takes back what the click on the visual confirmed. What another confirmed visual explains stays.
-          for (const other of explains) if (other.entry.via === id) {
-            const next = items.find(v => v !== item && v.confirmed && v.entry.at >= other.entry.at && v.explains.includes(other));
-            if (next) other.entry.via = next.id;
-            else undo(other);
-          }
-          undo(item);
-        } else {
-          // What an earlier click on this visual confirmed stays: an undo belongs to the last click.
-          for (const other of explains) {
-            if (!other.confirmed) confirm(other, { via: id });
-            else if (other.entry.via === id) delete other.entry.via;
-          }
-          confirm(item);
-        }
-        save();
-        paint();
+        const seen = Object.fromEntries([item, ...parts].map(part => [part.key, part.check]));
+        const date = new Date().toLocaleDateString('sv');
+        click('/confirm', { key, seen }, () => toggle(items, saved, undo, key, part => ({ date, check: part.check, text: part.text })));
       };
     }
-    if (valid) for (const [id, entry] of saved) {
-      if (!ids.has(id) && Object.hasOwn(counts, entry.text.kind)) {
-        removal(byId('review-' + entry.text.kind), id, entry);
-      }
+    if (valid) for (const [key, entry] of saved) {
+      if (!keys.has(key) && Object.hasOwn(counts, entry.text.kind)) removal(byId('review-' + entry.text.kind), key, entry, read.includes('Removed · ' + entry.text.title));
     }
     const specs = items.filter(item => item.text.kind === 'specs').length;
     if (specs) {
@@ -853,35 +1380,66 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     if (byId('visuals-confirmed')) byId('visuals-confirmed').textContent = counts.visuals;
     if (byId('quicker')) byId('quicker').hidden = counts.visuals === visuals;
   }
-  read();
-  if (valid) {
-    try { migrate(); } catch { warn(); }
-    reconcile();
-  } else keep();
   paint();
-  window.addEventListener('storage', event => {
-    if (event.key !== null && event.key !== key) return;
-    read();
-    paint();
-  });
-})(true);
-const peek = (function map() {
+})({ valid: true, entries: [["specs:id:shopping",{"date":"2026-12-18","check":"2f1f78bbdd2a","text":{"kind":"specs","title":"Shopping","summary":"People buy food and toys for their pet.","chosen":[],"details":[]}}],["specs:id:search",{"date":"2026-12-18","check":"728cef014d30","text":{"kind":"specs","title":"Search","summary":"People can search for food and toys by name.","chosen":[],"details":["- Big and small letters make no difference.","- When nothing matches, the page says “Nothing found”."]}}],["specs:id:cart",{"date":"2026-12-18","check":"dbc328c0026a","text":{"kind":"specs","title":"Cart","summary":"People can put things in the cart and take them out.","chosen":[],"details":["- The buttons + and – change the number of each thing.","- The cart stays full when people close the browser."]}}],["specs:id:order-email",{"date":"2026-12-18","check":"980c5f2cd8c0","text":{"kind":"specs","title":"Order email","summary":"People get an email when their order is on its way.","chosen":[],"details":["- The email says what is in the order and on which day it comes."]}}],["specs:id:return",{"date":"2026-12-27","check":"23196b21b7ba","text":{"kind":"specs","title":"Return","summary":"People can send an order back within 30 days.","chosen":["- People pay for sending it back.","- Opened food cannot be sent back."],"details":["- The 30 days start on the day when the order comes.","- The money goes back to the same card."]}}],["specs:id:products",{"date":"2026-12-19","check":"ba7a99a5b8b3","text":{"kind":"specs","title":"Products","summary":"People see what the shop sells, with photos and prices.","chosen":[],"details":[]}}],["specs:id:product-page",{"date":"2026-12-19","check":"c685451303b7","text":{"kind":"specs","title":"Product page","summary":"Each product has its own page with photos, the price and what is inside.","chosen":[],"details":["- One button puts it in the cart (see Cart).","- Food shows for which pet and age it is."]}}],["specs:id:photos",{"date":"2026-12-19","check":"4d9e49aa6f9e","text":{"kind":"specs","title":"Photos","summary":"People can make each photo bigger.","chosen":[],"details":["- On a phone two fingers work too."]}}],["specs:id:filter",{"date":"2026-12-19","check":"f872b01ccbf4","text":{"kind":"specs","title":"Filter","summary":"People can show only things for dogs, cats, birds or fish.","chosen":[],"details":["- It also works on the results of a search (see Search)."]}}],["specs:id:reviews",{"date":"2026-12-19","check":"5c4a3d726449","text":{"kind":"specs","title":"Reviews","summary":"People who bought a product can give it 1 to 5 stars and write a few words.","chosen":[],"details":["- The link for it comes by email, 7 days after the order (see Order email).","- No name stands beside a review."]}}],["specs:id:sold-out",{"date":"2026-12-19","check":"4da34275dfbe","text":{"kind":"specs","title":"Sold out","summary":"A product that is sold out stays in the shop, but nobody can buy it.","chosen":[],"details":["- The page says “Sold out” when none are left (see Stock)."]}}],["specs:id:offers",{"date":"2026-12-22","check":"50cfac0b178f","text":{"kind":"specs","title":"Offers","summary":"People can pay less, or give something to a friend.","chosen":[],"details":[]}}],["specs:id:discount-code",{"date":"2026-12-22","check":"d1d45975a8e1","text":{"kind":"specs","title":"Discount code","summary":"People can type a code and pay less.","chosen":[],"details":["- One order takes one code.","- The new price shows before people pay (see Pay)."]}}],["specs:id:gift-card",{"date":"2026-12-22","check":"d0dfca019375","text":{"kind":"specs","title":"Gift card","summary":"People can buy a gift card for 10, 25 or 50 €. It comes by email.","chosen":[],"details":["- People pay with it in the shop (see Pay).","- What is left stays on the card."]}}],["specs:id:order-again",{"date":"2026-12-22","check":"83e455385419","text":{"kind":"specs","title":"Order again","summary":"People can order the same things again with one click.","chosen":[],"details":["- The button stands in the email about the order (see Order email)."]}}],["specs:id:newsletter",{"date":"2026-12-22","check":"74b603ca7701","text":{"kind":"specs","title":"Newsletter","summary":"People who want it get one email a month with new offers.","chosen":[],"details":["- The shop asks only for the email address.","- Each email has a link that stops it."]}}],["specs:id:help",{"date":"2026-12-22","check":"5e0c0162572f","text":{"kind":"specs","title":"Help","summary":"People find an answer by themselves, at any time.","chosen":[],"details":[]}}],["specs:id:order-status",{"date":"2026-12-22","check":"883baaad924b","text":{"kind":"specs","title":"Order status","summary":"People can see where their order is now.","chosen":[],"details":["- They type the number of the order and their email address.","- The page shows the day when it comes (see Delivery)."]}}],["specs:id:food-guide",{"date":"2026-12-22","check":"af4d0d8588ed","text":{"kind":"specs","title":"Food guide","summary":"People answer 3 questions about their pet and see the right food.","chosen":[],"details":["- The questions are about the kind of pet, its age and its weight.","- The answers are not saved.","- The result opens as a filter (see Filter)."]}}],["specs:id:questions",{"date":"2026-12-22","check":"0209ba7ebc40","text":{"kind":"specs","title":"Questions","summary":"One page answers the questions that people ask most.","chosen":[],"details":["- The first one is how to send an order back (see Return)."]}}],["specs:id:contact",{"date":"2026-12-22","check":"10b65e5d1c8f","text":{"kind":"specs","title":"Contact","summary":"People can write to the shop and get an answer by email in one day.","chosen":[],"details":["- A photo can go with the message."]}}],["specs:id:running-the-shop",{"date":"2026-12-23","check":"a037813384dc","text":{"kind":"specs","title":"Running the shop","summary":"The owner does all the work of the shop on one page.","chosen":[],"details":[]}}],["specs:id:owner-login",{"date":"2026-12-23","check":"42c55bad3bb6","text":{"kind":"specs","title":"Owner login","summary":"Only the owner can log in.","chosen":[],"details":["- The login goes through GitHub."]}}],["specs:id:new-product",{"date":"2026-12-23","check":"2938f570eca0","text":{"kind":"specs","title":"New product","summary":"The owner can add a product with photos and a price.","chosen":[],"details":["- People see it right away (see Product page)."]}}],["specs:id:stock",{"date":"2026-12-23","check":"02a51e412bff","text":{"kind":"specs","title":"Stock","summary":"The shop counts how many of each product are left.","chosen":[],"details":["- Each paid order takes its products out of the stock (see Pay)."]}}],["specs:id:low-stock-email",{"date":"2026-12-23","check":"f150af509251","text":{"kind":"specs","title":"Low stock email","summary":"The owner gets an email when only 5 of a product are left.","chosen":[],"details":["- One email a day holds all such products."]}}],["specs:id:order-list",{"date":"2026-12-23","check":"134ec0530f08","text":{"kind":"specs","title":"Order list","summary":"The owner sees all orders, the newest first, and marks each one as sent.","chosen":[],"details":["- The mark sends the email to the buyer (see Order email)."]}}],["specs:id:refund",{"date":"2026-12-23","check":"257ed46ba959","text":{"kind":"specs","title":"Refund","summary":"The owner can give the money back with one click.","chosen":[],"details":["- It is for orders that came back (see Return)."]}}],["specs:id:sales",{"date":"2026-12-23","check":"b17ddbe07291","text":{"kind":"specs","title":"Sales","summary":"The owner sees how much the shop sold in each month.","chosen":[],"details":["- Orders that came back do not count."]}}],["architecture:id:where-the-app-runs",{"date":"2026-12-23","check":"f8d923173e90","text":{"kind":"architecture","title":"Where the app runs","summary":"The app runs on Azure Static Web Apps, on the Free plan. When Azure has a problem, nobody can shop.","chosen":[],"details":["- The plan allows 100 GB of traffic a month. Above that, the app stops. The limit was looked up in December 2026.","- A new version goes online through GitHub, a few minutes after each change."]}}],["architecture:id:tech-stack",{"date":"2026-12-23","check":"2a633c57d514","text":{"kind":"architecture","title":"Tech stack","summary":"The app uses React and TypeScript for the pages, Azure Functions for the server and Azure Cosmos DB for the data. All of it is free today.","chosen":[],"details":["- Azure Functions come with the Free plan of Azure Static Web Apps.","- Playwright runs the tests.","- The exact versions stand in `package.json`."]}}],["architecture:id:what-is-saved",{"date":"2026-12-23","check":"e8ae8e6d5d8e","text":{"kind":"architecture","title":"What is saved","summary":"Orders, names, addresses and email addresses are saved in Azure Cosmos DB, on the free tier. Only the owner can log in and see them. If something breaks, the owner can bring back the data from any moment of the last 7 days.","chosen":[],"details":["- The owner logs in with GitHub. Everybody else shops without an account.","- Products, reviews and gift cards are saved there too. Each photo is made smaller first.","- The free tier holds 25 GB. The limit was looked up in December 2026.","- The data is in the Netherlands.","- Azure makes the copy by itself."]}}],["architecture:id:other-companies",{"date":"2026-12-23","check":"bcb75550e932","text":{"kind":"architecture","title":"Other companies","summary":"Stripe takes the card payments and keeps a small part of each one. Resend sends the emails, on its free plan. Microsoft keeps the saved data on Azure (see What is saved).","chosen":[],"details":["- The app never sees the card number.","- Stripe keeps 1.5 % and 0.25 € of a payment with a standard card from the EU. Some other cards cost more. It has no monthly price.","- The free plan of Resend sends 100 emails a day.","- The prices and limits were looked up in December 2026.","- When Stripe does not work, nobody can pay. When Resend does not work, the order comes without an email.","- When GitHub does not work, the owner cannot log in, and no new version goes online. People can still shop.","- The owner made the accounts at Azure, GitHub, Stripe and Resend by hand. Never delete one of them.","- The path of a payment:","```text","people → Stripe → bank of the owner","```"]}}]], toggle: function toggle(items, entries, undo, key, make) {
+  const find = (k) => items.find((item) => item.key === k);
+  const confirmed = (item) => entries.get(item?.key)?.check === item?.check;
+  const item = find(key);
+  const all = [item, ...item.explains.map(find)].filter((part) => part?.ready);
+  const mine = undo.get(key) ?? { parts: [], loose: [] };
+  // A card that the user clicks by itself no longer belongs to the click on a visual.
+  for (const [k, other] of undo) {
+    if (k === key) continue;
+    mine.parts.push(...other.parts.filter(([part]) => part === key));
+    other.parts = other.parts.filter(([part]) => part !== key);
+    other.loose = other.loose.filter((visual) => visual !== key);
+  }
+  if (all.every(confirmed)) {
+    let done = false;
+    for (const [k, before, now] of mine.parts) {
+      // Confirmed again since then.
+      if (entries.get(k)?.check !== now.check) continue;
+      // What another confirmed visual explains stays, until a second click there.
+      const holder = k !== key && !before && items.find((other) => other !== item && other.explains.includes(k) && confirmed(other) && !mine.loose.includes(other.key));
+      if (holder) {
+        if (!undo.has(holder.key)) undo.set(holder.key, { parts: [[holder.key, undefined, entries.get(holder.key)]], loose: [] });
+        undo.get(holder.key).parts.push([k, before, now]);
+        continue;
+      }
+      if (before) entries.set(k, before);
+      else entries.delete(k);
+      done = true;
+    }
+    if (!done) entries.delete(key);
+    undo.delete(key);
+  } else {
+    const loose = items.filter((other) => other !== item && other.explains.length && confirmed(other) && !other.explains.map(find).every(confirmed)).map((other) => other.key);
+    const parts = all.filter((part) => !confirmed(part)).map((part) => {
+      const [before, now] = [entries.get(part.key), make(part)];
+      entries.set(part.key, now);
+      return [part.key, before, now];
+    });
+    undo.set(key, { parts, loose });
+  }
+}, send: token && send, say });
+const peek = (function map(kept) {
   const byId = id => document.getElementById(id);
   const cloud = byId('map');
   const panel = byId('peek');
-  if (!cloud?.querySelectorAll) return () => false;
+  if (!cloud?.querySelectorAll) return Object.assign(() => false, { turn() {}, at: () => null });
+  const world = byId('world');
   const [asList, asMap] = byId('view').children;
   const dots = [...cloud.querySelectorAll('a')];
   const lines = [];
   let chosen = null;
   let home = null;
   let side = null;
-  const arrow = shape('arrow');
+  const arrow = shape('arrow', byId('tip'));
 
-  function shape(kind) {
+  function shape(kind, sheet = world.firstElementChild) {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('class', kind);
-    cloud.firstElementChild.append(path);
+    sheet.append(path);
     return path;
   }
   function join(a, b, kind, bent) {
@@ -891,12 +1449,131 @@ const peek = (function map() {
   // Inside a circle the lines are straight. A "(see Title)" line bends, to get around the dots of other specs.
   for (const dot of dots) join(byId('dot-' + dot.dataset.group), dot, 'tie', dot.matches('.group'));
   for (const link of document.querySelectorAll('#list .see')) join(byId('dot-' + link.closest('article').id), byId('dot-' + link.hash.slice(1)), 'see', true);
+  // Where the sheet stands: its left and top edge in the frame, and its size. 1 is the real size.
+  let [x, y, size] = [0, 0, 1];
+  let moved = false;
+  function apply() {
+    // Some of the sheet always stays in the frame.
+    x = Math.min(cloud.clientWidth - 80, Math.max(80 - world.offsetWidth * size, x));
+    y = Math.min(cloud.clientHeight - 80, Math.max(80 - world.offsetHeight * size, y));
+    world.style.transform = `translate(${x}px,${y}px) scale(${size})`;
+    const grid = 26 * size * (size < .55 ? 2 : 1);
+    cloud.style.backgroundSize = `${grid}px ${grid}px`;
+    cloud.style.backgroundPosition = `${x}px ${y}px`;
+    byId('zoom').children[1].textContent = Math.round(100 * size) + '%';
+    // A card closes when its dot leaves the frame.
+    if (chosen) {
+      const dot = chosen.firstElementChild.getBoundingClientRect(), frame = cloud.getBoundingClientRect();
+      if (dot.right < frame.left || dot.left > frame.right || dot.bottom < frame.top || dot.top > frame.bottom) (panel.hidePopover ? panel.hidePopover() : peek());
+    } else cloud.style.marginBottom = '';
+    again();
+  }
+  // The whole sheet in the frame, above the zoom buttons. The groups stand in as many columns as make it largest.
+  function fit() {
+    const [width, height] = [cloud.clientWidth, cloud.clientHeight - 56];
+    const groups = world.querySelectorAll('.round').length;
+    const fits = Array.from({ length: Math.max(1, Math.min(groups, 6)) }, (_, at) => at + 1).map(columns => {
+      world.style.setProperty('--columns', columns);
+      return [Math.min(1.4, width / world.offsetWidth, height / world.offsetHeight), columns];
+    });
+    const [best, columns] = fits.reduce((a, b) => (b[0] > a[0] + .01 ? b : a));
+    world.style.setProperty('--columns', columns);
+    size = best;
+    [x, y] = [(width - world.offsetWidth * size) / 2, (height - world.offsetHeight * size) / 2];
+    moved = false;
+    apply();
+    draw();
+  }
+  // Zooms and keeps the point under the mouse or between the fingers in its place.
+  function zoom(by, atX = cloud.clientWidth / 2, atY = cloud.clientHeight / 2) {
+    const next = Math.min(2.5, Math.max(.15, size * by));
+    [x, y] = [atX - (atX - x) * next / size, atY - (atY - y) * next / size];
+    size = next;
+    moved = true;
+    apply();
+  }
+  const spot = ({ clientX, clientY }) => {
+    const { left, top } = cloud.getBoundingClientRect();
+    return [clientX - left, clientY - top];
+  };
+  // The wheel of a mouse zooms. Two fingers on a touchpad move the map, and a pinch zooms: the browser reports it with Ctrl.
+  let [wheel, turned] = [false, 0];
+  cloud.addEventListener('wheel', event => {
+    event.preventDefault();
+    // Firefox tells the lines of a mouse wheel only when deltaMode is read first.
+    const { deltaMode, deltaX, deltaY, wheelDeltaY = 0, timeStamp } = event;
+    // The first event of a move says what it is: one step of a mouse wheel is 120. In a browser that is zoomed the number is smaller.
+    const step = [1, devicePixelRatio].some(scale => Math.round(wheelDeltaY * scale) % 120 === 0) || Math.abs(Math.abs(wheelDeltaY / deltaY) - 1.2) < .01;
+    if (timeStamp - turned > 200) wheel = deltaMode || (!deltaX && wheelDeltaY && step);
+    turned = timeStamp;
+    if (wheel || event.ctrlKey) return zoom(Math.exp(-Math.sign(deltaY) * Math.min(.2, Math.abs(deltaY) * (deltaMode ? .06 : wheel ? .002 : .01))), ...spot(event));
+    [x, y, moved] = [x - deltaX, y - deltaY, true];
+    apply();
+  }, { passive: false });
+  const fingers = new Map();
+  let dragged = false;
+  cloud.addEventListener('pointerdown', event => {
+    if (event.button || event.target.closest('#zoom')) return;
+    if (!fingers.size) dragged = false;
+    fingers.set(event.pointerId, spot(event));
+  });
+  addEventListener('pointermove', event => {
+    const before = fingers.get(event.pointerId);
+    if (!before) return;
+    const now = spot(event);
+    // A hand that shakes a little on a click does not move the map.
+    if (!dragged && Math.hypot(now[0] - before[0], now[1] - before[1]) < 5) return;
+    if (!dragged) cloud.setPointerCapture(event.pointerId);
+    dragged = moved = true;
+    cloud.classList.add('drag');
+    const other = [...fingers].find(([id]) => id !== event.pointerId)?.[1];
+    fingers.set(event.pointerId, now);
+    const share = other ? 2 : 1;
+    [x, y] = [x + (now[0] - before[0]) / share, y + (now[1] - before[1]) / share];
+    if (!other) return apply();
+    const far = at => Math.max(20, Math.hypot(at[0] - other[0], at[1] - other[1]));
+    zoom(far(now) / far(before), (now[0] + other[0]) / 2, (now[1] + other[1]) / 2);
+  });
+  for (const name of ['pointerup', 'pointercancel']) addEventListener(name, event => {
+    fingers.delete(event.pointerId);
+    if (!fingers.size) cloud.classList.remove('drag');
+  });
+  cloud.addEventListener('dragstart', event => event.preventDefault());
+  // The end of a drag is no click on a spec.
+  cloud.addEventListener('click', event => {
+    if (dragged && event.target.closest('a')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    dragged = false;
+  }, true);
+  const [less, whole, more] = byId('zoom').children;
+  less.onclick = () => zoom(1 / 1.3);
+  more.onclick = () => zoom(1.3);
+  whole.onclick = fit;
+  cloud.addEventListener('keydown', event => {
+    const act = { '+': more, '=': more, '-': less, 0: whole }[event.key];
+    if (!act || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    act.onclick();
+  });
+  // A spec outside the frame comes to the middle.
+  function bring(dot) {
+    const box = dot.getBoundingClientRect(), frame = cloud.getBoundingClientRect();
+    if (box.left > frame.left + 8 && box.right < frame.right - 8 && box.top > frame.top + 8 && box.bottom < frame.bottom - 8) return;
+    x += frame.left + frame.width / 2 - (box.left + box.right) / 2;
+    y += frame.top + frame.height / 3 - (box.top + box.bottom) / 2;
+    moved = true;
+    apply();
+  }
+
   function draw() {
-    const { x, y } = cloud.getBoundingClientRect();
+    const { x, y } = world.getBoundingClientRect();
+    const real = value => value / size;
     const places = new Map(dots.map(dot => {
       const box = dot.firstElementChild.getBoundingClientRect();
       const title = dot.children[1]?.firstElementChild.getBoundingClientRect();
-      return [dot, { at: [box.x + box.width / 2 - x, box.y + box.height / 2 - y], title: title && { left: title.left - x, right: title.right - x, top: title.top - y, bottom: title.bottom - y } }];
+      return [dot, { at: [real(box.x + box.width / 2 - x), real(box.y + box.height / 2 - y)], title: title && { left: real(title.left - x), right: real(title.right - x), top: real(title.top - y), bottom: real(title.bottom - y) } }];
     }));
     const titles = [...places.values()].flatMap(({ title }) => title ?? []);
     // A bent line ends at the mark, or beside the title when the title stands between the two marks.
@@ -924,7 +1601,12 @@ const peek = (function map() {
   }
   const show = () => panel.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   const again = () => { side = null; place(); };
-  new ResizeObserver(() => { draw(); again(); }).observe(cloud);
+  // The map fills its frame again when the window changes, until the reader moves it.
+  new ResizeObserver(() => {
+    if (!cloud.clientWidth) return;
+    if (moved) apply();
+    else fit();
+  }).observe(cloud);
   // In a very wide window the map moves with the page and keeps its size.
   let width = innerWidth;
   addEventListener('resize', () => { if (width !== (width = innerWidth)) again(); });
@@ -994,7 +1676,11 @@ const peek = (function map() {
   }
   cloud.onmouseover = event => light(event.target.closest('a'));
   cloud.onmouseleave = () => light();
-  cloud.addEventListener('focusin', ({ target }) => { if (target.matches(':focus-visible')) light(target); });
+  cloud.addEventListener('focusin', ({ target }) => {
+    if (!dots.includes(target) || !target.matches(':focus-visible')) return;
+    bring(target);
+    light(target);
+  });
   cloud.addEventListener('focusout', () => light());
 
   // The real card moves into the panel, with its button and its links, and later back to its place in the list.
@@ -1008,6 +1694,7 @@ const peek = (function map() {
     const dot = !cloud.hidden && card && byId('dot-' + card.id);
     if (dot && dot === chosen) return true;
     back();
+    if (dot) bring(dot);
     chosen = dot || null;
     if (dot) {
       home = card.parentElement;
@@ -1030,7 +1717,7 @@ const peek = (function map() {
   // A click beside the card, Esc and the close button all end here.
   panel.addEventListener('toggle', ({ newState }) => {
     if (newState !== 'closed' || !chosen) return;
-    if (panel.contains(byId(location.hash.slice(1)))) history.replaceState(null, '', '#specs');
+    if (panel.contains(byId(location.hash.slice(1)))) history.replaceState(null, '', cloud.hidden ? '#specs' : '#specs-map');
     peek();
   });
 
@@ -1043,49 +1730,86 @@ const peek = (function map() {
     asList.setAttribute('aria-pressed', !on);
     asMap.setAttribute('aria-pressed', on);
   }
-  // The browser remembers the view.
+  // The address names the view, so a bookmark opens the map.
   const pick = (on) => () => {
     turn(on);
-    try { localStorage.setItem('simplesdd:view', on ? 'map' : 'list'); } catch {}
+    history.replaceState(null, '', on ? '#specs-map' : '#specs');
   };
   asList.onclick = pick(false);
   asMap.onclick = pick(true);
-  try { turn(localStorage.getItem('simplesdd:view') === 'map'); } catch {}
-  return peek;
-})();
-for (const button of document.querySelectorAll('.command button')) {
-  button.onclick = async () => {
-    const text = button.previousElementSibling;
-    try {
-      await navigator.clipboard.writeText(text.value);
-      button.textContent = 'Copied';
-    } catch {
-      text.select();
-      button.textContent = 'Selected';
+  turn(!!kept);
+  if (kept) fit();
+  if (kept?.moved) {
+    [x, y, size, moved] = [kept.x, kept.y, kept.size, true];
+    apply();
+  }
+  return Object.assign(peek, { turn, at: () => (cloud.hidden ? null : { x, y, size, moved, read: panel.scrollTop, card: chosen && home ? panel.lastElementChild.dataset.key : '' }) });
+})(kept?.map);
+// The rules: the pencil and the bin open one small editor under the rule. It saves straight into CONSTITUTION.md.
+let asked = null;
+// A copy without the program adds a rule only on the page: it looks like this one.
+const pattern = token ? null : document.querySelector('.rules li')?.cloneNode(true);
+function closeRule() {
+  editor.hidden = true;
+  asked?.focus();
+  asked = null;
+  if (late) refresh();
+}
+function openRule(button) {
+  if (asked === button) return closeRule();
+  asked = button;
+  const rule = button.closest('li');
+  const [area, hint, save] = editor.children;
+  const remove = button.dataset.rule === 'remove';
+  (rule ?? button.parentElement).append(editor);
+  area.hidden = remove;
+  area.value = button.dataset.rule === 'edit' ? rule.dataset.words : '';
+  hint.className = '';
+  hint.textContent = remove ? 'Remove this rule?' : '';
+  save.textContent = remove ? 'Remove' : 'Save';
+  editor.hidden = false;
+  (remove ? save : area).focus();
+}
+async function saveRule() {
+  const rule = asked.closest('li');
+  const [area, hint] = editor.children;
+  const wrong = text => { hint.className = 'wrong'; hint.textContent = text; };
+  const text = asked.dataset.rule === 'remove' ? '' : area.value.trim();
+  if (!text && asked.dataset.rule !== 'remove') return wrong('Write the rule first.');
+  if (token) {
+    if (!await send('/rule', { n: rule ? Number(rule.dataset.n) : null, was: rule?.dataset.words, text }, wrong)) return hint.textContent.startsWith('This rule changed') && refresh(true);
+    late = true;
+  } else {
+    const list = document.querySelector('.rules');
+    if (rule && !text) {
+      document.getElementById('constitution').append(editor);
+      rule.remove();
+    } else if (list) {
+      const n = Number(list.lastElementChild?.dataset.n ?? 0) + 1;
+      const to = rule ?? list.appendChild(pattern.cloneNode(true));
+      if (!rule) to.dataset.n = to.firstElementChild.textContent = n;
+      to.children[1].textContent = to.dataset.words = text;
     }
-    setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+    say();
+  }
+  closeRule();
+}
+if (editor) {
+  document.getElementById('constitution').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button?.dataset.rule) openRule(button);
+    else if (button?.parentElement === editor) button.className === 'save' ? saveRule() : closeRule();
+  });
+  // A rule is one line: Enter saves it.
+  editor.onkeydown = event => {
+    // Enter and Esc also end a word in Japanese, Chinese or Korean.
+    if (event.isComposing) return;
+    if (event.key === 'Escape') closeRule();
+    if (event.key !== 'Enter' || event.target.tagName !== 'TEXTAREA') return;
+    event.preventDefault();
+    saveRule();
   };
 }
-// This page cannot write to the file. The buttons of a rule show the message for the chat, and the reader can edit it there.
-const say = document.getElementById('say');
-let asked = null;
-function ask(button) {
-  const text = document.getElementById('say-text');
-  // What the reader wrote stays with its button.
-  if (asked) asked.dataset.say = text.value;
-  asked?.setAttribute('aria-expanded', false);
-  asked = asked === button ? null : button;
-  say.hidden = !asked;
-  if (!asked) return button.focus();
-  button.setAttribute('aria-expanded', true);
-  (button.closest('li') ?? button.parentElement).append(say);
-  text.value = button.dataset.say;
-  text.nextElementSibling.textContent = 'Copy';
-  text.focus();
-  text.setSelectionRange(text.value.length, text.value.length);
-}
-for (const button of document.querySelectorAll('[data-say]')) button.onclick = () => ask(button);
-if (say) say.onkeydown = event => { if (event.key === 'Escape') ask(asked); };
 // A spec group folds: its title hides and shows the spec items under it.
 function fold(button, open) {
   button.setAttribute('aria-expanded', open);
@@ -1124,7 +1848,6 @@ for (const figure of document.querySelectorAll('.steps')) {
     }, 2500);
   };
 }
-const tabs = [...document.querySelectorAll('[role=tab]')];
 function show(tab, focus) {
   for (const other of tabs) {
     const on = other === tab;
@@ -1133,6 +1856,7 @@ function show(tab, focus) {
     document.getElementById(other.getAttribute('aria-controls')).hidden = on ? false : 'until-found';
   }
   if (focus) tab.focus();
+  if (late) refresh();
 }
 tabs.forEach((tab, i) => {
   tab.onclick = () => show(tab);
@@ -1157,6 +1881,7 @@ function reveal() {
   const target = document.getElementById(location.hash.slice(1));
   const tab = tabs.find(t => t.getAttribute('aria-controls') === target?.id);
   if (tab) return peek(), show(tab);
+  if (location.hash === '#specs-map') return show(tabs[0]), peek.turn(true);
   const card = target?.closest('article');
   if (!card) return peek();
   const panel = { s: 'specs', a: 'architecture', v: 'visuals' }[card.id[0]];
@@ -1175,6 +1900,33 @@ function reveal() {
 window.addEventListener('hashchange', reveal);
 // A second click on the same link changes no address.
 window.addEventListener('click', event => { if (event.target.closest('a')?.hash === location.hash) reveal(); });
-reveal();
+if (kept) {
+  // The page loaded again because a file changed: everything stands where the reader left it.
+  const find = key => document.querySelector('article[data-key="' + CSS.escape(key) + '"]');
+  history.replaceState(null, '');
+  history.scrollRestoration = 'manual';
+  for (const key of kept.open) find(key)?.querySelector('.spec')?.setAttribute('open', '');
+  for (const s of document.querySelectorAll('.removed>summary')) if (kept.removed.includes(s.textContent)) s.parentElement.open = true;
+  for (const key of kept.folded) if (find(key)?.querySelector('.fold')) fold(find(key).querySelector('.fold'), false);
+  show(document.getElementById(kept.tab) ?? tabs[0]);
+  if (kept.map?.card && find(kept.map.card)) peek(find(kept.map.card)), document.getElementById('peek').scrollTop = kept.map.read;
+  // The card that the reader looks at stays in its place, also when a card above it got longer.
+  const [key, top] = kept.first || [];
+  scrollTo(0, key && find(key)?.checkVisibility() ? scrollY + find(key).getBoundingClientRect().top - top : kept.top);
+  const { rule, focus } = kept;
+  const lines = [...document.querySelectorAll('.rules li')];
+  const line = n => lines.find(li => li.dataset.n === n);
+  const at = rule && (lines.find(li => li.dataset.words === rule.was) ?? (rule.all.includes(line(rule.n)?.dataset.words) ? null : line(rule.n)));
+  if (rule && (rule.kind !== 'remove' || at?.dataset.words === rule.was)) {
+    openRule(at?.querySelector('[data-rule=' + rule.kind + ']') ?? document.getElementById('add-rule'));
+    editor.children[0].value = rule.text;
+    if (rule.n && at?.dataset.words !== rule.was) editor.children[1].textContent = 'This rule changed a moment ago. Read it again.';
+  }
+  if (focus && (editor.hidden || open() !== tabs.length - 1)) {
+    const box = focus.key ? find(focus.key) : focus.n && line(focus.n);
+    ((focus.dot ? document.getElementById('dot-' + find(focus.dot)?.id) : box?.querySelectorAll('a,button,summary')[focus.at] ?? document.getElementById(focus.id)) ?? (focus.n ? document.getElementById('add-rule') : null))?.focus({ preventScroll: true });
+  }
+  addEventListener('load', () => setTimeout(() => { history.scrollRestoration = 'auto'; }));
+} else reveal();
 </script>
 </body></html>

@@ -3,12 +3,16 @@
 ## Shopping
 <!-- id: shopping -->
 
+Confirmed: 2026-12-18
+
 > People buy food and toys for their pet.
 
 ## Search
 <!-- id: search -->
 
 Parent: Shopping
+
+Confirmed: 2026-12-18
 
 > People can search for food and toys by name.
 
@@ -20,6 +24,8 @@ Parent: Shopping
 <!-- id: cart -->
 
 Parent: Shopping
+
+Confirmed: 2026-12-18
 
 > People can put things in the cart and take them out.
 
@@ -45,6 +51,8 @@ Parent: Shopping
 
 Parent: Shopping
 
+Confirmed: 2026-12-18
+
 > People get an email when their order is on its way.
 
 ### Details
@@ -64,6 +72,8 @@ Parent: Shopping
 <!-- id: return -->
 
 Parent: Shopping
+
+Confirmed: 2026-12-27
 
 > People can send an order back within 30 days.
 

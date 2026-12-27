@@ -48,7 +48,7 @@
       <text x="516" y="221">Remove a friend</text>
       <text x="516" y="281">Mute</text>
     </g>
-    <text x="722" y="161" text-anchor="end" font-size="13" fill="#087354">You</text>
+    <text x="722" y="161" text-anchor="end" font-size="13" fill="#087354">Confirmed</text>
     <circle cx="742" cy="156" r="12" fill="#087354"/>
     <path d="M736.5 156.5l3.6 3.6 7-8" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="742" cy="216" r="15" fill="none" stroke="#087354" stroke-width="2"/>

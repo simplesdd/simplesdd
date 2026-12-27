@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-12-27
+
+- **Your confirmations are saved in your project.** Before, only your browser remembered them. Now a confirmed spec has the line `Confirmed: 2026-12-27` in its file, and `simplesdd/CONFIRMED.md` keeps the words that you confirmed. The checkmarks are the same in every browser and on every computer with your project. The confirmations of older versions do not move over: click Confirm once more.
+- **The dashboard updates by itself.** `npx @simplesdd/cli dashboard` starts a small program on your computer. It shows the files of `simplesdd/`, saves your clicks in them and shows each change of your agent right away. No other computer can open it, and it sends nothing to the internet. It stops by itself half an hour after you close the page. `--out` writes a copy of the page, as before.
+- **Constitution.** You change the rules in the dashboard or in the file `simplesdd/CONSTITUTION.md`. The dashboard saves each change right away. Before, it wrote a message that you had to send in chat. `simplesdd-constitution` and `npx @simplesdd/cli constitution` are gone. The update takes the line about `simplesdd-constitution` out of your `CONSTITUTION.md`. Your rules stay.
+- **An app that you already have.** When you ask for the first change, your agent also writes the specs, the architecture and at most five rules of your app. You do not have to ask for this.
+- **Map.** One big map for all specs: drag it to move, and zoom with the wheel of the mouse, with two fingers that move apart, or with the buttons.
+- **Two commands.** You need only `init` and `dashboard`. Your agent does the rest. When the files of your project are from an older version, `dashboard` says so and names the command: `npx @simplesdd/cli@latest update`.
+- **Example.** [Pet Store](examples/pet-store/) now has 26 specs in 5 groups.
+- **Docs.** The site and the README show in one picture what the install adds to your project.
+
 ## 0.1.4 — 2026-12-27
 
 - **Docs.** The questions and answers are simpler: each one starts with the answer, and steps stand in a list. The marks in the dashboard and the map have their own questions. On the site, the comparison with Spec Kit and OpenSpec fits the screen of a phone. The command `simplesdd` and the dashboard did not change.

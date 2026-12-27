@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { run, VERSION } from '../lib/cli.mjs';
+import { cards as cardsOf } from '../lib/confirm.mjs';
 import { load } from '../lib/parse.mjs';
 import { render } from '../lib/dashboard.mjs';
+import { projectId } from '../lib/server.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -24,6 +26,9 @@ async function cli(cwd, ...argv) {
   return { code, out: out.join('\n'), err: err.join('\n') };
 }
 
+// The check of a card changes when its words change: then its confirmation is out of date.
+const checks = (data) => cardsOf(data).map((card) => card.check);
+
 const write = (file, text) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
@@ -36,7 +41,7 @@ test('init copies the template and adds the two lines to AGENTS.md', async (t) =
   for (const f of ['CONSTITUTION.md', 'ARCHITECTURE.md', 'WORKFLOW.md', 'specs/INDEX.md', 'decisions/INDEX.md']) {
     assert.equal(fs.readFileSync(path.join(dir, 'simplesdd', f), 'utf8'), fs.readFileSync(path.join(repo, 'simplesdd', f), 'utf8'));
   }
-  assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), '## SimpleSDD\nBefore answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.\n');
+  assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), '## SimpleSDD\nBefore answering a project request, read `simplesdd/WORKFLOW.md` and follow it.\n');
   assert.match(r.out, /\+ simplesdd\/WORKFLOW\.md/);
   assert.match(r.out, /\+ AGENTS\.md/);
   assert.deepEqual(load(dir).problems, []);
@@ -52,22 +57,14 @@ test('init stops when simplesdd/ is already there', async (t) => {
   assert.equal(fs.existsSync(path.join(dir, 'AGENTS.md')), false);
 });
 
-test('constitution finds the project from a nested directory and never accepts a scripted yes', async (t) => {
+test('the user needs two commands, and the constitution has none', async (t) => {
   const dir = sandbox(t);
-  assert.equal((await cli(dir, 'constitution')).code, 1);
-  assert.match((await cli(dir, 'help')).out, /npx @simplesdd\/cli constitution/);
-  await cli(dir, 'init');
-  const file = path.join(dir, 'simplesdd', 'CONSTITUTION.md');
-  const text = '# Constitution\n\n## Rules\n\n1. **Stock.** Never oversell.\n';
-  write(file, text);
-  const out = [];
-  const code = await run(['constitution'], {
-    cwd: path.join(dir, 'simplesdd', 'specs'), input: { isTTY: false }, log: line => out.push(line),
-  });
-  assert.equal(code, 0);
-  assert.match(out.join('\n'), /1\. Stock\. Never oversell\.[\s\S]*simplesdd-constitution/);
-  assert.equal((await cli(dir, 'constitution', '--yes')).code, 1);
-  assert.equal(fs.readFileSync(file, 'utf8'), text);
+  const { out } = await cli(dir, 'help');
+  assert.match(out, /cli init .*\n.*cli dashboard .*\n\nYou need no other command\. Your agent keeps the specs up to date by itself\.\n/);
+  assert.doesNotMatch(out, /constitution/);
+  const { code, err } = await cli(dir, 'constitution');
+  assert.equal(code, 1);
+  assert.match(err, /simplesdd\/CONSTITUTION\.md[^]*npx @simplesdd\/cli dashboard/);
 });
 
 test('update restores missing architecture and keeps user rules, technical choices and older details', async t => {
@@ -91,6 +88,27 @@ test('update restores missing architecture and keeps user rules, technical choic
   assert.doesNotMatch(html, /<img|<stock>/);
 });
 
+test('update takes the old command out of the constitution and leaves the rules alone', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const file = path.join(dir, 'simplesdd', 'CONSTITUTION.md');
+  const starter = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const old = '# Constitution\n\nYou choose the rules that future changes must respect. Your agent asks before making an exception.\nType `simplesdd-constitution` in chat to review the rules or add your first one.\n\n## Rules\n';
+  write(file, old);
+  assert.match((await cli(dir, 'update')).out, /~ simplesdd\/CONSTITUTION\.md   new text above your rules\. The rules did not change/);
+  assert.equal(fs.readFileSync(file, 'utf8'), starter);
+  // The rules, the line ends and letters in an old encoding stay, byte for byte.
+  const rules = Buffer.from('1. **Atsi\xebmimas.** Never oversell.\r\n', 'latin1');
+  fs.writeFileSync(file, Buffer.concat([Buffer.from(old.replace(/\n/g, '\r\n')), rules]));
+  await cli(dir, 'update');
+  assert.deepEqual(fs.readFileSync(file), Buffer.concat([Buffer.from(starter.replace(/\n/g, '\r\n')), rules]));
+  // A text that the user changed is theirs.
+  const own = old.replace('You choose the rules', 'We choose the rules');
+  write(file, own);
+  assert.doesNotMatch((await cli(dir, 'update')).out, /CONSTITUTION/);
+  assert.equal(fs.readFileSync(file, 'utf8'), own);
+});
+
 test('init keeps the text and the line endings of agent files', async (t) => {
   const dir = sandbox(t);
   write(path.join(dir, 'AGENTS.md'), '# Agents\r\n\r\nUse pnpm.\r\n');
@@ -98,8 +116,8 @@ test('init keeps the text and the line endings of agent files', async (t) => {
   write(path.join(dir, 'GEMINI.md'), '@AGENTS.md\n');
   const r = await cli(dir, 'init');
   assert.equal(r.code, 0);
-  assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), '# Agents\r\n\r\nUse pnpm.\r\n\r\n## SimpleSDD\r\nBefore answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.\r\n');
-  assert.equal(fs.readFileSync(path.join(dir, 'CLAUDE.md'), 'utf8'), 'Be short.\n\n## SimpleSDD\nBefore answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.\n');
+  assert.equal(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), '# Agents\r\n\r\nUse pnpm.\r\n\r\n## SimpleSDD\r\nBefore answering a project request, read `simplesdd/WORKFLOW.md` and follow it.\r\n');
+  assert.equal(fs.readFileSync(path.join(dir, 'CLAUDE.md'), 'utf8'), 'Be short.\n\n## SimpleSDD\nBefore answering a project request, read `simplesdd/WORKFLOW.md` and follow it.\n');
   assert.equal(fs.readFileSync(path.join(dir, 'GEMINI.md'), 'utf8'), '@AGENTS.md\n');
   assert.match(r.out, /~ AGENTS\.md/);
   assert.match(r.out, /~ CLAUDE\.md/);
@@ -203,12 +221,11 @@ test('dashboard writes one page that loads nothing and escapes the Markdown', as
 
 test('a project in the older format shows every feature and its open question', () => {
   const data = load(path.join(repo, 'examples', 'invoice-app'));
-  const html = render(data, { now: new Date(2026, 11, 20, 9, 5) });
+  const html = render(data);
   for (const f of data.features) assert.ok(html.includes(f.title), f.title);
-  assert.ok(html.includes('Made 2026-12-20 09:05'));
   assert.match(html, /<b id="confirmed">0<\/b> of 8 specs confirmed/);
   assert.match(html, /<p class="box open">The PDF leaves out the company logo/);
-  assert.equal(html.split('<section id="architecture"')[0].match(/<button data-key=/g).length, 7);
+  assert.equal(html.split('<section id="architecture"')[0].match(/<button class="confirm"/g).length, 7);
 });
 
 test('an unknown command and an unknown option exit with 1', async (t) => {
@@ -447,8 +464,8 @@ test('the dashboard of a new project says that there are no specs yet', async (t
   const dir = sandbox(t);
   await cli(dir, 'init');
   const html = render(load(dir));
-  assert.ok(html.includes('No specs yet. Start a new chat and ask your agent for a feature. Then open the dashboard again.'));
-  assert.doesNotMatch(html, /id="confirmed"|<article|data-key=/);
+  assert.ok(html.includes('No specs yet. Start a new chat and vibe code as usual. Your agent writes the specs, and they show up here.'));
+  assert.doesNotMatch(html, /id="confirmed"|<article id=|<button class="confirm"/);
 });
 
 const BUILT = '2026-12-01 Fable 5.2 (high)';
@@ -566,7 +583,7 @@ test('init adds its lines to the end of an agent file and leaves the other bytes
   assert.equal(r.code, 0);
   const after = fs.readFileSync(path.join(dir, 'AGENTS.md'));
   assert.ok(after.subarray(0, ansi.length).equals(ansi));
-  assert.ok(after.toString('latin1').endsWith('\n## SimpleSDD\nBefore answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.\n'));
+  assert.ok(after.toString('latin1').endsWith('\n## SimpleSDD\nBefore answering a project request, read `simplesdd/WORKFLOW.md` and follow it.\n'));
   assert.match(r.out, /! not changed, it is not UTF-8 text\. Add the two lines by hand: CLAUDE\.md/);
   assert.ok(fs.readFileSync(path.join(dir, 'CLAUDE.md')).equals(Buffer.from('\ufeff# Rules\r\n', 'utf16le')));
 });
@@ -674,7 +691,7 @@ test('Pet Store shows the spec group, its two spec items, a spec item that stand
   assert.equal(html.split('</article><ul class="tree" id="kids-0">')[1].split('</ul></li>')[0].match(/<article /g).length, 2);
   // Every spec has one checkmark. It carries no words, only a place for who confirmed.
   for (const [i, card] of cards.entries()) {
-    const button = card.match(/<button data-key=[\s\S]*?<\/button>/g);
+    const button = card.match(/<button class="confirm"[\s\S]*?<\/button>/g);
     assert.equal(button.length, 1);
     assert.match(button[0], new RegExp(`aria-label="Confirm ${data.features[i].title}" aria-pressed="false"`));
     assert.equal(button[0].replace(/<svg[\s\S]*?<\/svg>/, '').replace(/<[^>]+>/g, '').trim(), '');
@@ -726,23 +743,28 @@ test('the dashboard command names the examples of this package', async (t) => {
 
 test('confirmation follows the content of one spec, not its parent, its parts or its code path', () => {
   const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
-  const keys = (project = 'one') => [...render(data, { project }).matchAll(/data-key="([a-f0-9]+)"/g)].map(m => m[1]);
-  const original = keys();
+  const original = checks(data);
   assert.equal(new Set(original).size, 7);
-  assert.notDeepEqual(keys('two'), original);
+  // The name of the project folder does not count: another person has it in another place.
+  data.name = 'elsewhere';
+  assert.deepEqual(checks(data), original);
   // The page shows no Details for a spec group, so they do not count.
   data.features[0].details.push('- A line nobody sees.');
-  assert.deepEqual(keys(), original);
+  assert.deepEqual(checks(data), original);
   data.features[0].summary = ['Shoppers can buy food.'];
-  const groupChanged = keys();
+  const groupChanged = checks(data);
   assert.notEqual(groupChanged[0], original[0]);
   assert.deepEqual(groupChanged.slice(1), original.slice(1));
   data.features[1].details.push('- Show prices.');
   data.features[2].code = 'src/other/';
-  const partChanged = keys();
+  const partChanged = checks(data);
   assert.notEqual(partChanged[1], original[1]);
   assert.equal(partChanged[0], groupChanged[0]);
   assert.deepEqual(partChanged.slice(2), original.slice(2));
+  // Empty lines and spaces at the end of a line are no words. Neither is the line that a click writes.
+  data.features[3].details = ['', ...data.features[3].details.map((line) => `${line}  `)];
+  data.features[3].confirmed = '2026-12-27';
+  assert.equal(checks(data)[3], partChanged[3]);
 });
 
 test('the setup guide shows exactly what init and version print in a new repo', async (t) => {
@@ -763,17 +785,17 @@ test('a spec with a missing summary or an open question cannot be confirmed, and
   data.features[2].question = 'Keep this limit?';
   data.features[2].questions = [data.features[2].question];
   const cards = render(data).match(/<article .*?<\/article>/gs);
-  for (const card of [cards[0], cards[2]]) assert.doesNotMatch(card, /<button data-key=/);
-  assert.match(cards[1], /<button data-key=/);
+  for (const card of [cards[0], cards[2]]) assert.doesNotMatch(card, /<button class="confirm"/);
+  assert.match(cards[1], /<button class="confirm"/);
   assert.match(cards[0], /Spec incomplete/);
   assert.match(cards[2], /Keep this limit\?/);
-  assert.match(cards[3], /<button data-key=/);
+  assert.match(cards[3], /<button class="confirm"/);
 });
 
 test('the card shows what the agent chose above the fold, and the confirmation holds for it', () => {
   const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
-  const cards = () => render(data, { project: 'one' }).match(/<article .*?<\/article>/gs);
-  const revision = (i) => cards()[i].match(/data-revision="([a-f0-9]+)"/)[1];
+  const cards = () => render(data).match(/<article .*?<\/article>/gs);
+  const revision = (i) => checks(data)[i];
   // The list stands under the summary, before the reader opens the spec item.
   const [card, body] = cards()[2].split('<div class="body">');
   assert.match(card, /<div class="chosen"><b>Chosen by the agent<\/b><ul><li>A shopper can reserve one bag at a time\.<\/li>/);
@@ -790,7 +812,7 @@ test('the card shows what the agent chose above the fold, and the confirmation h
   assert.equal(revision(2), none);
   // A list of choices is enough to confirm a spec item.
   Object.assign(data.features[2], { chosen: ['- One bag.'], details: [] });
-  assert.match(cards()[2], /<button data-key=/);
+  assert.match(cards()[2], /<button class="confirm"/);
   // A spec group shows only its summary: the list changes nothing there. An architecture topic shows the list like a spec item.
   const [group, topic] = [revision(0), revision(4)];
   for (const item of [data.features[0], data.architecture[0]]) item.chosen = ['- One backup a day.'];
@@ -803,21 +825,11 @@ test('the card shows what the agent chose above the fold, and the confirmation h
 test('numbered steps keep their numbers in the dashboard', () => {
   const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   data.architecture[0].details = ['1. A shopper pays.', '  - By card only.', '2. The store packs.', '', '- One van.', '3. The van leaves.'];
-  const html = render(data, { project: 'one' });
+  const html = render(data);
   assert.ok(html.includes('<ol start="1"><li>A shopper pays.</li><li class="sub">By card only.</li><li>The store packs.</li></ol><ul><li>One van.</li></ul><ol start="3"><li>The van leaves.</li></ol>'));
   // Steps under a point have no list of their own. They write their numbers.
   data.architecture[0].details = ['- In two steps:', '  1. A shopper pays.', '  2. The store packs.', '- After step 2 the van leaves.'];
-  assert.ok(render(data, { project: 'one' }).includes('<li>In two steps:</li><li class="sub step">1. A shopper pays.</li><li class="sub step">2. The store packs.</li><li>After step 2 the van leaves.</li>'));
-});
-
-test('a revision holds the text of a spec, not its group, and an empty list of choices adds nothing', () => {
-  const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
-  Object.assign(data.features[1], { title: 'T', parent: 'P', summary: ['S.'], details: ['- D.'], chosen: [] });
-  const text = createHash('sha256').update(JSON.stringify(['one', 'T', 'S.', ['- D.']])).digest('hex');
-  assert.ok(render(data, { project: 'one' }).includes(`data-revision="${text}"`));
-  // A spec that stood alone and joins a group keeps its confirmation.
-  delete data.features[1].parent;
-  assert.ok(render(data, { project: 'one' }).includes(`data-revision="${text}"`));
+  assert.ok(render(data).includes('<li>In two steps:</li><li class="sub step">1. A shopper pays.</li><li class="sub step">2. The store packs.</li><li>After step 2 the van leaves.</li>'));
 });
 
 test('dashboard escapes the area and the title in every place it shows them', () => {
@@ -840,7 +852,7 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   assert.match(html, /<a href="#visuals">1 visual<\/a> confirms 2 of these specs with one click<\/p>/);
   // The line stands there only when a visual saves clicks.
   assert.doesNotMatch(render({ ...data, visuals: [{ ...data.visuals[0], explains: data.visuals[0].explains.slice(1) }] }), /id="quicker"/);
-  // Review technical topics separately. The constitution stays read-only.
+  // Review technical topics separately.
   const [body, rules] = html.split('<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">');
   const [specs, others] = body.split('<section id="architecture" role="tabpanel" aria-labelledby="tab-architecture" hidden="until-found">');
   const [architecture, visuals] = others.split('<section id="visuals" role="tabpanel" aria-labelledby="tab-visuals" hidden="until-found">');
@@ -850,33 +862,30 @@ test('the dashboard separates specs, architecture and user-owned rules', () => {
   assert.match(architecture.split('<div class="body">')[0], /<b>Chosen by the agent<\/b><ul><li>The nightly copy stays on the same server\./);
   assert.match(architecture, /ARCHITECTURE\.md/);
   assert.doesNotMatch(architecture, /Built by|No E2E/);
-  // The buttons of the rules are the only way that the tab shows.
-  assert.doesNotMatch(rules, /simplesdd-constitution|npx @simplesdd\/cli constitution|Remember/);
   assert.match(specs, /<section id="specs" role="tabpanel" aria-labelledby="tab-specs">/);
   assert.equal(specs.match(/<article /g).length, 4);
   assert.doesNotMatch(rules, /<article /);
-  assert.equal(rules.match(/<li>/g).length, data.rules.length);
-  assert.match(rules, /<li><b>1<\/b><span><strong>Stock\.<\/strong> Never sell more bags than the store has in stock\.<\/span><div class="tools">/);
+  assert.equal(rules.match(/<li /g).length, data.rules.length);
+  assert.match(rules, /<li data-n="1" data-words="Stock\. Never sell more bags than the store has in stock\."><b>1<\/b><span><strong>Stock\.<\/strong> Never sell more bags than the store has in stock\.<\/span><div class="tools">/);
   // The tab names its file. Each rule has a button to edit and one to remove it, and the last button adds a rule.
   assert.match(rules, /<\/svg>simplesdd\/CONSTITUTION\.md<\/p>/);
-  const says = [...rules.matchAll(/data-say="([^"]*)"/g)].map((m) => m[1]);
-  assert.equal(says.length, 2 * data.rules.length + 1);
-  assert.deepEqual([says[0], says[1], says.at(-1)], ['Change rule 1 of the constitution to: Stock. Never sell more bags than the store has in stock.', 'Remove rule 1 from the constitution: Stock. Never sell more bags than the store has in stock.', 'Add a rule to the constitution: ']);
+  assert.deepEqual([...rules.matchAll(/data-rule="([^"]*)"/g)].map((m) => m[1]), [...data.rules.flatMap(() => ['edit', 'remove']), 'add']);
   // An empty constitution still shows how to add the first rule, and the text of a rule stays text.
   assert.match(render({ ...data, rules: [] }), /<b>No rules yet\.<\/b>[\s\S]*\+ Add a rule<\/button>/);
-  assert.match(render({ ...data, rules: [{ n: 1, title: null, text: '', words: 'Say "<b>" & `x`.' }] }), /data-say="Remove rule 1 from the constitution: Say &quot;&lt;b&gt;&quot; &amp; `x`\."/);
-  assert.match(html, /<p id="note"><\/p>/);
+  assert.match(render({ ...data, rules: [{ n: 1, title: null, text: '', words: 'Say "<b>" & `x`.' }] }), /data-words="Say &quot;&lt;b&gt;&quot; &amp; `x`\."/);
+  assert.match(html, /<p id="note" role="status"><\/p>/);
   assert.doesNotMatch(html, /Decision history|<footer|Click a title/);
   for (const d of data.decisions) assert.equal(html.includes(d.title), false, d.title);
 });
 
-test('the title of the dashboard is the name of the project, escaped, and a small line above it has the time', () => {
+test('the title of the dashboard is the name of the project, escaped, and a small line above it says what the page is', () => {
   const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   data.name = '"><img src=x>';
-  const html = render(data, { now: new Date(2026, 11, 20, 9, 5) });
+  const html = render(data);
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /<title>&quot;&gt;&lt;img src=x&gt; · SimpleSDD<\/title>/);
-  assert.match(html, />Made 2026-12-20 09:05<\/span><\/header>\n<h1>&quot;&gt;&lt;img src=x&gt;<\/h1>/);
+  assert.match(html, /<span>Copy<\/span><\/header>\n<h1>&quot;&gt;&lt;img src=x&gt;<\/h1>/);
+  assert.match(render(data, { token: 'key' }), /<span>Updates by itself<\/span><\/header>/);
 });
 
 // A project with one spec in the current format. `cells` are the cells `Built by` and `E2E`.
@@ -970,15 +979,15 @@ test('a visual shows its table, its chain and its pictures, and escapes them', (
   data.features[1].questions = ['which color?'];
   const waiting = render(data).match(/<article id="v-1".*?<\/article>/s)[0];
   assert.match(waiting, /<aside><p>Spec item A · Which color\?<\/p><\/aside>/);
-  assert.doesNotMatch(waiting, /data-key=/);
+  assert.doesNotMatch(waiting, /<button class="confirm"/);
 });
 
 test('a title after "see" links to its card, in any language, and no confirmation changes', () => {
   const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
-  const keys = (html) => [...html.matchAll(/ data-revision="([^"]+)" data-snapshot="([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  const keys = (html) => [...html.matchAll(/ data-check="([^"]+)" data-text="([^"]+)"/g)].map((m) => [m[1], m[2]]);
   const [group, item, other] = data.features;
   [group.title, item.title, other.title] = ['Orders', 'Closing "time"', 'Closing "time" at night'];
-  const card = (index) => render(data).match(new RegExp(`<article id="s-${index}".*?</article>`, 's'))[0].replace(/ data-snapshot="[^"]*"/, '');
+  const card = (index) => render(data).match(new RegExp(`<article id="s-${index}".*?</article>`, 's'))[0].replace(/ data-text="[^"]*"/, '');
   const link = (index, name) => `<a class="see" href="#s-${index}" title="${data.features[index].summary.join(' ').trim()}">${name}</a>`;
   // Each language has its own word, and quotes may stand around the title.
   item.details = ['- Until closing (žr. Orders).', '- Žr. Closing "time" at night, Orders.', '- Orders (see “Orders”), see Order.', '- `žr. Orders` and <b>.'];
@@ -1012,9 +1021,9 @@ test('check names a "(see Title)" that leads nowhere', async (t) => {
   assert.match(await check('(see Architecture topic, Spec item B), (see “Spec item C”), (see the bank), (see README.md), (see `Old`)'), /no problems/);
 });
 
-test('the confirmation of a visual follows what it shows, its pictures and the specs it explains', () => {
+test('the confirmation of a visual follows what it shows and its pictures', () => {
   const data = load(path.join(repo, 'examples', 'sample'));
-  const key = () => render(data, { project: 'one' }).match(/id="v-0" data-revision="([a-f0-9]+)"/)[1];
+  const key = () => cardsOf(data).find((card) => card.card === 'v-0').check;
   const original = key();
   // The text of a spec has its own confirmation, and a new title changes nothing.
   data.features[3].details = ['- Another detail.'];
@@ -1025,8 +1034,9 @@ test('the confirmation of a visual follows what it shows, its pictures and the s
   assert.notEqual(key(), original);
   data.visuals[0].pictures['step-2.svg'].data = picture;
   assert.equal(key(), original);
+  // Each spec that it explains has its own confirmation.
   data.visuals[0].explains.pop();
-  assert.notEqual(key(), original);
+  assert.equal(key(), original);
 });
 
 test('update adds and renews the guide for visuals and leaves the visuals alone', async (t) => {
@@ -1055,10 +1065,65 @@ test('update adds and renews the guide for visuals and leaves the visuals alone'
 
 test('a folder has one dashboard, however its path is typed', { skip: process.platform !== 'win32' }, async (t) => {
   const dir = sandbox(t);
+  assert.equal(projectId(dir.toLowerCase()), projectId(dir));
+});
+
+// The command starts the real program, and the test stops it.
+test('dashboard starts one program for a project, gives the terminal back and says where the page is', async (t) => {
+  const dir = sandbox(t);
   await cli(dir, 'init');
-  const key = async (folder) => {
-    await cli(folder, 'dashboard', '--no-open', '--out', 'page.html');
-    return fs.readFileSync(path.join(dir, 'page.html'), 'utf8').match(/data-project="([^"]+)"/)[1];
-  };
-  assert.equal(await key(dir.toLowerCase()), await key(dir));
+  const bin = path.join(repo, 'bin', 'simplesdd.mjs');
+  // Without the names of sandboxes, so the test also runs inside one.
+  const env = { ...process.env };
+  for (const name of ['CODEX_SANDBOX_NETWORK_DISABLED', 'SANDBOX_RUNTIME', 'CURSOR_SANDBOX']) delete env[name];
+  const start = (more = {}) => spawnSync(process.execPath, [bin, 'dashboard', '--no-open'], { cwd: path.join(dir, 'simplesdd', 'specs'), encoding: 'utf8', timeout: 20_000, env: { ...env, ...more } });
+  const first = start();
+  assert.equal(first.status, 0, first.stderr);
+  const [address] = first.stdout.match(/http:\/\/127\.0\.0\.1:\d+/);
+  const { token, version } = await (await fetch(`${address}/alive`)).json();
+  t.after(() => fetch(`${address}/stop`, { method: 'POST', headers: { 'x-simplesdd': token } }).catch(() => {}));
+  assert.equal(version, VERSION);
+  assert.match(first.stdout, /You can close this terminal\./);
+  // The second time the same program answers.
+  assert.equal(start().stdout, first.stdout);
+  assert.match(await (await fetch(address)).text(), /No specs yet\./);
+  // It keeps nothing outside the project.
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['AGENTS.md', 'simplesdd']);
+  await fetch(`${address}/stop`, { method: 'POST', headers: { 'x-simplesdd': token } });
+  const blocked = start({ CODEX_SANDBOX_NETWORK_DISABLED: '1' });
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /Run this in your own terminal, in the project folder: npx @simplesdd\/cli dashboard/);
+});
+
+test('check names a line “Confirmed:” that the dashboard did not write for these words', async (t) => {
+  const dir = sandbox(t);
+  fs.cpSync(path.join(repo, 'examples', 'pet-store'), dir, { recursive: true });
+  assert.match((await cli(dir, 'check')).out, /no problems/);
+  const spec = path.join(dir, 'simplesdd', 'specs', 'shopping.md');
+  const text = fs.readFileSync(spec, 'utf8');
+  write(spec, text.replace('within 30 days', 'within 60 days'));
+  assert.match((await cli(dir, 'check')).out, /"Return" has a line `Confirmed:`, but its words changed after that\. Delete this line/);
+  write(spec, text.replace('> People see the full price', 'Confirmed: 2026-12-27\n\n> People see the full price'));
+  assert.match((await cli(dir, 'check')).out, /"Pay" has a line `Confirmed:`, but the user did not confirm it in the dashboard/);
+  // The same for a topic of the architecture.
+  write(spec, text);
+  const topics = path.join(dir, 'simplesdd', 'ARCHITECTURE.md');
+  write(topics, fs.readFileSync(topics, 'utf8').replace('on the Free plan', 'on the Standard plan'));
+  assert.match((await cli(dir, 'check')).out, /1 warning[^]*ARCHITECTURE\.md[^]*has a line `Confirmed:`, but its words changed after that/);
+});
+
+test('files of an older version: the dashboard names the update, and the update says what does not move over', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const out = () => cli(dir, 'dashboard', '--no-open', '--out', 'page.html');
+  assert.doesNotMatch((await out()).out, /update/);
+  const file = path.join(dir, 'simplesdd', 'WORKFLOW.md');
+  const text = fs.readFileSync(file, 'utf8');
+  write(file, text.replace(/^Version \S+/m, 'Version 0.1.4'));
+  assert.match((await out()).out, /The files in simplesdd\/ are from version 0\.1\.4\. To update them: npx @simplesdd\/cli@latest update/);
+  assert.match((await cli(dir, 'update')).out, /Version 0\.1 kept your confirmations only in your browser\. Open the dashboard and click Confirm once more/);
+  assert.doesNotMatch((await cli(dir, 'update')).out, /confirmations/);
+  // An older command does not send people with newer files to an update.
+  write(file, text.replace(/^Version \S+/m, 'Version 99.0.0'));
+  assert.doesNotMatch((await out()).out, /update/);
 });

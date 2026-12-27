@@ -3,6 +3,8 @@
 ## Where the app runs
 <!-- id: where-the-app-runs -->
 
+Confirmed: 2026-12-23
+
 > The app runs on Azure Static Web Apps, on the Free plan. When Azure has a problem, nobody can shop.
 
 ### Details
@@ -11,6 +13,8 @@
 
 ## Tech stack
 <!-- id: tech-stack -->
+
+Confirmed: 2026-12-23
 
 > The app uses React and TypeScript for the pages, Azure Functions for the server and Azure Cosmos DB for the data. All of it is free today.
 
@@ -22,16 +26,21 @@
 ## What is saved
 <!-- id: what-is-saved -->
 
+Confirmed: 2026-12-23
+
 > Orders, names, addresses and email addresses are saved in Azure Cosmos DB, on the free tier. Only the owner can log in and see them. If something breaks, the owner can bring back the data from any moment of the last 7 days.
 
 ### Details
 - The owner logs in with GitHub. Everybody else shops without an account.
+- Products, reviews and gift cards are saved there too. Each photo is made smaller first.
 - The free tier holds 25 GB. The limit was looked up in December 2026.
 - The data is in the Netherlands.
 - Azure makes the copy by itself.
 
 ## Other companies
 <!-- id: other-companies -->
+
+Confirmed: 2026-12-23
 
 > Stripe takes the card payments and keeps a small part of each one. Resend sends the emails, on its free plan. Microsoft keeps the saved data on Azure (see What is saved).
 

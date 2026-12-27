@@ -1,6 +1,5 @@
 # Constitution
 
-You choose the rules that future changes must respect. Your agent asks before making an exception.
-Type `simplesdd-constitution` in chat to review the rules or add your first one.
+The rules that your agent must follow in the whole app. Change them here or in the dashboard.
 
 ## Rules

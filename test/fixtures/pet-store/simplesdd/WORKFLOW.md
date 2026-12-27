@@ -1,22 +1,26 @@
 # SimpleSDD workflow
 
-Version 0.1.4 · https://simplesdd.dev
+Version 0.2.0 · https://simplesdd.dev
 
 You maintain the specs as the user builds and tries the product. The user controls the project by reading what you write here and never opens the code. All paths below are inside `simplesdd/`.
 
 ## As the user works
 
-**Check the request.** For `simplesdd-constitution` or a request to change project rules, follow “Project rules” below. For a question or review, leave the code and the rules alone. If the user asks for a fact that they cannot see in the product and no topic holds, like what is lost when the computer breaks, add it to `ARCHITECTURE.md` and say so.
+**Check the request.** For a question or review, leave the code and the project rules alone. If the user asks for a fact that they cannot see in the product and no topic holds, like what is lost when the computer breaks, add it to `ARCHITECTURE.md` and say so.
+
+**An app that was there before SimpleSDD.** When `specs/INDEX.md` has no rows and the project already has an app, do the user's task first. Then write down by yourself, without asking, what is there: the specs of the whole app, its architecture and at most five project rules that it clearly keeps today. Before you write a rule, look for a case in the code that breaks it, also an error that you found: then leave the rule out and offer the fix. In a big project start with what people use most, say what is left and go on with it in the next tasks. Say in your reply how many specs and topics you wrote, with no list of them. Show the text of the rules, and say that the user can change them in the dashboard.
 
 **Stay in scope.** Make the smallest change that does the job. A typo fix or refactor changes no spec text: update only the index and the code paths in the architecture. Keep keys, passwords and other secrets out of the repo.
 
 1. **Find the feature.** Read `CONSTITUTION.md` and `specs/INDEX.md`. Open the relevant specs, their parents, related topics in `ARCHITECTURE.md` and the visuals that explain them. Search `decisions/INDEX.md` before you propose, rebuild or delete something.
 2. **Update the same spec.** When the user describes a new behaviour, changes their mind or says the spec text is wrong, write it into the spec before coding. Change only the lines that are no longer true: a confirmation holds for the exact text. In an existing project, cover the behaviour you touch.
 3. **Implement and test.** Run the relevant tests. If the user only asked for a plan or spec, leave the code alone.
-4. **Check the result.** Compare the changes with the request, the project rules and the full specs. Fix mismatches. Add what you decided while coding to “Chosen by the agent”. Update the architecture, the visuals, code paths and test links. After a new name or value, search all of `simplesdd/` for the old one. If a part is not built yet, waits for a step by the user or breaks a project rule today, say so in its summary until that changes.
+4. **Check the result.** Compare the changes with the request, the project rules and the full specs. Fix mismatches. Add what you decided while coding to “Chosen by the agent”. Update the architecture, the visuals, code paths and test links. After a new name or value, search all of `simplesdd/` for the old one, but leave `CONFIRMED.md` as it is. If a part is not built yet, waits for a step by the user or breaks a project rule today, say so in its summary until that changes.
 5. **Reply in chat.** Say what changed and what the user can try. Mention open questions, also older ones that still matter, failed tests and checks you could not run. For each open question, write under “Chosen by the agent” of the spec or topic what you assumed until the user answers. End with a list, one line for each kind: the specs, architecture topics and visuals you added, changed or removed, with a few words on each. If none, say so.
 
-**Keep going.** The user can confirm specs, architecture topics and visuals in the browser whenever they want. Update them even after confirmation. Never wait for these confirmations, write them into Markdown or ask the user to clear one. **Open the dashboard on request.** When the user asks for the dashboard or wants to confirm something, run `npx @simplesdd/cli dashboard`. If it does not run, say so and link the files to read.
+**Keep going.** The user can confirm specs, architecture topics and visuals in the dashboard whenever they want. Update them even after confirmation, and never wait for one. **Open the dashboard on request.** When the user asks for the dashboard or wants to confirm something, run `npx @simplesdd/cli dashboard`. If it does not start, give the user this command for their own terminal.
+
+**A confirmation belongs to the user.** Only the dashboard writes it: the line `Confirmed: 2026-12-27` above a summary or above what a visual shows, and the confirmed words in `CONFIRMED.md`. Never write this line yourself. When you change the title, the summary, the choices, the Details or the visual under it, delete the line. When you only move the text, move the line too. Never edit or delete `CONFIRMED.md`, and take no fact from it: it holds older words.
 
 **Write the whole plan here.** With only the specs, the architecture and the visuals someone must be able to build the product again. So a format, a calculation, a limit or a step that the builder needs stands in the Details of its spec or topic, where the user can confirm it. Write it on no page of its own, also not on one “for the agent”. Rules on how to write code belong in the project's agent file. A text that people outside read, like an agreement with another company, is part of the product: its spec says what it promises and names the file. If an older page holds such facts, ask once whether to move them here.
 
@@ -24,21 +28,15 @@ You maintain the specs as the user builds and tries the product. The user contro
 
 ## Project rules
 
-**The user owns `CONSTITUTION.md`.** Never edit it during routine work. Only the user can choose the exact words to add, change or remove.
+**The user owns `CONSTITUTION.md`.** The user changes it in the dashboard or in the file. After the first rules, never add, change or remove one on your own.
 
 **What belongs here?** Promises that hold in the whole product, whatever you build next: what never happens with people's data, who has the last word, what never changes once it is saved, paid or used by another system, what must work when something fails, what needs the user's yes first. A rule names no screen, button, tool or file. What concerns one feature belongs in its spec. Rules on how to write code belong in the project's agent file.
 
-**Review or change the rules in chat.**
-
-1. Read the current rules, project instructions and relevant specs, architecture and decisions. What the product refuses on purpose often shows a promise.
-2. Show at most five numbered proposals in the user's language and in everyday words, the most important first. Say if there are more. Mark each as Add, Edit or Remove. Give the exact text and, in a few words, what could go wrong without it. For Edit and Remove, show the old text too. Say what in the product breaks the rule today and which rules overlap. Do the same when the user changes the words.
-3. Ask which numbers to apply, revise or skip. Wait for explicit consent to the exact text. On cancellation or an unclear answer, write nothing.
-4. Recheck the file. If the file or wording changed, show the new proposal and wait again. Apply only the selected changes under `## Rules` in the form `1. **Title.** Text.` Preserve all other text, including older `## Details`.
-5. Report what changed. If the product breaks a new rule today, say so in the summary of the spec or topic that already covers it. Write no new spec for this. Offer the fix once no rule text waits for a yes.
+**When the user asks for a rule in chat.** Show the exact text in everyday words, what could go wrong without it and what in the product breaks it today. For a change, show the old text too. Write it only after a yes to these words, under `## Rules` in the form `1. **Title.** Text.` Preserve all other text, including older `## Details`. If the product breaks a new rule today, say so in the summary of the spec or topic that already covers it, and offer the fix.
 
 ## Architecture
 
-**Answer what the user cannot see in the product.** Maintain `ARCHITECTURE.md` as you work, also when only the technology changes. Give each question its own topic. In a small project three topics may hold all the answers. “None” is an answer too. In an existing project, start with the part you touch.
+**Answer what the user cannot see in the product.** Maintain `ARCHITECTURE.md` as you work, also when only the technology changes. Give each question its own topic. In a small project three topics may hold all the answers. “None” is an answer too.
 
 - Where does it run, how does a change reach people, and what is missing before everyone can use it?
 - What is it built with: languages, frameworks, database?
@@ -49,7 +47,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 - When one of its programs or outside services is down, what still works and what does not? Go through them one by one, also programs that share a server: each can stop alone.
 - What was set up by hand outside the project? What must never be deleted, or changed because another system relies on it?
 
-**The same format as a spec.** Each topic is a `##` block under `# Architecture`, with no parent and no index row. Each answer stands in a summary: what it means for the user, with the numbers, also what is missing or can destroy data, like “There is no backup” or “Nothing costs money today”. Names of files and settings stand in Details only. Keep Details to what the user may ask next, what the builder needs and which setup files hold the exact values. If data goes through several places, show that once as a chain in a code block under `### Details`, like `shopper → shop → payment company`. The dashboard draws it. A table or a picture is a visual.
+**The same format as a spec.** Each topic is a `##` block under `# Architecture`, with no parent and no index row, and its summary has the same limit. Each answer stands in a summary: what it means for the user, with the numbers, also what is missing or can destroy data, like “There is no backup” or “Nothing costs money today”. Names of files and settings stand in Details only. Keep Details to what the user may ask next, what the builder needs and which setup files hold the exact values. If data goes through several places, show that once as a chain in a code block under `### Details`, like `shopper → shop → payment company`. The dashboard draws it. A table or a picture is a visual.
 
 **Use evidence.** Check code, dependencies and deployment files, and point to them for exact versions and settings. A price or a thing set up by hand stands in no file: write the month you looked it up, or ask. A setup file does not prove that something runs: say in the same sentence that you could not check it. Leave out guesses.
 
@@ -110,7 +108,7 @@ Parent: Shopping for pet food
 
 ## Visuals
 
-**Offer a visual when it is easier to check than the text.** One table, picture or animation can explain several specs: who can do what, the path of an order, how a number is worked out. The user then confirms all of them with one click. Ask in one sentence, after the open questions, and name only specs whose whole summary it shows: “A table of who can do what would let you confirm Orders and Refunds at once. Shall I make it?” Offer it when it confirms at least two specs or when the user finds a text hard to follow, and offer the same one once. Make it after a yes, or when the user asks for something to look at. Then open the dashboard for the user.
+**Offer a visual when it is easier to check than the text.** One table, picture or animation can explain several specs: who can do what, the path of an order, how a number is worked out. The user then confirms all of them with one click. Read their summaries sentence by sentence first, and name only specs whose whole summary it shows. Ask in one sentence, after the open questions: “A table of who can do what would let you confirm Orders and Refunds at once. Shall I make it?” Offer it when it confirms at least two specs or when the user finds a text hard to follow, and offer the same one once. Make it after a yes, or when the user asks for something to look at. Then open the dashboard for the user.
 
 **Keep it true.** Read `visuals/README.md` before you make or change a visual. When you change a spec that a visual explains, correct the visual in the same task, without asking.
 

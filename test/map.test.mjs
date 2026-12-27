@@ -52,15 +52,21 @@ test('the map escapes titles, marks a spec that cannot be confirmed yet and need
 
 // The parts of a page, as far as map() uses them. at: left, top, right, bottom.
 const node = (id, extra, at = [0, 0, 20, 20]) => ({
-  id, style: {}, children: [], classList: { toggle(name, on) { this[name] = on; }, remove(...names) { for (const name of names) this[name] = false; }, contains(name) { return !!this[name]; } },
+  id, style: {}, children: [], classList: { toggle(name, on) { this[name] = on; }, add(name) { this[name] = true; }, remove(...names) { for (const name of names) this[name] = false; }, contains(name) { return !!this[name]; } },
   addEventListener() {}, setAttribute(name, value) { this['@' + name] = value; }, focus() {}, scrollIntoView() {}, matches: () => false,
   getBoundingClientRect: () => ({ x: at[0], y: at[1], left: at[0], top: at[1], right: at[2], bottom: at[3], width: at[2] - at[0], height: at[3] - at[1] }), append(el) { this.children.push(el); }, prepend(el) { this.children.unshift(el); el.parentElement = this; },
   get lastElementChild() { return this.children.pop(); }, ...extra,
 });
-const run = (parts, storage = new Map()) => runInNewContext(`(${map})()`, {
+// The frame, the sheet in it with its lines, the layer of the arrow and the three zoom buttons.
+const board = (dots, extra = {}, at) => [
+  node('map', { querySelectorAll: () => dots, clientWidth: 1000, clientHeight: 756, setPointerCapture() {}, on: {}, addEventListener(name, fn) { (this.on[name] ??= []).push(fn); }, ...extra }, at),
+  node('world', { firstElementChild: node(), offsetWidth: 800, offsetHeight: 500, querySelectorAll: () => [], style: { setProperty() {} } }),
+  node('tip'), node('zoom', { children: [node(), node(), node()] }),
+];
+const run = (parts, kept, more = {}) => runInNewContext(`(${map})(kept)`, {
+  kept, history: { replaceState: (state, _, hash) => { parts.address = hash; } },
   document: { getElementById: (id) => parts[id] ?? null, querySelectorAll: () => [], createElementNS: () => node(), body: node('', {}, [0, 0, 1000, 800]) },
-  localStorage: { getItem: (key) => storage.get(key), setItem: (key, value) => storage.set(key, value) },
-  ResizeObserver: class { observe() {} }, matchMedia: () => ({}), location: { hash: '' }, scrollX: 0, scrollY: 0, innerWidth: 1000, addEventListener() {},
+  ResizeObserver: class { observe() {} }, matchMedia: () => ({}), location: { hash: '' }, scrollX: 0, scrollY: 0, innerWidth: 1000, devicePixelRatio: 1.25, addEventListener() {}, ...more,
 });
 
 // Two dots with a line between them and one card, as far as map() uses them.
@@ -72,28 +78,24 @@ test('the switch shows the map or the list, and a card opens over the map and go
   const button = () => node('', { attrs: {}, setAttribute(name, value) { this.attrs[name] = String(value); } });
   const [asList, asMap] = [button(), button()];
   const pressed = () => [asList, asMap].map((el) => el.attrs['aria-pressed']);
-  const parts = Object.fromEntries([...dots, peek, node('view', { children: [asList, asMap] }), node('list'), node('map', { hidden: true, querySelectorAll: () => dots, firstElementChild: node() })].map((el) => [el.id, el]));
-  const storage = new Map();
-  const start = () => run(parts, storage);
-  const open = start();
+  const parts = Object.fromEntries([...dots, peek, node('view', { children: [asList, asMap] }), node('list'), ...board(dots, { hidden: true })].map((el) => [el.id, el]));
+  const open = run(parts);
   assert.equal(open(card), false);
   assert.deepEqual(pressed(), ['true', 'false']);
   asMap.onclick();
-  assert.deepEqual([parts.map.hidden, parts.list.hidden, storage.get('simplesdd:view')], [false, true, 'map']);
+  assert.deepEqual([parts.map.hidden, parts.list.hidden, parts.address], [false, true, '#specs-map']);
   assert.deepEqual(pressed(), ['false', 'true']);
   assert.equal(open(card), true);
   assert.deepEqual([peek.open, peek.children[0], dots[1].classList.open, dots[0].classList.near], [true, card, true, true]);
   open();
   assert.deepEqual([peek.open, peek.children.length, card.parentElement], [false, 0, place]);
-  // The browser remembers the view.
-  parts.map.hidden = true;
-  start();
-  assert.equal(parts.map.hidden, false);
   // A second click on the same button changes nothing.
   asMap.onclick();
   assert.equal(parts.map.hidden, false);
   asList.onclick();
-  assert.deepEqual([parts.map.hidden, parts.list.hidden, storage.get('simplesdd:view'), ...pressed()], [true, false, 'list', 'true', 'false']);
+  assert.deepEqual([parts.map.hidden, parts.list.hidden, parts.address, ...pressed()], [true, false, '#specs', 'true', 'false']);
+  // Without the map there is no place to keep.
+  assert.equal(open.at(), null);
 });
 
 test('the card stands beside its dot, on the side where it hides the least', () => {
@@ -102,9 +104,9 @@ test('the card stands beside its dot, on the side where it hides the least', () 
   const dots = Object.entries(places).map(([id, [x, y]]) => node('dot-' + id, { dataset: {}, children: [node('', {}, [x, y, x + 90, y + 20])], firstElementChild: node() }));
   const peek = node('peek', { offsetWidth: 400, offsetHeight: 200, showPopover() {}, hidePopover() {} });
   const view = node('view', { children: [node(), node()] }, [40, 100, 180, 140]);
-  const parts = Object.fromEntries([...dots, peek, view, node('list'), node('map', { querySelectorAll: () => dots, firstElementChild: node() }, [0, 380, 1000, 500])].map((el) => [el.id, el]));
-  const open = run(parts, new Map([['simplesdd:view', 'map']]));
-  const arrow = parts.map.firstElementChild.children[0];
+  const parts = Object.fromEntries([...dots, peek, view, node('list'), ...board(dots, {}, [0, 380, 1000, 500])].map((el) => [el.id, el]));
+  const open = run(parts, {});
+  const arrow = parts.tip.children[0];
   const toList = view.children[0].onclick;
   // Where the card stands, and the arrow on its edge, seen from the map.
   const where = (id) => {
@@ -124,8 +126,8 @@ test('the card stands beside its dot, on the side where it hides the least', () 
   // Near the top there is no room above, so it goes down again. Between two rows it goes to the side.
   const side = (places, tie) => {
     const row = Object.entries(places).map(([id, [x, y]]) => node('dot-' + id, { dataset: tie === id ? { group: 's-0' } : {}, children: [node('', {}, [x, y, x + 90, y + 20])], firstElementChild: node() }));
-    const all = { ...parts, ...Object.fromEntries(row.map((dot) => [dot.id, dot])), map: node('map', { querySelectorAll: () => row, firstElementChild: node() }, [0, 100, 1000, 500]) };
-    run(all, new Map([['simplesdd:view', 'map']]))(node('s-0', { parentElement: node() }));
+    const all = { ...parts, ...Object.fromEntries(row.map((dot) => [dot.id, dot])), ...Object.fromEntries(board(row, {}, [0, 100, 1000, 500]).map((el) => [el.id, el])) };
+    run(all, {})(node('s-0', { parentElement: node() }));
     const [[x, y], left, top] = [places['s-0'], parseFloat(peek.style.left), parseFloat(peek.style.top)];
     return top >= y + 20 ? 'under' : top + 200 <= y ? 'over' : left >= x + 90 ? 'right' : left + 400 <= x ? 'left' : 'on the dot';
   };
@@ -142,4 +144,76 @@ test('the card stands beside its dot, on the side where it hides the least', () 
   toList();
   assert.equal(parts.map.style.marginBottom, '');
   assert.ok(dots.every(({ classList }) => !classList.open));
+});
+
+test('the map fits its frame, zooms around the mouse, moves with a drag and keeps its place', () => {
+  const dots = ['s-0', 's-1'].map((id) => node('dot-' + id, { dataset: {}, firstElementChild: node() }));
+  const page = {};
+  let frame;
+  const start = (kept) => {
+    const parts = Object.fromEntries([...dots, node('peek'), node('view', { children: [node(), node()] }), node('list'), ...board(dots)].map((el) => [el.id, el]));
+    const open = run(parts, kept, { addEventListener: (name, fn) => { page[name] = fn; }, ResizeObserver: class { constructor(fn) { frame ??= fn; } observe() {} } });
+    return { parts, open, sheet: () => parts.world.style.transform, send: (name, event) => parts.map.on[name].forEach((fn) => fn(event)) };
+  };
+  const { parts, open, sheet, send } = start({});
+  frame();
+  // 756 - 56 for the buttons leaves 700: 500 high goes in 1.4 times, but 800 wide only 1.25 times.
+  assert.equal(sheet(), 'translate(0px,37.5px) scale(1.25)');
+  assert.equal(parts.zoom.children[1].textContent, '125%');
+  // One turn of the wheel at the point 400, 300. The same point of the sheet stays there.
+  const under = ({ x, y, size }) => [(400 - x) / size, (300 - y) / size].map((n) => Math.round(n * 1000) / 1000);
+  const before = under(open.at());
+  const wheel = { clientX: 400, clientY: 300, deltaX: 0, deltaY: -120, deltaMode: 0, wheelDeltaY: 120, timeStamp: 1000, preventDefault() { this.held = true; } };
+  send('wheel', wheel);
+  assert.ok(open.at().size > 1.25 && wheel.held);
+  assert.deepEqual(under(open.at()), before);
+  // Two fingers on a touchpad move the map and do not zoom.
+  const { x, y, size } = open.at();
+  send('wheel', { ...wheel, deltaX: 3, deltaY: 7, wheelDeltaY: -21, timeStamp: 2000 });
+  assert.deepEqual([open.at().x, open.at().y, open.at().size], [x - 3, y - 7, size]);
+  // Also when one of its steps looks like a wheel.
+  send('wheel', { ...wheel, deltaY: 40, wheelDeltaY: -120, timeStamp: 2016 });
+  send('wheel', { ...wheel, deltaY: -40, wheelDeltaY: 120, timeStamp: 2032 });
+  assert.deepEqual([open.at().y, open.at().size], [y - 7, size]);
+  // The wheel of a mouse in a browser at 125 %, with 1, 3 and 5 lines for each step.
+  for (const [i, deltaY] of [26.7, 80, 133.3].entries()) {
+    const was = open.at().size;
+    for (const turn of [1, -1]) {
+      send('wheel', { ...wheel, deltaY: deltaY * turn, wheelDeltaY: -96 * turn, timeStamp: 3000 + 1000 * i });
+      assert.equal(open.at().size < was, turn === 1);
+    }
+  }
+  [open.at().x, open.at().y].forEach((value, i) => assert.ok(Math.abs(value - [x - 3, y - 7][i]) < 1e-6));
+  const place = open.at();
+  // A drag moves the map, and its end is no click on the spec under the mouse.
+  const dot = { closest: (selector) => (selector === 'a' ? {} : null) };
+  const click = () => {
+    const event = { target: dot, preventDefault() { this.stopped = true; }, stopPropagation() {} };
+    send('click', event);
+    return Boolean(event.stopped);
+  };
+  send('pointerdown', { pointerId: 1, button: 0, target: dot, clientX: 100, clientY: 100 });
+  page.pointermove({ pointerId: 1, clientX: 102, clientY: 101 });
+  page.pointerup({ pointerId: 1 });
+  assert.equal(click(), false, 'a hand that shakes still clicks');
+  assert.equal(open.at().x, place.x);
+  send('pointerdown', { pointerId: 1, button: 0, target: dot, clientX: 100, clientY: 100 });
+  page.pointermove({ pointerId: 1, clientX: 130, clientY: 90 });
+  page.pointerup({ pointerId: 1 });
+  assert.equal(click(), true);
+  assert.deepEqual([open.at().x, open.at().y], [place.x + 30, place.y - 10]);
+  // The window changes: a map that the reader moved stays, and the button in the middle shows all of it again.
+  const kept = open.at();
+  frame();
+  assert.deepEqual(open.at(), kept);
+  // The page loads again, and the map stands where it was.
+  assert.deepEqual({ ...start({ ...kept }).open.at() }, { ...kept });
+  parts.zoom.children[1].onclick();
+  assert.equal(sheet(), 'translate(0px,37.5px) scale(1.25)');
+  // Keys: + and - zoom, 0 shows the whole map.
+  const key = (name) => send('keydown', { key: name, preventDefault() {} });
+  key('+');
+  assert.ok(open.at().size > 1.25);
+  key('0');
+  assert.equal(open.at().size, 1.25);
 });

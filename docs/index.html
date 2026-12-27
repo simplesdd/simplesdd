@@ -50,12 +50,16 @@ h1 b{font-weight:inherit;white-space:nowrap}
 .pm button,.pm button:hover{color:var(--muted);background:none;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 0 10px}
 .pm button:hover{color:var(--ink)}
 .pm button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
-.command{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 20px}
+.command{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 12px 12px 20px}
 .command+.command{border-top:1px solid var(--line)}
 .command code{padding:0;background:none;font-size:16.5px;font-weight:bold}
 .need{margin:16px 0 0;font-size:15px;color:var(--muted)}
 #chat{scroll-margin-top:120px}
-.command button{min-width:76px;padding-inline:8px}
+.copy,.copy:hover{display:grid;place-items:center;width:36px;height:36px;padding:0;color:var(--muted);background:none}
+.copy:hover{color:var(--accent);background:var(--line)}
+.copy svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.copy path+path,.copy.done path{display:none}
+.copy.done path+path{display:inline;stroke:var(--accent);stroke-width:2.4}
 figure{margin:0}
 /* A full picture starts with the name of the app. --from: which part the small one shows, 0 is the top and 100% the bottom. */
 .shots{display:flex;flex-wrap:wrap;justify-content:center;gap:32px 20px;list-style:none;margin:0;padding:0}
@@ -98,33 +102,40 @@ details li+li{margin-top:6px}
 summary{padding:18px 0;font-weight:620;cursor:pointer}
 summary+*{margin-top:0}
 summary:hover,summary::marker{color:var(--accent)}
-.scroll{overflow:auto}
-table{width:100%;font-size:14px;border-collapse:collapse}
-td,th{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
-.cmp :is(td,th){min-width:145px}
-.cmp :is(td,th):first-child{padding-left:0}
-.cmds{font-size:15.5px}
-.cmds :is(td,th){padding:16px 12px;vertical-align:middle}
-.cmds :is(td,th):first-child{padding-left:0}
-.cmds :is(td,th):last-child{padding-right:0}
-.cmds thead th{padding-top:0;padding-bottom:12px;font-size:14px;font-weight:600;color:var(--muted)}
-.cmds tbody th{font-weight:650}
-.cmds :is(th,td):nth-child(n+3){width:1px;text-align:center;white-space:nowrap}
-.cmds tbody th{width:190px}
-.cmds td div{display:flex;align-items:baseline}
-.cmds td div+div{margin-top:8px}
-.cmds div>span{flex:none;width:66px;font-size:13.5px;color:var(--muted)}
-.cmds code{padding:4px 8px;font-weight:600}
-.cmds q{display:inline-block;padding:4px 12px;border-radius:13px;background:#efece2;color:#29261b;quotes:none;text-wrap:pretty}
-.cmds .yes{color:var(--accent);font-size:19px;font-weight:700}
-.cmds .no{color:var(--muted)}
-.cmds small{display:none}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.two li{padding:20px 24px 22px;border:1px solid var(--line);border-radius:16px}
+.two h3{margin:0 0 12px;font-size:20px;letter-spacing:-.02em}
+.two .command{background:var(--tint);border-radius:12px;padding-left:16px}
+.two p{margin:14px 0 0;color:var(--muted);font-size:16px;text-wrap:pretty}
+.update{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;margin:32px auto 0}
+.update p{margin:0;max-width:44ch;font-size:16px;color:var(--muted);text-wrap:pretty}
+.update strong{color:var(--ink)}
+.update .command{background:var(--tint);border-radius:12px;padding-left:16px}
+.auto{max-width:62ch;margin:32px auto 0;font-size:19px;text-align:center;text-wrap:balance}
+#commands .quiet{text-align:center;text-wrap:balance}
 .author{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 56px}
 .author img{border-radius:50%}
 .author p{margin:0;line-height:1.5}
 .author p+p{font-size:15px;color:var(--muted)}
 .author :is(strong,a){white-space:nowrap}
+.adds{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px;max-width:900px;margin:4px 0 20px}
+.adds h3 span{margin-left:8px;font-weight:400;color:var(--muted)}
+.adds>div{display:flex;flex-direction:column}
+.adds h3{margin:0 0 8px;font-size:16px;color:var(--accent)}
+.sheet{flex:1;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:14.5px;line-height:1.45}
+.sheet p{max-width:none}
+.sheet .file{height:38px;margin:0;padding:0 14px;border-bottom:1px solid var(--line);background:var(--tint);color:var(--ink);font-weight:600}
+.old{padding:14px 14px 2px}
+.old i{display:block;width:82%;height:8px;margin-bottom:10px;border-radius:5px;background:var(--line)}
+.old i:nth-child(2){width:58%}
+.plus{margin:0;padding:3px 14px 3px 30px;position:relative;background:var(--tint);font:13.5px/1.5 ui-monospace,Consolas,monospace}
+.plus:before{content:'+';position:absolute;left:14px;color:var(--accent);font-weight:700}
+.adds dl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;padding:6px 14px}
+.adds :is(dt,dd){margin:0;padding:8px 0}
+.adds dt{padding-right:18px;font:13.5px/21px ui-monospace,Consolas,monospace}
+.adds dd{color:var(--muted)}
+.adds :is(dt,dd):nth-of-type(n+2){border-top:1px solid var(--line)}
+.adds figcaption{grid-column:1/-1;padding:12px 18px;border-radius:14px;background:var(--tint);font-size:16px;text-align:center;text-wrap:balance}
 footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:flex-start}
 footer span{margin-right:auto}
 .quiet,footer{color:var(--muted);font-size:14px}
@@ -184,29 +195,19 @@ h1{font-size:clamp(32px,8.5vw,46px);margin-top:20px}
 .sub{font-size:18px}
 .get{margin-top:24px}
 .pm{padding:0 16px}
-.command{padding:14px 16px;gap:12px}
-.command code{font-size:clamp(13px,3.7vw,16px)}
+.command{padding:10px 6px 10px 14px;gap:2px}
+.command code{font-size:clamp(12.5px,3.8vw,16px)}
+.two .command code{font-size:clamp(11.5px,3.5vw,16px)}
+.copy,.copy:hover{width:40px;height:40px}
 section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
+.two li{padding:16px 14px 18px}.two .command{padding-left:10px}.auto{font-size:18px}
 .shots{gap:24px 16px}.shots li{width:calc((100% - 16px)/2)}
-.cmp{table-layout:fixed;font-size:13px;line-height:1.5}
-.cmp :is(td,th){min-width:0;padding:10px 5px;overflow-wrap:break-word}
-.cmp :is(td,th):first-child{width:23%}
-.cmp :is(td,th):last-child{padding-right:0}
 }
 @media(max-width:780px){
 .flow{max-width:400px;margin:0 auto}
-.cmds,.cmds :is(tbody,tr,th,td){display:block}
-.cmds :is(thead,td:nth-child(n+3)){display:none}
-.cmds tr+tr{margin-top:26px}
-.cmds :is(tbody th,td){width:auto;border:0;padding:0}
-.cmds tbody th{font-size:17px;line-height:24px}
-.cmds small{display:block;font-size:14.5px;font-weight:400;line-height:22px;color:var(--muted)}
-.cmds td div{justify-content:space-between;gap:12px;margin-top:8px;padding:11px 14px;border-radius:11px;background:var(--tint)}
-.cmds td div:has(q){border-radius:16px;background:#efece2}
-.cmds div>span{order:1;width:auto;font-size:13px}
-.cmds div:has(q)>span{color:#6b6553}
-.cmds :is(code,q){padding:0;background:none}
-.cmds code{font-size:clamp(12.5px,3.55vw,15px)}
+.two{grid-template-columns:minmax(0,1fr);gap:16px}
+.adds{grid-template-columns:minmax(0,1fr)}
+.update p{text-align:center;text-wrap:balance}
 .intro li{font-size:17px;line-height:25px}
 .intro li:nth-child(2){grid-row:3;justify-self:start;max-width:44%;padding:46px 0 0;text-align:left}
 .intro li:nth-child(3){max-width:58%;padding:46px 0 0}
@@ -227,9 +228,13 @@ section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
 @media(min-width:781px) and (max-width:839px){
 .sum{font-size:14.5px}
 .intro{--x:calc(60.81% + 171px)}
-.cmds{font-size:14.5px}
 }
-@media(min-width:960px){.cmds tbody th{white-space:nowrap}}
+@media(max-width:520px){
+.adds dl{grid-template-columns:minmax(0,1fr)}
+.adds dt{padding-bottom:0;font-weight:600}
+.adds dd{padding-top:2px}
+.adds dd:nth-of-type(n+2){border-top:0}
+}
 @media(max-width:374px){
 footer{gap:4px 20px}
 footer span{flex-basis:100%}
@@ -266,11 +271,11 @@ header,nav{gap:8px}
 <div class="get">
 <p class="pm" role="tablist" aria-label="Package manager"><button role="tab" id="pm-npm" aria-controls="get" aria-selected="true" data-run="npx">npm</button><button role="tab" id="pm-pnpm" aria-controls="get" aria-selected="false" tabindex="-1" data-run="pnpm dlx">pnpm</button><button role="tab" id="pm-yarn" aria-controls="get" aria-selected="false" tabindex="-1" data-run="yarn dlx">yarn 2+</button><button role="tab" id="pm-bun" aria-controls="get" aria-selected="false" tabindex="-1" data-run="bunx">bun</button></p>
 <div id="get" role="tabpanel" aria-labelledby="pm-npm">
-<div class="command"><code><span class="run">npx</span> @simplesdd/cli init</code><button>Copy</button></div>
-<div class="command"><code><span class="run">npx</span> @simplesdd/cli dashboard</code><button>Copy</button></div>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli init</code><button class="copy" aria-label="Copy" title="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 7.5h9v9h-9zM4.5 12.5h-1v-9h9v1"/><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli dashboard</code><button class="copy" aria-label="Copy" title="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 7.5h9v9h-9zM4.5 12.5h-1v-9h9v1"/><path d="M4 10.5l4 4 8-9"/></svg></button></div>
 </div>
 </div>
-<p class="need">Free and open source</p>
+<p class="need">Free and open source, forever. No paid version.</p>
 </div>
 <section id="idea">
 <h2>Build fast and stay in control</h2>
@@ -278,7 +283,7 @@ header,nav{gap:8px}
 <figure class="flow">
 <ul class="intro">
 <li>You vibe code <br>as usual<svg class="pen" aria-hidden="true"><path d="M66-45C44-47 33-24 46 7M48.2-4.3L46 7 36 1.4"/></svg></li>
-<li>The specs update <br>automatically<svg class="pen" aria-hidden="true"><path class="wide" d="M-24-45C22-48 30 34 5 106M3 95L5 106 14.5 99.5"/><path class="slim" d="M48 40C34-10 100-26 170-43M158.7-45.3L170-43 164.3-33"/></svg></li>
+<li>The specs update <br>automatically<svg class="pen" aria-hidden="true"><path class="wide" d="M-24-45C22-48 30 34 5 106M3 95L5 106 14.5 99.5"/><path class="slim" d="M48 40C42 8 96-2 153-45M141.6-43.6L153-45 148.5-34.4"/></svg></li>
 <li>You can read and <br>confirm specs any time<svg class="pen" aria-hidden="true"><path class="wide" d="M-74 28C-5 30 23-16 16-86C12-124-9-154-45-162M-38-154.2L-45-162-34.9-164.9"/><path class="slim" d="M-66 40C-28 14-36-36-54-78M-56.8-66.9L-54-78-44.3-71.9"/></svg></li>
 </ul>
 <div class="demo" role="img" aria-label="You asked Claude Code: “Add a button”, and then: “Make it bigger”. The page shows a sample button, and its new part is marked. The spec Button in the file /specs/button.md says: “The page has a big button”. The new word “big” is marked the same way. The checkmark on the spec is gray: you have not confirmed it yet.">
@@ -318,105 +323,84 @@ header,nav{gap:8px}
 <h2>Screenshots</h2>
 <p class="app">Your specs say what your app does. You can read and confirm them in the dashboard, a page in your browser.<br>Example project: <b>Pet Store</b></p>
 <ul class="shots">
-<li><a href="shot-specs.png" data-narrow="shot-specs-mobile.png"><img src="shot-specs.png" width="1700" height="1908" loading="lazy" alt="The dashboard of the example “Pet Store”. 5 of 7 specs are confirmed: they have a green checkmark. “Pay” and “Delivery” have a gray one with the word “Confirm”. Under each title stands what the app does, like: people can search for food and toys by name.">Specs</a><p hidden><strong>Each box is a spec.</strong> Green: you confirmed it. Gray: not yet. Confirm it when you want.</p></li>
-<li style="--from:26%"><a href="shot-map.png" data-narrow="shot-map-mobile.png"><img src="shot-map-mobile.png" width="780" height="992" loading="lazy" alt="The same specs as a map. “Shopping” stands in the middle, with lines to its six specs. Five dots are green: they are confirmed. “Pay” and “Delivery” are empty.">Map</a><p hidden><strong>Your specs as a map.</strong> Each dot is a spec. Green: you confirmed it. Empty: not yet.</p></li>
-<li style="--from:89%"><a href="shot-map-spec.png" data-narrow="shot-map-spec-mobile.png"><img src="shot-map-spec-mobile.png" width="780" height="992" loading="lazy" alt="The map with one spec open. “Pay” has a blue frame, and its spec stands under it: people see the price and pay by card, and if the payment fails, nothing is charged. Beside it stands a gray checkmark with the word “Confirm”.">Confirm a spec</a><p hidden><strong>To confirm a spec,</strong> read it and click Confirm. The checkmark turns green.</p></li>
-<li style="--from:88%"><a href="shot-rules.png" data-narrow="shot-rules-mobile.png"><img src="shot-rules.png" width="992" height="1112" loading="lazy" alt="The constitution of the app: three rules, like: never ask people for personal data that the app does not need. It names the file, CONSTITUTION.md. Each rule has a button to edit it and one to remove it, and under the rules stands “Add a rule”.">Constitution</a><p hidden><strong>The constitution is the list of your rules.</strong> You can edit, remove or add one.</p></li>
-<li style="--from:51%"><a href="shot-architecture.png" data-narrow="shot-architecture-mobile.png"><img src="shot-architecture.png" width="992" height="1288" loading="lazy" alt="Architecture topics: where the app runs, the tech stack and what is saved. The first one is confirmed.">Architecture</a><p hidden><strong>See what you cannot see in the app:</strong> where it runs, what it is built with, what is saved.</p></li>
-<li style="--from:100%"><a href="shot-changed.png" data-narrow="shot-changed-mobile.png"><img src="shot-changed.png" width="1320" height="1328" loading="lazy" alt="The map with a spec that changed after the confirmation. “Pay” is yellow, and its spec shows the old and the new words: people now see the full price, with delivery.">Changed spec</a><p hidden><strong>Yellow: it changed after you confirmed it.</strong> Read the old and the new words, then click Reconfirm.</p></li>
+<li><a href="shot-specs.png" data-narrow="shot-specs-mobile.png"><img src="shot-specs.png" width="1700" height="1908" loading="lazy" alt="The dashboard of the example “Pet Store”. 29 of 31 specs are confirmed: they have a green checkmark. “Pay” and “Delivery” have a gray one with the word “Confirm”. Under each title stands what the app does, like: people can search for food and toys by name.">Specs</a><p hidden><strong>Each box is a spec.</strong> Green: you confirmed it. Gray: not yet. Confirm it when you want.</p></li>
+<li style="--from:100%"><a href="shot-map.png" data-narrow="shot-map-mobile.png"><img src="shot-map.png" width="2000" height="1520" loading="lazy" alt="All 31 specs on one map, in five groups: Shopping, Products, Offers, Help and Running the shop. Lines connect the specs that belong together. Green dots are confirmed. “Pay” and “Delivery” are empty. In the corner stand the buttons for zoom.">Map</a><p hidden><strong>Your whole app on one big map.</strong> Drag it and zoom in, like a map on your phone.</p></li>
+<li style="--from:57%"><a href="shot-map-spec.png" data-narrow="shot-map-spec-mobile.png"><img src="shot-map-spec-mobile.png" width="780" height="1280" loading="lazy" alt="The map, zoomed in, with one spec open. “Pay” has a blue frame, and its spec stands beside it: people see the price and pay by card, and if the payment fails, nothing is charged. In it stands a gray checkmark with the word “Confirm”.">Confirm a spec</a><p hidden><strong>To confirm a spec,</strong> read it and click Confirm. The checkmark turns green.</p></li>
+<li style="--from:88%"><a href="shot-changed.png" data-narrow="shot-changed-mobile.png"><img src="shot-changed-mobile.png" width="780" height="1280" loading="lazy" alt="The map with a spec that changed after the confirmation. “Pay” is yellow, and its spec shows the old and the new words: people now see the full price, with delivery.">Changed spec</a><p hidden><strong>Yellow: it changed after you confirmed it.</strong> Read the old and the new words, then click Reconfirm.</p></li>
+<li style="--from:88%"><a href="shot-rules.png" data-narrow="shot-rules-mobile.png"><img src="shot-rules.png" width="992" height="1112" loading="lazy" alt="The constitution of the app: three rules, like: never ask people for personal data that the app does not need. It names the file, CONSTITUTION.md. Each rule has a button to edit it and one to remove it, and under the rules stands “Add a rule”.">Constitution</a><p hidden><strong>The constitution is the list of your rules.</strong> You change them in the dashboard or in the file <code>CONSTITUTION.md</code>.</p></li>
+<li style="--from:51%"><a href="shot-architecture.png" data-narrow="shot-architecture-mobile.png"><img src="shot-architecture.png" width="992" height="1288" loading="lazy" alt="Architecture topics: where the app runs, the tech stack and what is saved. All are confirmed.">Architecture</a><p hidden><strong>See what you cannot see in the app:</strong> where it runs, what it is built with, what is saved.</p></li>
 <li><a class="try" href="dashboard.html"><span>Try it →</span>Example dashboard</a></li>
 </ul>
 </section>
 <section id="commands">
-<h2>Commands</h2>
-<table class="cmds">
-<thead><tr><th scope="col">You want to</th><th scope="col">Do this</th><th scope="col">New project</th><th scope="col">Existing project</th></tr></thead>
-<tbody>
-<tr><th scope="row">Install SimpleSDD</th><td><div><span>Terminal</span><code><span class="run">npx</span> @simplesdd/cli init</code></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
-<tr><th scope="row">Create specs from your code<small>Only for an existing project</small></th><td><div><span>Chat</span><q>Write specs for what this project already does.</q></div></td><td class="no">–</td><td class="yes">✓</td></tr>
-<tr><th scope="row">Build something and get its spec</th><td><div><span>Chat</span><q>Add a button</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
-<tr><th scope="row">Open or refresh the dashboard</th><td><div><span>Terminal</span><code><span class="run">npx</span> @simplesdd/cli dashboard</code></div><div><span>Chat</span><q>Open my SimpleSDD dashboard.</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
-<tr><th scope="row">Change the constitution</th><td><div><span>Chat</span><q>simplesdd-constitution</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
-<tr><th scope="row">Ask about the architecture</th><td><div><span>Chat</span><q>Where is my data saved?</q></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
-<tr><th scope="row">Update SimpleSDD</th><td><div><span>Terminal</span><code><span class="run">npx</span> @simplesdd/cli@latest update</code></div></td><td class="yes">✓</td><td class="yes">✓</td></tr>
-</tbody>
-</table>
-<p class="quiet">Run the terminal commands in your project folder, or ask your agent to run them. The first time, npx asks “Ok to proceed?”: press Enter.</p>
-<p class="quiet">In chat, use your own words and your own language. Your agent writes the specs in your language too.</p>
+<h2>You need only two commands</h2>
+<ol class="two">
+<li><h3>Install it once</h3>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli init</code><button class="copy" aria-label="Copy" title="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 7.5h9v9h-9zM4.5 12.5h-1v-9h9v1"/><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+<p>Then start a new chat and vibe code as usual. Do you already have an app? When you ask for the first change, your agent also writes the specs, the architecture and the constitution of your app.</p></li>
+<li><h3>Open the dashboard</h3>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli dashboard</code><button class="copy" aria-label="Copy" title="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 7.5h9v9h-9zM4.5 12.5h-1v-9h9v1"/><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+<p>See what your app does, and confirm specs when you want.</p></li>
+</ol>
+<p class="auto"><strong>Everything else happens by itself.</strong> You vibe code as usual. With each change, your agent updates the specs too, so they match your app.</p>
+<div class="update"><p><strong>Update SimpleSDD any time.</strong> Your specs and your rules stay as they are.</p>
+<div class="command"><code><span class="run">npx</span> @simplesdd/cli@latest update</code><button class="copy" aria-label="Copy" title="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 7.5h9v9h-9zM4.5 12.5h-1v-9h9v1"/><path d="M4 10.5l4 4 8-9"/></svg></button></div></div>
+<p class="quiet">Run the commands in a terminal, in your project folder, or ask your agent to run them. They need Node.js 18 or newer. The first time, npx asks “Ok to proceed?”: press Enter.</p>
 </section>
 <section id="questions">
 <h2>Questions</h2>
 <details><summary>What are the constitution, the specs and the architecture?</summary>
 <p>They are text files about your app, in the folder <code>simplesdd/</code>. Your agent reads them before it changes your app.</p>
-<p><strong>The constitution is the list of your rules for the whole app.</strong> Example: “Never ask people for personal data that the app does not need.” You choose the rules. If you ask for something that breaks a rule, your agent asks you first.</p>
+<p><strong>The constitution is the list of your rules for the whole app.</strong> Example: “Never ask people for personal data that the app does not need.” You change them in the dashboard or in the file <code>simplesdd/CONSTITUTION.md</code>. If you ask for something that breaks a rule, your agent asks you first.</p>
 <p><strong>The specs say what your app does.</strong> Example: “People can search for food and toys by name.” When your agent builds something, it also writes the spec. You read the spec, so you do not have to read code.</p>
 <p><strong>The architecture says what you cannot see in the app.</strong> Example: “The app runs on Azure Static Web Apps, on the Free plan.” It also says what the app is built with, what data it saves, who can log in and what you pay for. Your agent writes it.</p>
-<p><strong>Do you read something in these files that you do not want?</strong> Say in chat what you want instead. Your agent changes the app and the text.</p></details>
+<p><strong>Do you read something in the specs or in the architecture that you do not want?</strong> Say in chat what you want instead. Your agent changes the app and the text.</p></details>
 <details><summary>What happens when I confirm a spec?</summary>
 <p><strong>Its checkmark turns green.</strong> To confirm a spec, read it in the dashboard and click <b>Confirm</b>. Green means that you read the text and agree with it.</p>
 <p><strong>Your agent can still change the spec later,</strong> for example when you ask for something new. Then the spec turns yellow, and you see the old and the new words. If you agree with the new text, click <b>Reconfirm</b>.</p>
 <p><strong>You do not have to confirm.</strong> Your agent keeps building, also when nothing is confirmed.</p>
-<p><strong>Only the browser where you clicked Confirm remembers it.</strong> In another browser or on another computer, all checkmarks are gray.</p>
-<p>You also start again with gray checkmarks when you:</p>
-<ul>
-<li>clear the browser data</li>
-<li>move or rename the project folder</li>
-<li>work in a copy of the project folder</li>
-</ul></details>
+<p><strong>The confirmation is saved in your project,</strong> in the text files with your specs. A confirmed spec has the line <code>Confirmed: 2026-12-27</code>. The file <code>simplesdd/CONFIRMED.md</code> keeps the words that you confirmed, so you can see later what changed.</p>
+<p><strong>Do you work on another computer too?</strong> The checkmarks go with the folder <code>simplesdd/</code>. If you use Git, commit and push this folder as usual.</p></details>
 <details><summary>Why not Spec Kit or OpenSpec?</summary>
-<p>Spec Kit and OpenSpec are two other tools for spec-driven development.</p>
-<p><strong>With them, you plan first.</strong> Your agent writes a spec, a plan and a task list. The code comes after that.</p>
-<p><strong>With SimpleSDD, you build first.</strong> You ask for something in chat. Your agent builds it and writes the spec in the same step.</p>
-<p><strong>Which one is for you?</strong> Take SimpleSDD if you like to try things and then change them. Take Spec Kit or OpenSpec if you want to read a plan before the code.</p>
-<div class="scroll">
-<table class="cmp">
-<thead><tr><th scope="col"><span class="vh">What</span></th><th scope="col">SimpleSDD 0.1</th><th scope="col">Spec Kit 1.5</th><th scope="col">OpenSpec 2.4</th></tr></thead>
-<tbody>
-<tr><th scope="row">Before the code</th><td>You ask in chat</td><td>A spec, a plan and a task list</td><td>A proposal, specs, a design and a task list</td></tr>
-<tr><th scope="row">You need</th><td>Node.js 18 or newer. Without it, you can install from chat</td><td>Python 3.11 or newer</td><td>Node.js 22.20 or newer. Without it, you can use their install script</td></tr>
-<tr><th scope="row">Commands to learn for the chat</th><td>None. Use your own words</td><td>9 commands. 6 are enough to start</td><td>None. Use your own words</td></tr>
-<tr><th scope="row">Files for one feature</th><td>A part of one file</td><td>A folder with several files</td><td>A folder with several files</td></tr>
-<tr><th scope="row">Specs change together with the app</th><td>Yes</td><td>Not by itself. You choose how to do it</td><td>Yes</td></tr>
-<tr><th scope="row">Remembers ideas that you decided not to use</th><td>Yes, in one list for the whole project</td><td>No common list. Each idea stays in the folder of its feature</td><td>No common list. Each idea stays in the folder of its change</td></tr>
-<tr><th scope="row">Dashboard</th><td>In your browser</td><td>Only as an extra that you add</td><td>In the terminal</td></tr>
-<tr><th scope="row">AI agents</th><td>Any agent that follows project instructions and edits files</td><td>41 agents. You can add others</td><td>More than 45 agents. You can add others</td></tr>
-</tbody>
-</table>
-</div>
-<p class="quiet">Checked on 2026-12-27 against <a href="https://github.com/github/spec-kit">Spec Kit</a> 1.5.1 and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a> 2.4.2. Is something wrong or out of date? <a href="https://github.com/simplesdd/simplesdd/issues">Tell us on GitHub</a>.</p></details>
+<p><strong>With <a href="https://github.com/github/spec-kit">Spec Kit</a> and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>, you describe first.</strong> They are two other tools for spec-driven development. You have to say what you want before you see anything. Your agent writes a spec and a plan. The code comes after that.</p>
+<p><strong>With SimpleSDD, you see first.</strong> You ask for a button. You see it, and now you know: it must be bigger. You write “Make it bigger”, and your agent changes the button and its spec.</p>
+<p><strong>This is how vibe coding works.</strong> At the start nobody knows all the details. The best ideas come when you see the result. So it is more natural and more creative to see first and change later. At the end you still have the specs.</p></details>
 <details><summary>What does SimpleSDD change in my project?</summary>
-<p><strong>It adds one folder and two lines of text.</strong> Your app stays as it is.</p>
-<p><strong>The folder <code>simplesdd/</code> has only text files:</strong></p>
-<ul>
-<li><code>WORKFLOW.md</code>: instructions for your agent</li>
-<li><code>CONSTITUTION.md</code>: your rules. Empty at first</li>
-<li><code>ARCHITECTURE.md</code>: what you cannot see in the app. Empty at first</li>
-<li><code>specs/INDEX.md</code>: the list of all specs. Empty at first</li>
-<li><code>decisions/INDEX.md</code>: ideas that you decided not to use. Empty at first</li>
-<li><code>visuals/README.md</code>: how your agent makes tables and diagrams</li>
-</ul>
-<p>When your agent builds something, it adds the specs to this folder, in files like <code>specs/shopping.md</code>.</p>
-<p><strong>The two lines tell your agent to use this folder.</strong> They go into <code>AGENTS.md</code>, the file where an agent looks for instructions.</p>
-<ul>
-<li>Is there no <code>AGENTS.md</code> in your project? The install creates it.</li>
-<li>Is there a <code>CLAUDE.md</code> or a <code>GEMINI.md</code>? The two lines go there too. If the file already has the text <code>@AGENTS.md</code>, the install does not change it.</li>
-</ul>
-<p><strong>Do you already have code?</strong> Then you can choose:</p>
-<ul>
-<li>Go on as usual. Your agent writes a spec for each part that it changes.</li>
-<li>Or say in chat: “Write specs for what this project already does.” Your agent then writes specs for the whole app.</li>
-</ul>
+<p><strong>It adds two lines to <code>AGENTS.md</code>, and one folder.</strong> Your app stays as it is.</p>
+<figure class="adds">
+<div><h3>+ 2 lines</h3><div class="sheet"><p class="file"><svg viewBox="0 0 16 16"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>AGENTS.md</p>
+<div class="old"><i></i><i></i></div>
+<p class="plus">## SimpleSDD</p>
+<p class="plus">Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.</p></div></div>
+<div><h3>+ 1 folder <span>Example: Pet Store</span></h3><div class="sheet"><p class="file"><svg viewBox="0 0 16 16"><path d="M1.7 13V3.2h4.4l1.6 2h6.6V13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>simplesdd/</p>
+<dl><dt>CONSTITUTION.md</dt><dd>“Never ask people for personal data that the app does not need.”</dd>
+<dt>specs/shopping.md</dt><dd>“People can search for food and toys by name.”</dd>
+<dt>ARCHITECTURE.md</dt><dd>“The app runs on Azure Static Web Apps, on the Free plan.”</dd>
+<dt>CONFIRMED.md</dt><dd>What you confirmed, and when</dd>
+<dt>WORKFLOW.md</dt><dd>Instructions for your agent</dd></dl></div></div>
+<figcaption><strong>All data is in these text files.</strong> No database, no cloud, no account.</figcaption>
+</figure>
+<p><strong>At first the files say nothing about your app.</strong> Your agent and the dashboard fill them while you work.</p>
+<p><strong>The files are yours.</strong> You can read and edit them without SimpleSDD. If you stop using it, they stay in your project.</p>
+<p><strong>The two lines tell your agent to use the folder.</strong> They go into <code>AGENTS.md</code>, the file where an agent looks for instructions. If you have no such file, the install creates it. If you have a <code>CLAUDE.md</code> or a <code>GEMINI.md</code>, the two lines go there too. A file that already has the text <code>@AGENTS.md</code> does not need them.</p>
+<p><strong>Do you already have an app?</strong> When you ask for the first change, your agent also writes the specs, the architecture and the constitution of your app. You do not have to ask for this.</p>
 <p><strong>Do you use Git?</strong> SimpleSDD does not commit. You do that yourself, as before.</p>
-<p><strong>The dashboard is included.</strong> It needs only <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a page on your computer, outside your project. It sends nothing to the internet.</p></details>
+<p><strong>The dashboard is included.</strong> It needs only <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a page on your computer that shows these files and saves your clicks in them. It sends nothing to the internet. It stops by itself half an hour after you close the page.</p></details>
+<details><summary>What if a command does not start?</summary>
+<ul>
+<li><strong>Does it say that <code>npx</code> is not recognized or not found?</strong> Install <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a free program. Then open a new terminal.</li>
+<li><strong>Does Windows say that running scripts is disabled?</strong> Write <code>npx.cmd</code> in place of <code>npx</code>, like this: <code>npx.cmd @simplesdd/cli init</code>.</li>
+<li><strong>Does it say something else?</strong> Copy the message into the chat with your agent and ask for help.</li>
+</ul></details>
 <details><summary>What if my agent writes no specs?</summary>
 <ol>
 <li><strong>Start a new chat</strong> and ask for a small change, like “Add a button”. Your agent reads its instructions only at the start of a chat.</li>
-<li><strong>Look at the end of the answer.</strong> Your agent lists there which specs it added or changed.</li>
-<li><strong>Is there no such list?</strong> Then your agent did not find the instructions of SimpleSDD. Paste this prompt in the same chat. When your agent is done, start a new chat.</li>
+<li><strong>Look at the end of the answer.</strong> Your agent says there what it wrote in the specs.</li>
+<li><strong>Does it say nothing about specs?</strong> Then your agent did not find the instructions of SimpleSDD. Paste this prompt in the same chat. When your agent is done, start a new chat.</li>
 </ol>
 <pre>Add these two lines to your project instructions:
 ## SimpleSDD
-Before answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.</pre>
+Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.</pre>
 <button>Copy prompt</button></details>
 <details><summary>Can I install SimpleSDD from chat, without Node.js?</summary>
 <p id="chat"><strong>Yes.</strong> Paste this prompt in chat. When your agent is done, start a new chat and vibe code as usual.</p>
@@ -426,10 +410,10 @@ Before answering a project request, including `simplesdd-constitution`, read `si
 3. Add these two lines to AGENTS.md. Create the file if it is missing. Change nothing else in it.
 
    ## SimpleSDD
-   Before answering a project request, including `simplesdd-constitution`, read `simplesdd/WORKFLOW.md` and follow it.
+   Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.
 
 4. If this project has a CLAUDE.md, .claude/CLAUDE.md or GEMINI.md that does not import AGENTS.md, add the same two lines to it.
-5. Do not commit. List the files you added or changed. Leave the constitution empty until I choose my rules. Tell me to start a new chat, and that I can type simplesdd-constitution there to get suggestions for rules.</pre>
+5. Do not commit. List the files you added or changed. Tell me to start a new chat and vibe code as usual.</pre>
 <button>Copy prompt</button>
 <p><strong>What does not work without Node.js?</strong> The dashboard and the commands that start with <code>npx</code>. Your agent still writes the specs, and you can read them in the folder <code>simplesdd/specs/</code>.</p>
 <p><strong>Do you want the dashboard later?</strong> Install <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a free program. Then say in chat: “Open my SimpleSDD dashboard.”</p></details>
@@ -442,8 +426,7 @@ Before answering a project request, including `simplesdd-constitution`, read `si
 1. Delete the folder simplesdd/.
 2. In AGENTS.md, CLAUDE.md, .claude/CLAUDE.md, GEMINI.md and any other project instructions, delete the title "## SimpleSDD" and the line under it. If a file is empty after that, delete the file.
 3. Change nothing else.</pre>
-<button>Copy prompt</button>
-<p><strong>The dashboard page stays on your computer.</strong> You can delete it too. On Windows it is in the folder <code>C:\Users\your-name\.cache\simplesdd</code>, on a Mac or Linux in <code>~/.cache/simplesdd</code>. The name of the file starts with the name of your project folder.</p></details>
+<button>Copy prompt</button></details>
 <p class="more"><a href="https://github.com/simplesdd/simplesdd#questions">More questions and answers on GitHub →</a></p>
 </section>
 </main>
@@ -457,11 +440,23 @@ Before answering a project request, including `simplesdd-constitution`, read `si
 <aside class="author" aria-label="Author"><img src="marius-kazlauskas.jpg" width="56" height="56" alt="Photo of Marius Kazlauskas"><div>
 <p>Created by <strong>Marius Kazlauskas</strong></p>
 <p>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p></div></aside>
-<footer><span>SimpleSDD 0.1.4 · Free and open source (MIT license)</span>
+<footer><span>SimpleSDD 0.2.0 · Free and open source (MIT license)</span>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/INSTALL.md">Installation guide</a>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/CHANGELOG.md">Changelog</a></footer>
 <script>
-for (const button of document.querySelectorAll('main button:not([role=tab])')) {
+for (const button of document.querySelectorAll('main .copy')) {
+  button.onclick = async () => {
+    const source = button.previousElementSibling;
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.classList.add('done');
+      setTimeout(() => button.classList.remove('done'), 1800);
+    } catch {
+      window.getSelection().selectAllChildren(source);
+    }
+  };
+}
+for (const button of document.querySelectorAll('main button:not([role=tab],.copy)')) {
   const label = button.textContent;
   button.onclick = async () => {
     const source = button.previousElementSibling;

@@ -38,7 +38,7 @@ Four of the eight rows. The columns `Spec` and `Code` are left out here.
 
 This older project has five rules and a test command under Details. You added rule 6, One stack. The [architecture](simplesdd/ARCHITECTURE.md) names the language and database in use.
 
-New projects start with an empty constitution. Type `simplesdd-constitution` in chat to ask your agent for proposals and choose which changes to save.
+New projects start with an empty constitution. You add the rules in the dashboard or in the file.
 
 ### 1 December: "Add Google login."
 
