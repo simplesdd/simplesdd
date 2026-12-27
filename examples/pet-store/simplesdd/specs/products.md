@@ -3,7 +3,8 @@
 ## Products
 <!-- id: products -->
 
-Confirmed: 2026-12-19
+Code: src/products/
+Confirmed: 2026-12-19 · ba7a99a5b8b3
 
 > People see what the shop sells, with photos and prices.
 
@@ -11,8 +12,10 @@ Confirmed: 2026-12-19
 <!-- id: product-page -->
 
 Parent: Products
-
-Confirmed: 2026-12-19
+Code: src/products/product-page/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/product-page.spec.ts
+Confirmed: 2026-12-19 · c685451303b7
 
 > Each product has its own page with photos, the price and what is inside.
 
@@ -24,8 +27,10 @@ Confirmed: 2026-12-19
 <!-- id: photos -->
 
 Parent: Products
-
-Confirmed: 2026-12-19
+Code: src/products/photos/
+Built by: Haiku 5.5 (low)
+E2E: e2e/photos.spec.ts
+Confirmed: 2026-12-19 · 4d9e49aa6f9e
 
 > People can make each photo bigger.
 
@@ -36,8 +41,10 @@ Confirmed: 2026-12-19
 <!-- id: filter -->
 
 Parent: Products
-
-Confirmed: 2026-12-19
+Code: src/products/filter/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/filter.spec.ts
+Confirmed: 2026-12-19 · f872b01ccbf4
 
 > People can show only things for dogs, cats, birds or fish.
 
@@ -48,8 +55,10 @@ Confirmed: 2026-12-19
 <!-- id: reviews -->
 
 Parent: Products
-
-Confirmed: 2026-12-19
+Code: src/products/reviews/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/reviews.spec.ts
+Confirmed: 2026-12-19 · 5c4a3d726449
 
 > People who bought a product can give it 1 to 5 stars and write a few words.
 
@@ -61,8 +70,10 @@ Confirmed: 2026-12-19
 <!-- id: sold-out -->
 
 Parent: Products
-
-Confirmed: 2026-12-19
+Code: src/products/sold-out/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/sold-out.spec.ts
+Confirmed: 2026-12-19 · 4da34275dfbe
 
 > A product that is sold out stays in the shop, but nobody can buy it.
 

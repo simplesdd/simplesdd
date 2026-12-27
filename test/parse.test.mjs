@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { load, parseVisual, parseStamp, parseE2E, parseSpecFile, readTable, splitRow, countSentences } from '../lib/parse.mjs';
+import { load, parseBuiltBy, parseVisual, parseSpecFile, readTable, splitRow, countSentences } from '../lib/parse.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const example = path.join(repo, 'examples', 'invoice-app');
@@ -22,42 +22,17 @@ test('splitRow keeps an escaped pipe inside a cell', () => {
   assert.deepEqual(splitRow('| a | b \\| c | - |'), ['a', 'b | c', '-']);
 });
 
-test('parseStamp reads date, model and effort', () => {
-  assert.equal(parseStamp('-'), null);
-  assert.deepEqual(parseStamp('2026-12-20 Fable 5.2 (high)'), { raw: '2026-12-20 Fable 5.2 (high)', date: '2026-12-20', model: 'Fable 5.2', effort: 'high', loose: false });
-  assert.equal(parseStamp('2026-12-20 Fable 5.2 (?)').effort, '?');
-  assert.equal(parseStamp('? Fable 5.2 (high)').date, null);
-  assert.equal(parseStamp('2026-12-20 user').model, 'user');
-  assert.equal(parseStamp('unknown').model, 'unknown');
-  assert.equal(parseStamp('user').loose, false);
-  assert.equal(parseStamp('Fable 5.2 (high)').loose, true);
-  assert.equal(parseStamp('2026-12-20 Fable 5.2').loose, true);
-  assert.equal(parseStamp('`2026-12-20 Fable 5.2 (high)`').model, 'Fable 5.2');
-});
-
-test('parseStamp reads every way to write "nobody" as nobody', () => {
-  for (const cell of ['', '-', '`-`', '—', '--', 'no', 'None', 'n/a']) assert.equal(parseStamp(cell), null, cell);
-  for (const cell of ['', '-', '`-`', '—', 'no', 'N/A']) assert.equal(parseE2E(cell), null, cell);
-});
-
-test('parseE2E reads the count, who wrote them and the user check', () => {
-  assert.equal(parseE2E('-'), null);
-  const full = parseE2E('3 scenarios, 2026-12-20 Fable 5.2 (high), checked by user');
-  assert.equal(full.scenarios, 3);
-  assert.equal(full.by.model, 'Fable 5.2');
-  assert.equal(full.checked, true);
-  assert.equal(full.loose, false);
-  assert.equal(parseE2E('1 scenario, 2026-12-20 Haiku 5.5 (low)').checked, false);
-  assert.equal(parseE2E('yes').loose, true);
-  assert.equal(parseE2E('3 scenarios, -').loose, true);
-  assert.equal(parseE2E('-, checked by user').loose, true);
+test('parseBuiltBy reads the model and the effort, and every way to write "nobody" as nobody', () => {
+  assert.deepEqual(parseBuiltBy('Fable 5.2 (high)'), { model: 'Fable 5.2', effort: 'high' });
+  assert.deepEqual(parseBuiltBy('GPT-5.2'), { model: 'GPT-5.2', effort: null });
+  for (const value of ['', '-', '—', '--', 'no', 'None', 'n/a', 'todo']) assert.equal(parseBuiltBy(value), null, value);
 });
 
 test('readTable accepts a short line under the header and counts the cells of a row', () => {
   const table = readTable('| Feature | Spec |\n|-|-|\n| Login | auth.md | extra |\n\ntext', 'Feature');
   assert.deepEqual(table.header, ['Feature', 'Spec']);
   assert.equal(table.rows[0].feature, 'Login');
-  assert.equal(table.rows[0].cells, 3);
+  assert.deepEqual(table.rows[0].values, ['Login', 'auth.md', 'extra']);
   assert.equal(table.end, 3);
 });
 
@@ -185,16 +160,10 @@ test('the example loads with no problem', () => {
   assert.equal(data.architecture.length, 1);
   const login = data.features.find((f) => f.title === 'Google login');
   assert.equal(login.id, null);
-  assert.equal(login.status, 'done');
-  assert.equal(login.e2e.scenarios, 4);
-  assert.equal(login.e2e.checked, true);
-  assert.deepEqual(login.flags, []);
+  assert.deepEqual([login.code, login.builtBy.model, login.e2eTest], ['src/auth/', 'Fable 5.2', 'e2e/login.spec.ts']);
   const pdf = data.features.find((f) => f.title === 'PDF export');
   assert.equal(pdf.box, false);
   assert.ok(pdf.question.startsWith('the PDF leaves out'));
-  assert.deepEqual(pdf.flags, ['no-simplify', 'no-review', 'no-e2e', 'e2e-not-read', 'no-security', 'question', 'low-effort']);
-  const mail = data.features.find((f) => f.title === 'Send an invoice by email');
-  assert.ok(mail.flags.includes('self-review'));
   assert.equal(data.decisions.filter((d) => d.active && !d.byUser).length, 1);
 });
 

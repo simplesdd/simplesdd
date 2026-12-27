@@ -9,6 +9,9 @@
 <!-- id: spec-item-a -->
 
 Parent: Spec group
+Code: src/a/
+Built by: Fable 5.2 (high)
+E2E: e2e/a.spec.ts
 
 > Spec item description
 
@@ -24,6 +27,9 @@ Parent: Spec group
 <!-- id: spec-item-b -->
 
 Parent: Spec group
+Code: src/b/
+Built by: Sonnet 5.5 (medium)
+E2E: e2e/b.spec.ts
 
 > Spec item description
 
@@ -39,6 +45,8 @@ Parent: Spec group
 <!-- id: spec-item-c -->
 
 Parent: Spec group
+Code: src/c/
+Built by: Fable 5.2 (high)
 
 > Spec item description
 

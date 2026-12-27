@@ -3,13 +3,13 @@
 This is an illustration. It shows the `simplesdd/` folder of a small invoicing app after twelve days of work.
 The app's code is not in this repo.
 
-This project keeps the older format: extra columns in the index and a second file for decisions. For the current format see [Pet Store](../pet-store/).
+This project keeps two things of an older format: a checkbox in each spec and a second file for decisions. For the current format see [Pet Store](../pet-store/).
 
 Look at the result first:
 
 - [Project rules](simplesdd/CONSTITUTION.md) chosen by the owner
 - [Architecture](simplesdd/ARCHITECTURE.md) of the app and its database
-- [simplesdd/specs/INDEX.md](simplesdd/specs/INDEX.md): every feature, and how it was built
+- [simplesdd/specs/](simplesdd/specs/): every feature, and how it was built
 - [simplesdd/decisions/INDEX.md](simplesdd/decisions/INDEX.md): what was chosen and what was rejected
 
 To build the dashboard yourself, from the root of this repo:
@@ -18,21 +18,19 @@ To build the dashboard yourself, from the root of this repo:
 node bin/simplesdd.mjs dashboard --dir examples/invoice-app
 ```
 
-## What the index tells you in ten seconds
+## What the lines under a title tell you in ten seconds
 
-Four of the eight rows. The columns `Spec` and `Code` are left out here.
+```markdown
+## Google login
 
-| Status | Feature | Built | Simplify | Review | E2E | Security |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [x] | Google login | 2026-12-01 Fable 5.2 (high) | 2026-12-02 Sonnet 5.5 (medium) | 2026-12-02 Opus 5.5 (high) | 4 scenarios, 2026-12-03 Opus 5.5 (high), checked by user | 2026-12-03 Opus 5.5 (high) |
-| [x] | Invoice numbers | 2026-12-08 Fable 5.2 (high) | - | - | 2 scenarios, 2026-12-08 Fable 5.2 (high) | - |
-| [x] | PDF export | 2026-12-03 Haiku 5.5 (low) | - | - | - | - |
-| [ ] | Payment reminders | - | - | - | - | - |
+Code: src/auth/
+Built by: Fable 5.2 (high)
+E2E: e2e/login.spec.ts
+```
 
-- **Google login.** Built, simplified, reviewed by another model, four e2e scenarios that you read, security-reviewed. Every column is filled.
-- **Invoice numbers.** Rebuilt on 8 December with two e2e scenarios. Nobody reviewed the new code yet.
-- **PDF export.** A small model at low effort. Never reviewed, no e2e tests. Look here first.
-- **Payment reminders.** Specified, not built.
+- **Google login.** A strong model at high effort built it, and an end-to-end test covers it.
+- **PDF export.** `Built by: Haiku 5.5 (low)` and no line `E2E:`. A small model at low effort, and no test. Look here first.
+- **Payment reminders.** No line `Built by:`. Specified, not built.
 
 ## The twelve days, step by step
 
@@ -46,8 +44,7 @@ The agent asked one question: keep the session in a cookie or in localStorage? Y
 
 ```text
 SimpleSDD
-+ specs/auth.md        Google login: new spec
-~ specs/INDEX.md       Google login [x], Built 2026-12-01 Fable 5.2 (high)
++ specs/auth.md        Google login: new spec, built by Fable 5.2 (high)
 + decisions/auth.md    Session storage: cookie, not localStorage
 ~ decisions/INDEX.md   Session storage: new row
 ```
@@ -63,7 +60,7 @@ You: "Write e2e tests for Google login."         Opus 5.5 (high): 4 scenarios
 You: "Do a security review of Google login."     Opus 5.5 (high)
 ```
 
-Each one wrote its name in the index. You read the four scenarios and said so. The agent added `checked by user`.
+The agent wrote the path of the test beside the title: `E2E: e2e/login.spec.ts`. You read the four scenarios.
 
 ### 2 December: "Amounts are whole cents, never floating point. Make it a rule."
 
@@ -93,7 +90,7 @@ The agent also logged its own choice of PDF engine in `decisions/export.md`, bec
 
 ### 4 December: "Spec payment reminders. Do not build yet."
 
-The agent wrote the spec and one index row with status `[ ]`. No code.
+The agent wrote the spec in `specs/reminders.md`, with no line `Built by:`. No code.
 
 ### 5 December: "Keep the login token in localStorage, so our browser extension can read it."
 
@@ -119,13 +116,12 @@ The agent checked why the old choice was made. Adding the year keeps the numbers
 
 ```text
 SimpleSDD
-~ specs/invoices.md       Invoice numbers: Details follow the new summary
-~ specs/INDEX.md          Invoice numbers [x], Built 2026-12-08 Fable 5.2 (high), Simplify -, Review -, Security -, E2E 2 scenarios
+~ specs/invoices.md       Invoice numbers: Details follow the new summary, built by Fable 5.2 (high), E2E e2e/numbers.spec.ts
 ~ decisions/invoices.md   Invoice numbering 2026-12-02: Replaced. New: restart every January
 ~ decisions/INDEX.md      Invoice numbering: old row Replaced, new row added
 ```
 
-`Review` went back to `-`. Nobody has checked the new code.
+Nobody has reviewed the new code yet.
 
 ### 9 to 12 December: four more features
 

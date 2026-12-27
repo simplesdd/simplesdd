@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-27
+
+- **Everything about a spec stands in one place.** Its code path, the AI model that built it, its end-to-end test and your confirmation are lines under its title: `Code:`, `Built by:`, `E2E:`, `Confirmed:`. Before, they stood in a table in `specs/INDEX.md` and in the file `CONFIRMED.md`. `npx @simplesdd/cli@latest update` moves them. Your confirmations stay. Then start a new chat.
+- **Lines of your own.** A line like `Review: 3 found, 3 fixed` can stand there too. The dashboard shows it when you open the spec, under “Files”.
+- **`specs/INDEX.md`** only lists the files. The dashboard shows them in this order.
+- **The old words of a changed spec** come from your Git history, so commit after you confirm. A spec that your agent deleted takes its confirmation with it: the mark “Removed” is gone.
+- **Docs.** On the site, the screenshots stop at the first and the last one. The spaces between the parts of the page are even on every screen.
+
 ## 0.2.0 — 2026-12-27
 
 - **Your confirmations are saved in your project.** Before, only your browser remembered them. Now a confirmed spec has the line `Confirmed: 2026-12-27` in its file, and `simplesdd/CONFIRMED.md` keeps the words that you confirmed. The checkmarks are the same in every browser and on every computer with your project. The confirmations of older versions do not move over: click Confirm once more.

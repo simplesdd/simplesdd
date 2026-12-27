@@ -3,12 +3,17 @@
 ## Friends
 <!-- id: friends -->
 
+Code: src/friends/
+
 > People choose who can write to them.
 
 ## Find a friend
 <!-- id: find-a-friend -->
 
 Parent: Friends
+Code: src/friends/find/
+Built by: Sonnet 5.5 (medium)
+E2E: e2e/find.spec.ts
 
 > People find a friend by phone number.
 
@@ -19,6 +24,9 @@ Parent: Friends
 <!-- id: add-a-friend -->
 
 Parent: Friends
+Code: src/friends/add/
+Built by: Haiku 5.5 (medium)
+E2E: e2e/add.spec.ts
 
 > One person sends a request. When the other one says yes, they are friends.
 
@@ -29,6 +37,8 @@ Parent: Friends
 <!-- id: remove-a-friend -->
 
 Parent: Friends
+Code: src/friends/remove/
+Built by: Haiku 5.5 (low)
 
 > People can remove a friend. The old messages stay, but the two can no longer write to each other (see Send a message).
 
@@ -39,6 +49,9 @@ Parent: Friends
 <!-- id: block -->
 
 Parent: Friends
+Code: src/friends/block/
+Built by: Fable 5.2 (high)
+E2E: e2e/block.spec.ts
 
 > People can block anybody. The blocked person cannot write to them (see Send a message).
 

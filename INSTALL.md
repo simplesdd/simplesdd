@@ -18,6 +18,8 @@ npx @simplesdd/cli init
 npx @simplesdd/cli dashboard
 ```
 
+With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
+
 **Everything else happens by itself.** You vibe code as usual. With each change, your agent updates the specs too, so they match your app.
 
 ## What SimpleSDD changes in your project
@@ -29,7 +31,7 @@ npx @simplesdd/cli dashboard
 <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/readme/files-mobile-dark.png">
 <source media="(max-width: 600px)" srcset="docs/readme/files-mobile.png">
 <source media="(prefers-color-scheme: dark)" srcset="docs/readme/files-dark.png">
-<img src="docs/readme/files.png" alt="The install adds 2 lines to AGENTS.md and 1 folder, simplesdd/. In the folder of the example Pet Store: CONSTITUTION.md, for example “Never ask people for personal data that the app does not need.” specs/shopping.md, for example “People can search for food and toys by name.” ARCHITECTURE.md, for example “The app runs on Azure Static Web Apps, on the Free plan.” CONFIRMED.md: what you confirmed, and when. WORKFLOW.md: instructions for your agent. All data is in these text files. No database, no cloud, no account.">
+<img src="docs/readme/files.png" alt="The install adds 2 lines to AGENTS.md and 1 folder, simplesdd/. In the folder of the example Pet Store: CONSTITUTION.md, for example “Never ask people for personal data that the app does not need.” specs/shopping.md, for example “People can search for food and toys by name.” ARCHITECTURE.md, for example “The app runs on Azure Static Web Apps, on the Free plan.” WORKFLOW.md: instructions for your agent. All data is in these text files. No database, no cloud, no account.">
 </picture>
 </p>
 
@@ -55,11 +57,11 @@ npx @simplesdd/cli dashboard
 | `WORKFLOW.md` | Instructions for your agent |
 | `CONSTITUTION.md` | Your rules. Empty at first |
 | `ARCHITECTURE.md` | What you cannot see in the app. Empty at first |
-| `specs/INDEX.md` | The list of all specs. Empty at first |
+| `specs/INDEX.md` | The order of the files with your specs. Empty at first |
 | `decisions/INDEX.md` | Ideas that you decided not to use. Empty at first |
 | `visuals/README.md` | How your agent makes tables and diagrams |
 
-**More files come later.** Your agent writes the specs, in files like `specs/shopping.md`. The dashboard writes `CONFIRMED.md` when you confirm the first spec.
+**More files come later.** Your agent writes the specs, in files like `specs/shopping.md`. Your confirmations are saved there too.
 
 </details>
 
@@ -67,7 +69,7 @@ npx @simplesdd/cli dashboard
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.2.0 is in this project.
+SimpleSDD 0.3.0 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -83,30 +85,6 @@ If you already have an app, your agent describes it after your first task.
 
 To see the specs: npx @simplesdd/cli dashboard
 Nothing was committed.
-```
-
-</details>
-
-<details>
-<summary>What if a command does not start?</summary>
-
-- **Does it say that `npx` is not recognized or not found?** Install [Node.js](https://nodejs.org) 18 or newer. It is a free program. Then open a new terminal.
-- **Does Windows say that running scripts is disabled?** Write `npx.cmd` in place of `npx`, like this: `npx.cmd @simplesdd/cli init`.
-- **Does it say something else?** Copy the message into the chat with your agent and ask for help.
-
-</details>
-
-<details>
-<summary>What if my agent writes no specs?</summary>
-
-1. **Start a new chat** and ask for a small change, like “Add a button”. Your agent reads its instructions only at the start of a chat.
-2. **Look at the end of the answer.** Your agent says there what it wrote in the specs.
-3. **Does it say nothing about specs?** Then your agent did not find the instructions of SimpleSDD. Paste this prompt in the same chat. When your agent is done, start a new chat.
-
-```text
-Add these two lines to your project instructions:
-## SimpleSDD
-Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.
 ```
 
 </details>
@@ -129,9 +107,9 @@ Install SimpleSDD in this project.
 5. Do not commit. List the files you added or changed. Tell me to start a new chat and vibe code as usual.
 ```
 
-**What does not work without Node.js?** The dashboard and the commands that start with `npx`. Your agent still writes the specs, and you can read them in the folder `simplesdd/specs/`.
+**Your agent writes the specs in the same way.** You can read them in the folder `simplesdd/specs/`.
 
-**Do you want the dashboard later?** Install [Node.js](https://nodejs.org) 18 or newer. It is a free program. Then say in chat: “Open my SimpleSDD dashboard.”
+**Do you want the dashboard too?** Install [Node.js](https://nodejs.org) 18 or newer. It is a free program. Then say in chat: “Open my SimpleSDD dashboard.”
 
 </details>
 
@@ -149,8 +127,6 @@ Install SimpleSDD in this project.
 ```sh
 npx @simplesdd/cli@latest update
 ```
-
-Run the commands in a terminal, in your project folder, or ask your agent to run them. They need Node.js 18 or newer. The first time, npx asks “Ok to proceed?”: press Enter. With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `npx`.
 
 ## Simple spec-driven development for vibe coders
 
@@ -193,7 +169,6 @@ For new and existing projects
 | Green checkmark, **Confirmed** | You confirmed this text. To undo it, click the checkmark again |
 | Gray checkmark, **Confirm** | You have not confirmed this text yet |
 | Yellow, **Reconfirm** | The text changed after you confirmed it. You see the old and the new words |
-| **Removed** | You confirmed this text, and later your agent deleted it. The button **Confirm removal** takes this text off the dashboard. Your app and your specs stay as they are |
 | **Chosen by the agent** | Your agent decided this, not you. If you want something else, say so in chat |
 | **Built by** | The AI model that last changed this part of the app. “High effort” is a setting of the model: it thinks longer than with “medium effort” |
 | **✓ E2E** | This part has an end-to-end test: a program that uses the app like a person and checks that it works |
@@ -256,7 +231,9 @@ The copy works without internet. It shows the specs of today and does not change
 
 **You do not have to confirm.** Your agent keeps building, also when nothing is confirmed.
 
-**The confirmation is saved in your project,** in the text files with your specs. A confirmed spec has the line `Confirmed: 2026-12-27`. The file `simplesdd/CONFIRMED.md` keeps the words that you confirmed, so you can see later what changed.
+**The confirmation is saved in your project,** in the file of the spec. A confirmed spec has a line like `Confirmed: 2026-12-27 · 23196b21b7ba`: the day, and a short code for its words. When the words change, the code no longer fits, and the dashboard asks you again.
+
+**The old words come from Git,** so commit after you confirm. If you do not use Git, you see them until the dashboard stops.
 
 **Do you work on another computer too?** The checkmarks go with the folder `simplesdd/`. If you use Git, commit and push this folder as usual.
 
@@ -301,8 +278,9 @@ Your agent writes the specs, so you do not have to learn the format. This is the
 <!-- id: return -->
 
 Parent: Shopping
-
-Confirmed: 2026-12-27
+Code: src/shopping/return/
+Built by: Opus 5.6 (high)
+Confirmed: 2026-12-27 · 23196b21b7ba
 
 > People can send an order back within 30 days.
 
@@ -317,26 +295,21 @@ Confirmed: 2026-12-27
 
 - **id** is a fixed name for the dashboard. It stays the same when the title changes.
 - **Parent** is the group of the spec. “Return” is in the group “Shopping”.
-- **Confirmed** is the day when you clicked **Confirm** in the dashboard.
+- **Code** is the folder with the code of the spec.
+- **Built by** is the AI model that last changed this code, with its effort.
+- **Confirmed** is the day when you clicked **Confirm** in the dashboard, and a short code for the words.
 - **The line with `>`** says what people can do. Read it first.
 - **Chosen by the agent** is what your agent decided, not you. If you want something else, say so in chat.
 - **Details** are the smaller facts.
 
-**Where is this text?** In the file `simplesdd/specs/shopping.md`, together with the other specs of the group “Shopping”.
+**Where is this text?** In the file `simplesdd/specs/shopping.md`, together with the other specs of the group “Shopping”. Everything about a spec stands in this one place.
 
-**How does your agent know which file to open?** It looks in the list of all specs, `simplesdd/specs/INDEX.md`. Each spec has one row there:
+**Can more lines stand under the title?** Yes:
 
-```markdown
-| Feature | Spec | Code | Built by | E2E |
-| :--- | :--- | :--- | :--- | :--- |
-| Return | shopping.md | src/shopping/return/ | Opus 5.6 (high) | - |
-```
+- **E2E** names the end-to-end test of the spec, like `E2E: e2e/return.spec.ts`. This is a program that uses the app like a person and checks that it works.
+- **A line of your own,** like `Review: 3 found, 3 fixed`. Ask your agent to write it. The dashboard shows it when you open the spec, under “Files”.
 
-- **Feature** is the name of the spec.
-- **Spec** is the file with its text.
-- **Code** is the folder with its code.
-- **Built by** is the AI model that last changed this code.
-- **E2E** is its end-to-end test: a program that uses the app like a person and checks that it works. Here `-` means that there is no test.
+**How does your agent know which file to open?** It searches the folder `simplesdd/specs/` for the titles, the summaries and the lines `Code:`.
 
 [See all files of Pet Store](examples/pet-store/)
 
@@ -363,13 +336,17 @@ Run this in a terminal, in your project folder, or ask your agent to run it:
 npx @simplesdd/cli@latest update
 ```
 
+**Then start a new chat:** your agent reads the new instructions there. If the dashboard was open, open it again.
+
 **Your work stays:** your app, constitution, specs, architecture, visuals, decisions and confirmations.
 
 **Do you come from version 0.1?** It kept your confirmations only in your browser. After the update, click **Confirm** once more.
 
+**Do you come from version 0.2?** The update moves the code path, the model, the test and your confirmation of each spec into the file of the spec, beside its title. The file `CONFIRMED.md` goes away.
+
 **The update replaces two files,** the instructions for your agent: `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`. If you changed them yourself, copy them to another place before the update. In a `CONSTITUTION.md` from version 0.1, the text above your rules is new too. The rules stay.
 
-**Do you have no Node.js?** Then say in chat: “Replace `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md` with the newest files from https://github.com/simplesdd/simplesdd.”
+**Do you have no Node.js?** Then say in chat: “Replace `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md` with the newest files from https://github.com/simplesdd/simplesdd. If `simplesdd/specs/INDEX.md` has a table, move each row into its spec, as `WORKFLOW.md` says, and leave there only the list of files.”
 
 **Did you delete a file of SimpleSDD?** For `CONSTITUTION.md`, `ARCHITECTURE.md` and the two `INDEX.md` files, the update adds an empty one. Your old text does not come back.
 
@@ -379,8 +356,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.2.0
-This project: simplesdd/WORKFLOW.md is version 0.2.0
+simplesdd 0.3.0
+This project: simplesdd/WORKFLOW.md is version 0.3.0
 ```
 
 </details>

@@ -2,6 +2,10 @@
 
 ## Customer list
 
+Code: src/customers/
+Built by: Sonnet 5.5 (medium)
+E2E: e2e/customers.spec.ts
+
 > You keep a list of customers with a name, an email and a billing address.
 > A customer who has invoices cannot be deleted, only archived.
 

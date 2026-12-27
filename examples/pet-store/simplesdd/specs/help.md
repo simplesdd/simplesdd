@@ -3,7 +3,8 @@
 ## Help
 <!-- id: help -->
 
-Confirmed: 2026-12-22
+Code: src/help/
+Confirmed: 2026-12-22 · 5e0c0162572f
 
 > People find an answer by themselves, at any time.
 
@@ -11,8 +12,10 @@ Confirmed: 2026-12-22
 <!-- id: order-status -->
 
 Parent: Help
-
-Confirmed: 2026-12-22
+Code: src/help/order-status/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/order-status.spec.ts
+Confirmed: 2026-12-22 · 883baaad924b
 
 > People can see where their order is now.
 
@@ -24,8 +27,10 @@ Confirmed: 2026-12-22
 <!-- id: food-guide -->
 
 Parent: Help
-
-Confirmed: 2026-12-22
+Code: src/help/food-guide/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/food-guide.spec.ts
+Confirmed: 2026-12-22 · af4d0d8588ed
 
 > People answer 3 questions about their pet and see the right food.
 
@@ -38,8 +43,9 @@ Confirmed: 2026-12-22
 <!-- id: questions -->
 
 Parent: Help
-
-Confirmed: 2026-12-22
+Code: src/help/questions/
+Built by: Haiku 5.5 (low)
+Confirmed: 2026-12-22 · 0209ba7ebc40
 
 > One page answers the questions that people ask most.
 
@@ -50,8 +56,10 @@ Confirmed: 2026-12-22
 <!-- id: contact -->
 
 Parent: Help
-
-Confirmed: 2026-12-22
+Code: src/help/contact/
+Built by: Haiku 5.5 (low)
+E2E: e2e/contact.spec.ts
+Confirmed: 2026-12-22 · 10b65e5d1c8f
 
 > People can write to the shop and get an answer by email in one day.
 

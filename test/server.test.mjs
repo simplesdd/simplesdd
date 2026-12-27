@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
+import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -12,9 +13,9 @@ const example = fileURLToPath(new URL('./fixtures/pet-store', import.meta.url));
 
 // A copy of Pet Store with its program. `change` edits its files before the start.
 async function open(t, { change = () => {}, ...options } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'simplesdd-server-'));
+  const root = options.root ?? fs.mkdtempSync(path.join(os.tmpdir(), 'simplesdd-server-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.cpSync(example, root, { recursive: true });
+  if (!options.root) fs.cpSync(example, root, { recursive: true });
   const at = (name) => path.join(root, 'simplesdd', ...name.split('/'));
   const file = (name) => (fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : null);
   const write = (name, text) => fs.writeFileSync(at(name), text);
@@ -35,26 +36,29 @@ async function open(t, { change = () => {}, ...options } = {}) {
   });
   const post = (where, body, headers) => ask('POST', where, body, { 'x-simplesdd': token, ...headers });
   const seen = async () => Object.fromEntries([...(await ask('GET', '/')).text.matchAll(/ data-key="([^"]+)" data-check="([^"]+)"/g)].map((m) => [m[1], m[2]]));
-  const click = async (key) => post('/confirm', { key, seen: await seen() });
+  // Like the button: the first click confirms, the second one takes it back.
+  const click = async (key) => {
+    const body = { key, seen: await seen() };
+    const answer = await post('/confirm', { ...body, confirmed: false });
+    return answer.status === 409 ? post('/confirm', { ...body, confirmed: true }) : answer;
+  };
   return { root, file, write, port, token, project, ask, post, seen, click };
 }
 
 const PICKUP = 'specs:id:store-pickup';
-const confirmed = (text) => [...text.matchAll(/^## (.+)\n(?:(?!## )[^\n]*\n)*?Confirmed: \d{4}-\d\d-\d\d$/gm)].map((m) => m[1]);
+const confirmed = (text) => [...text.matchAll(/^## (.+)\n(?:(?!## )[^\n]*\n)*?Confirmed: \d{4}-\d\d-\d\d · [0-9a-f]{12}$/gm)].map((m) => m[1]);
 
-test('a click writes the date into the spec and the words into CONFIRMED.md, and a second click leaves no trace', async (t) => {
-  const { file, click } = await open(t);
+test('a click writes one line beside the title, with the day and the check, and a second click leaves no trace', async (t) => {
+  const { file, click, seen } = await open(t);
   const before = file('specs/shopping.md');
-  assert.equal(file('CONFIRMED.md'), null);
+  const { [PICKUP]: check } = await seen();
   const answer = await click(PICKUP);
   assert.equal(answer.status, 200);
-  assert.deepEqual(answer.json().entries.map(([key]) => key), [PICKUP]);
-  assert.match(file('specs/shopping.md'), /Parent: Shopping for pet food\n\nConfirmed: \d{4}-\d\d-\d\d\n\n> Shoppers can reserve/);
+  assert.deepEqual(answer.json().entries.map(([key, entry]) => [key, entry.check, entry.text]), [[PICKUP, check, undefined]]);
+  assert.match(file('specs/shopping.md'), new RegExp(`\nE2E: e2e/pickup\.spec\.ts\nConfirmed: \\d{4}-\\d\\d-\\d\\d · ${check}\n\n> Shoppers can reserve`));
   assert.deepEqual(confirmed(file('specs/shopping.md')), ['Store pickup']);
-  assert.match(file('CONFIRMED.md'), /\n## Store pickup\n<!-- specs: store-pickup · check: [0-9a-f]{12} -->\n\nConfirmed: \d{4}-\d\d-\d\d\n\n> Shoppers can reserve a bag of food for free\.[^\n]*\n>\n> ### Chosen by the agent\n> - A shopper can reserve one bag at a time\.\n/);
   await click(PICKUP);
   assert.equal(file('specs/shopping.md'), before);
-  assert.equal(file('CONFIRMED.md'), null);
 });
 
 test('a visual confirms the specs that it explains, in all their files', async (t) => {
@@ -63,16 +67,29 @@ test('a visual confirms the specs that it explains, in all their files', async (
   const before = names.map(file);
   await click('visuals:id:one-bag');
   for (const name of names) assert.equal(file(name).match(/^Confirmed: /gm)?.length, 1, name);
-  assert.equal(file('CONFIRMED.md').match(/^## /gm).length, 3);
   await click('visuals:id:one-bag');
   assert.deepEqual(names.map(file), before);
+});
+
+test('the same click in a second window does not take the confirmation back', async (t) => {
+  const { file, post, seen } = await open(t);
+  const names = ['specs/shopping.md', 'specs/stock.md', 'visuals/one-bag.md'];
+  const body = { key: 'visuals:id:one-bag', seen: await seen(), confirmed: false };
+  assert.equal((await post('/confirm', body)).status, 200);
+  const after = names.map(file);
+  const second = await post('/confirm', body);
+  assert.equal(second.status, 409);
+  assert.deepEqual(second.json(), { stale: true });
+  assert.deepEqual(names.map(file), after);
+  assert.equal((await post('/confirm', { ...body, confirmed: true })).status, 200);
+  assert.doesNotMatch(names.map(file).join(), /^Confirmed: /m);
 });
 
 test('Windows line ends stay, also in a new line', async (t) => {
   const { file, click } = await open(t, { change: ({ file: read, write }) => write('specs/shopping.md', read('specs/shopping.md').replaceAll('\n', '\r\n')) });
   const before = file('specs/shopping.md');
   await click(PICKUP);
-  assert.match(file('specs/shopping.md'), /\r\nConfirmed: \d{4}-\d\d-\d\d\r\n\r\n> Shoppers/);
+  assert.match(file('specs/shopping.md'), /\r\nConfirmed: \d{4}-\d\d-\d\d · [0-9a-f]{12}\r\n\r\n> Shoppers/);
   assert.doesNotMatch(file('specs/shopping.md'), /[^\r]\n/);
   await click(PICKUP);
   assert.equal(file('specs/shopping.md'), before);
@@ -87,31 +104,52 @@ test('words that the reader did not see get no confirmation', async (t) => {
   // The same for a visual: a spec that it explains changed.
   assert.equal((await post('/confirm', { key: 'visuals:id:one-bag', seen: old })).status, 409);
   assert.equal((await post('/confirm', { key: 'specs:id:nothing', seen: old })).status, 409);
-  assert.equal(file('CONFIRMED.md'), null);
-});
-
-test('a changed spec keeps the old words, and an undo of the new confirmation brings them back', async (t) => {
-  const { file, write, click } = await open(t);
-  await click(PICKUP);
-  const first = file('CONFIRMED.md');
-  write('specs/shopping.md', file('specs/shopping.md').replace('24 hours', '48 hours'));
-  const [[, entry]] = (await click(PICKUP)).json().entries;
-  assert.match(entry.text.summary, /48 hours/);
-  assert.doesNotMatch(file('CONFIRMED.md'), /24 hours/);
-  await click(PICKUP);
-  assert.equal(file('CONFIRMED.md'), first);
-  // The line in the spec would say that the user confirmed 48 hours.
   assert.doesNotMatch(file('specs/shopping.md'), /^Confirmed:/m);
 });
 
-test('a removed spec stays in CONFIRMED.md until the user read it', async (t) => {
-  const { file, write, click, post } = await open(t);
+test('a changed spec shows the old words, and an undo of the new confirmation brings them back', async (t) => {
+  const { file, write, click, ask } = await open(t);
   await click(PICKUP);
-  write('specs/shopping.md', file('specs/shopping.md').replace(/\n## Store pickup[\s\S]*$/, ''));
-  write('specs/INDEX.md', file('specs/INDEX.md').replace(/^\| Store pickup .*\n/m, ''));
-  assert.match(file('CONFIRMED.md'), /## Store pickup/);
-  assert.deepEqual((await post('/forget', { key: PICKUP })).json().entries, []);
-  assert.equal(file('CONFIRMED.md'), null);
+  const line = file('specs/shopping.md').match(/^Confirmed: .*/m)[0];
+  write('specs/shopping.md', file('specs/shopping.md').replace('24 hours', '48 hours'));
+  const old = async () => JSON.parse((await ask('GET', '/')).text.match(/entries: (\[.*?\]), toggle:/)[1])[0]?.[1];
+  assert.match((await old()).text.summary, /24 hours/);
+  const [[, entry]] = (await click(PICKUP)).json().entries;
+  assert.equal(entry.text, undefined);
+  assert.notEqual(file('specs/shopping.md').match(/^Confirmed: .*/m)[0], line);
+  const [[, back]] = (await click(PICKUP)).json().entries;
+  assert.match(back.text.summary, /24 hours/);
+  assert.equal(file('specs/shopping.md').match(/^Confirmed: .*/m)[0], line);
+});
+
+test('a program that starts later finds the old words in Git, also after a new title, and without Git it says nothing', async (t) => {
+  const first = await open(t);
+  await first.click(PICKUP);
+  await first.click('visuals:id:one-bag');
+  const git = (...args) => execFileSync('git', ['-C', first.root, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { stdio: 'pipe' });
+  const old = async ({ ask }) => new Map(JSON.parse((await ask('GET', '/')).text.match(/entries: (\[.*?\]), toggle:/)[1]));
+  const change = (name, from, to) => first.write(name, first.file(name).replace(from, to));
+  git('init', '-q');
+  change('specs/stock.md', /^/, '<!-- a note -->\n');
+  git('add', '.');
+  git('commit', '-qm', 'One');
+  change('specs/shopping.md', '## Store pickup', '## Pickup in the shop');
+  change('visuals/one-bag.md', 'Explains: Store pickup', 'Explains: Pickup in the shop');
+  change('specs/shopping.md', '24 hours', '48 hours');
+  git('commit', '-qam', 'Two');
+  change('visuals/one-bag.md', '# One bag', '# A bag');
+  const entries = await old(await open(t, { root: first.root }));
+  assert.equal(entries.get(PICKUP).text.title, 'Store pickup');
+  assert.match(entries.get(PICKUP).text.summary, /24 hours/);
+  assert.match(entries.get('visuals:id:one-bag').text.title, /^One bag/);
+  assert.equal(entries.get('specs:id:low-stock-alerts').text, undefined);
+  // The spec moved to another file, and its line with it. Git gets the words only after the program started, for example with a merge.
+  first.write('specs/pickup.md', `# Pickup\n\n${first.file('specs/shopping.md').match(/## Pickup in the shop\n[^]*?(?=\n## |$)/)[0]}`.replace('48 hours', '72 hours').replace(/^Parent: .*\n/m, ''));
+  change('specs/shopping.md', /## Pickup in the shop\n[^]*?(?=\n## |$)/, '');
+  const late = await open(t, { root: first.root });
+  assert.match((await old(late)).get(PICKUP).text.summary, /24 hours/);
+  fs.renameSync(path.join(first.root, '.git'), path.join(first.root, 'git'));
+  assert.equal((await old(await open(t, { root: first.root }))).get(PICKUP).text, undefined);
 });
 
 test('a rule is added, changed and removed straight in CONSTITUTION.md', async (t) => {
@@ -141,7 +179,7 @@ test('only the page of this program can save: no other site, no other name, no r
     await ask('PUT', '/confirm', body),
   ];
   assert.deepEqual(refused.map(({ status }) => status), Array(8).fill(403));
-  assert.equal(file('CONFIRMED.md'), null);
+  assert.doesNotMatch(file('specs/shopping.md'), /^Confirmed:/m);
   assert.equal((await post('/confirm', body, { origin: `http://127.0.0.1:${port}` })).status, 200);
   // A page can hold no script but its own, stand in no other page and load nothing.
   const { headers } = await ask('GET', '/');
@@ -191,7 +229,6 @@ test('an edit during a click stays, gets no confirmation that nobody gave, and t
     assert.equal(fs.readFileSync, readFileSync, `the edit came: ${look}`);
     assert.equal(answer.status, 409, String(look));
     assert.equal(file('specs/shopping.md'), other);
-    assert.equal(file('CONFIRMED.md'), null);
   }
   // Another part of the same file changes right after the swap: the click counts, and the page loads again.
   write('specs/shopping.md', before);
@@ -201,6 +238,24 @@ test('an edit during a click stays, gets no confirmation that nobody gave, and t
   assert.equal(answer.status, 200);
   assert.match(file('specs/shopping.md'), /Confirmed: [^]*<!-- a note -->\n$/);
   assert.notEqual(answer.json().since, (await ask('GET', '/alive')).json().since);
+});
+
+test('a spec file that gets another name during a click is read again', async (t) => {
+  const { root, post, seen, file } = await open(t);
+  const known = await seen();
+  const [from, to] = ['shopping.md', 'shop.md'].map((name) => path.join(root, 'simplesdd', 'specs', name));
+  // The rename comes after the click read the texts and before it writes its line.
+  const read = fs.readFileSync;
+  let reads = 0;
+  t.mock.method(fs, 'readFileSync', (name, ...rest) => {
+    if (path.resolve(String(name)) === from && ++reads === 2) fs.renameSync(from, to);
+    return read(name, ...rest);
+  });
+  const answer = await post('/confirm', { key: PICKUP, seen: known });
+  t.mock.restoreAll();
+  assert.ok(reads >= 2);
+  assert.equal(answer.status, 200, answer.text);
+  assert.match(file('specs/shop.md'), /^Confirmed: /m);
 });
 
 test('the program stops by itself when no page asks any more, and on request', async (t) => {
@@ -238,7 +293,7 @@ test('a project keeps its address, and a taken one leads to the next', async (t)
 
 test('a click that cannot be saved in all files changes none of them', async (t) => {
   const { root, file, click } = await open(t);
-  const names = ['specs/shopping.md', 'specs/stock.md', 'visuals/one-bag.md', 'CONFIRMED.md'];
+  const names = ['specs/shopping.md', 'specs/stock.md', 'visuals/one-bag.md'];
   await click('specs:id:pet-food-filters');
   const before = names.map(file);
   const locked = path.join(root, 'simplesdd', 'specs', 'stock.md');
@@ -249,51 +304,29 @@ test('a click that cannot be saved in all files changes none of them', async (t)
   assert.deepEqual(names.map(file), before);
   // The next click is a first click, not an undo.
   assert.equal((await click('visuals:id:one-bag')).status, 200);
-  assert.equal(file('CONFIRMED.md').match(/^## /gm).length, 4);
+  assert.equal(names.flatMap((name) => file(name).match(/^Confirmed: /gm)).length, 4);
 });
 
-test('a click puts the lines in the specs right: one that is missing and one that is no longer true', async (t) => {
-  const { file, write, click } = await open(t);
-  await click(PICKUP);
-  await click('specs:id:low-stock-alerts');
-  const good = file('specs/shopping.md');
-  // The agent changed its mind: the words are back, the line is not.
-  write('specs/shopping.md', good.replace(/Confirmed: .*\n\n/, ''));
-  write('specs/stock.md', file('specs/stock.md').replace(/^> /m, '> New words. '));
-  // The click is on a topic in a third file.
-  assert.equal((await click('architecture:id:where-data-is-kept')).status, 200);
-  assert.equal(file('specs/shopping.md'), good);
-  assert.doesNotMatch(file('specs/stock.md'), /^Confirmed:/m);
-});
-
-test('a CONFIRMED.md that cannot be read is never overwritten', async (t) => {
-  const { root, file, write, ask, click } = await open(t);
-  await click(PICKUP);
-  await click('specs:id:low-stock-alerts');
-  const at = path.join(root, 'simplesdd', 'CONFIRMED.md');
-  const good = file('CONFIRMED.md');
-  const bytes = Buffer.from(good, 'utf16le');
+test('a file that is not saved as UTF-8 is never overwritten', async (t) => {
+  const { root, file, click } = await open(t);
+  const at = path.join(root, 'simplesdd', 'specs', 'stock.md');
+  const bytes = Buffer.concat([Buffer.from(file('specs/stock.md')), Buffer.from([0xe9])]);
   fs.writeFileSync(at, bytes);
-  const page = await ask('GET', '/');
-  assert.deepEqual([page.status, /CONFIRMED\.md is not saved as UTF-8/.test(page.text)], [500, true]);
+  const answer = await click('specs:id:low-stock-alerts');
+  assert.deepEqual([answer.status, /stock\.md is not saved as UTF-8/.test(answer.json().error)], [500, true]);
   assert.deepEqual(fs.readFileSync(at), bytes);
-  // One part lost its second line: it stays as it is, until the spec is confirmed again.
-  write('CONFIRMED.md', good.replace(/<!-- specs: store-pickup.*\n/, ''));
-  await click('specs:id:pet-food-filters');
-  assert.equal(file('CONFIRMED.md').match(/^## Store pickup$/gm).length, 1);
-  assert.match(file('CONFIRMED.md'), /> Shoppers can reserve/);
-  await click(PICKUP);
-  assert.equal(file('CONFIRMED.md').match(/^## Store pickup\n<!-- specs: store-pickup/gm).length, 1);
-  assert.equal(file('CONFIRMED.md').match(/^## Store pickup$/gm).length, 1);
 });
 
 test('a link to a place outside the project is not written through', { skip: process.platform === 'win32' }, async (t) => {
   const { root, click } = await open(t);
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'simplesdd-outside-'));
   t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(outside, 'x.md'), 'mine');
-  fs.symlinkSync(path.join(outside, 'x.md'), path.join(root, 'simplesdd', 'CONFIRMED.md'));
+  const spec = path.join(root, 'simplesdd', 'specs', 'shopping.md');
+  const text = fs.readFileSync(spec, 'utf8');
+  fs.writeFileSync(path.join(outside, 'x.md'), text);
+  fs.rmSync(spec);
+  fs.symlinkSync(path.join(outside, 'x.md'), spec);
   const answer = await click(PICKUP);
   assert.equal(answer.status, 500);
-  assert.equal(fs.readFileSync(path.join(outside, 'x.md'), 'utf8'), 'mine');
+  assert.equal(fs.readFileSync(path.join(outside, 'x.md'), 'utf8'), text);
 });

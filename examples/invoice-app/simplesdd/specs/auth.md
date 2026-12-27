@@ -2,6 +2,10 @@
 
 ## Google login
 
+Code: src/auth/
+Built by: Fable 5.2 (high)
+E2E: e2e/login.spec.ts
+
 > People sign in with their Google account. We never store a password.
 > They stay signed in for 30 days after their last visit.
 

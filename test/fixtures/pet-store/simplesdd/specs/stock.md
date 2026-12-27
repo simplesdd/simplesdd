@@ -3,6 +3,9 @@
 ## Low stock alerts
 <!-- id: low-stock-alerts -->
 
+Code: src/stock/
+Built by: Haiku 5.5 (low)
+
 > The store gets one email when a product drops below five bags.
 
 ### Chosen by the agent

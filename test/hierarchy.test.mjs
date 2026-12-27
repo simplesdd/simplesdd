@@ -3,29 +3,27 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { load, parseSpecFile, SPEC_COLUMNS } from '../lib/parse.mjs';
+import { load, parseSpecFile } from '../lib/parse.mjs';
 
-function project(t, specs, index) {
+function project(t, specs) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'simplesdd-tree-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.cpSync(new URL('../simplesdd/', import.meta.url), path.join(root, 'simplesdd'), { recursive: true });
   const dir = path.join(root, 'simplesdd', 'specs');
-  const rows = ['| Feature | Spec | Code | Built by | E2E |', '| --- | --- | --- | --- | --- |'];
   const groups = new Set(specs.map(([, parent]) => parent));
   for (const [title, parent, file = 'shop.md'] of specs) {
-    rows.push(`| ${title} | ${file} | - | - | - |`);
     const target = path.join(dir, file);
     if (!fs.existsSync(target)) fs.writeFileSync(target, '# Shop\n');
     const line = parent == null ? '' : `Parent: ${parent}\n\n`;
     const details = groups.has(title) ? '' : '\n### Details\n- Allow pickup.\n';
     fs.appendFileSync(target, `\n## ${title}\n\n${line}> Shoppers can order.\n${details}`);
   }
-  fs.writeFileSync(path.join(dir, 'INDEX.md'), index ?? rows.join('\n'));
+  // The order of the files is the one of the list.
+  fs.appendFileSync(path.join(dir, 'INDEX.md'), `\n${[...new Set(specs.map(([, , file = 'shop.md']) => `- ${file}\n`))].join('')}`);
   return load(root);
 }
 
-test('a spec can be both a spec item and a spec group, independent of file or index order', (t) => {
-  assert.deepEqual(SPEC_COLUMNS, ['Feature', 'Spec', 'Code', 'Built by', 'E2E']);
+test('a spec can be both a spec item and a spec group, independent of the file and its place there', (t) => {
   const { features, problems } = project(t, [
     ['Pickup deadline', 'Store pickup'],
     ['Shopping for pet food', null, 'catalog.md'],
@@ -33,20 +31,19 @@ test('a spec can be both a spec item and a spec group, independent of file or in
     ['Pet food filters', 'Shopping for pet food', 'catalog.md'],
   ]);
   assert.deepEqual(problems, []);
-  assert.deepEqual(features.map(f => f.parentIndex), [2, null, 1, 1]);
-  assert.deepEqual(features.map(f => f.parent), ['Store pickup', null, 'Shopping for pet food', 'Shopping for pet food']);
-  assert.ok(features.every(f => f.flags.length === 0 && f.box === null));
+  assert.deepEqual(features.map(f => f.parentIndex), [1, 2, null, 2]);
+  assert.deepEqual(features.map(f => f.parent), ['Store pickup', 'Shopping for pet food', null, 'Shopping for pet food']);
 });
 
 test('Parent inside the summary, a code fence or the details is ordinary spec text', () => {
   const spec = '## Shop\n~~~\nParent: Example\n~~~\n> Parent: Example.\n### Details\nParent: Example';
   const [block] = parseSpecFile(spec).blocks;
-  assert.equal(block.parent, null);
+  assert.deepEqual(block.facts, []);
   assert.deepEqual(block.summary, ['Parent: Example.']);
   assert.deepEqual(block.details, ['Parent: Example']);
 });
 
-test('a missing, misspelled, empty or repeated parent leaves the spec at the top level', (t) => {
+test('a missing, misspelled or empty parent leaves the spec at the top level, and of two parents the first one counts', (t) => {
   const { features, problems: all } = project(t, [
     ['Pickup', 'Shop'],
     ['Food', 'food'],
@@ -54,7 +51,7 @@ test('a missing, misspelled, empty or repeated parent leaves the spec at the top
     ['Dog food', 'Food\nParent: Pickup'],
     ['Prices', 'Prices'],
   ]);
-  assert.deepEqual(features.map(f => f.parentIndex), [null, null, null, null, null]);
+  assert.deepEqual(features.map(f => f.parentIndex), [null, null, null, 1, null]);
   const problems = all.filter(p => p.level === 'error');
   assert.equal(problems.length, 5);
   assert.ok(problems.every(p => p.level === 'error' && /^specs\/shop.md:\d+$/.test(p.where)));
@@ -64,10 +61,10 @@ test('a missing, misspelled, empty or repeated parent leaves the spec at the top
   }
 });
 
-test('ambiguous parent titles never attach a spec to an arbitrary row', (t) => {
+test('ambiguous parent titles never attach a spec to an arbitrary spec', (t) => {
   const { features, problems } = project(t, [['Food'], ['Food', null, 'catalog.md'], ['Filters', 'Food']]);
   assert.deepEqual(features.map(f => f.parentIndex), [null, null, null]);
-  assert.ok(problems.some(p => p.text.includes('Two rows')));
+  assert.ok(problems.some(p => p.text.includes('Two specs are named')));
   assert.ok(problems.some(p => p.text.includes('ambiguous parent')));
 });
 
@@ -79,18 +76,6 @@ test('a cycle leaves all specs visible and preserves valid children', (t) => {
   assert.ok(problems.every(p => p.level === 'error' && p.text.includes('parent cycle')));
 });
 
-test('new specs fit older indexes with optional columns and no checkboxes', (t) => {
-  const index = [
-    '| Status | Feature | Spec | Code | Built by | E2E |',
-    '| --- | --- | --- | --- | --- | --- |',
-    '| [x] | Shop | shop.md | src/ | - | - |',
-    '| - | Pickup | shop.md | - | - | - |',
-  ].join('\n');
-  const { features, problems } = project(t, [['Shop'], ['Pickup', 'Shop']], index);
-  assert.deepEqual(problems, []);
-  assert.deepEqual(features.map(f => f.parentIndex), [null, 0]);
-  assert.deepEqual(features.map(f => f.status), ['done', null]);
-});
 
 test('a spec group needs only a summary, and check says so when it holds more', (t) => {
   const { features, problems } = project(t, [['Shop'], ['Pickup', 'Shop'], ['Deadline', 'Pickup']]);
@@ -101,7 +86,6 @@ test('a spec group needs only a summary, and check says so when it holds more', 
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.cpSync(new URL('../simplesdd/', import.meta.url), path.join(root, 'simplesdd'), { recursive: true });
   const dir = path.join(root, 'simplesdd', 'specs');
-  fs.writeFileSync(path.join(dir, 'INDEX.md'), '| Feature | Spec | Code | Built by | E2E |\n| --- | --- | --- | --- | --- |\n| Shop | shop.md | - | - | - |\n| Pickup | shop.md | - | - | - |\n');
   fs.writeFileSync(path.join(dir, 'shop.md'), '# Shop\n\n## Shop\n\n> Shoppers can order.\n\n### Details\n- A list in the spec group.\n\n## Pickup\n\nParent: Shop\n\n> Shoppers can collect.\n');
   const flagged = load(root).problems;
   // The summary of Pickup says it all: a spec item needs no Details.

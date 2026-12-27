@@ -1,32 +1,26 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { cards, entryOf, readConfirmed, saveConfirmed, stateOf, toggle } from '../lib/confirm.mjs';
+import { cards, readConfirmed, toggle, withLines } from '../lib/confirm.mjs';
 import { render } from '../lib/dashboard.mjs';
-import { load } from '../lib/parse.mjs';
+import { load, parseSpecFile } from '../lib/parse.mjs';
 
 const example = fileURLToPath(new URL('./fixtures/pet-store', import.meta.url));
 
 // Pet Store without its visual: these tests count the cards of specs and topics.
 const plain = () => ({ ...load(example), visuals: [] });
 
-// A copy of a project, for the files that a click writes.
-function store(t, from = example) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'simplesdd-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.cpSync(from, root, { recursive: true });
-  return { root, undo: new Map() };
-}
+// What the program behind the page remembers from one click to the next.
+const store = () => ({ undo: new Map(), words: new Map() });
 const sample = fileURLToPath(new URL('../examples/sample', import.meta.url));
 
-// Runs the actual script of the page. Nothing stays in the browser: each page starts from CONFIRMED.md, and each click goes there.
-function openPage({ root, undo }, data) {
+// Runs the actual script of the page. Nothing stays in the browser: each confirmation stands beside its text in `data`.
+function openPage({ undo, words }, data) {
   const items = cards(data);
-  const html = render(data, { token: 'key', entries: stateOf(readConfirmed(root, items)) });
+  for (const { check, text } of items) words.set(check, text);
+  const stateOf = (entries) => items.filter(({ key }) => entries.has(key)).map(({ key }) => [key, { ...entries.get(key), text: words.get(entries.get(key).check) }]);
+  const html = render(data, { token: 'key', entries: stateOf(readConfirmed(items)) });
   const panels = new Map();
   function element(tag) {
     return {
@@ -66,17 +60,14 @@ function openPage({ root, undo }, data) {
     },
   };
   // The program behind the page, without the network. test/server.test.mjs has the real one.
-  const fetch = async (where, { body }) => {
+  const fetch = async (_, { body }) => {
     const { key, seen } = JSON.parse(body);
-    const entries = readConfirmed(root, items);
-    const before = new Map(entries);
-    if (where === '/forget') entries.delete(key);
-    else {
-      const item = items.find((one) => one.key === key);
-      assert.deepEqual(seen, Object.fromEntries([item, ...item.explains.map((k) => items.find((one) => one.key === k))].map((one) => [one.key, one.check])));
-      toggle(items, entries, undo, key, (part) => entryOf(part, '2026-12-27'));
-    }
-    saveConfirmed(root, items, before, entries);
+    const items = cards(data);
+    const entries = readConfirmed(items);
+    const item = items.find((one) => one.key === key);
+    assert.deepEqual(seen, Object.fromEntries([item, ...item.explains.map((k) => items.find((one) => one.key === k))].map((one) => [one.key, one.check])));
+    toggle(items, entries, undo, key, ({ check }) => ({ date: '2026-12-27', check }));
+    [...data.features, ...data.architecture, ...data.visuals].forEach((text, i) => { text.confirmed = entries.get(items[i].key) ?? null; });
     return { ok: true, json: async () => ({ entries: stateOf(entries) }) };
   };
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -89,7 +80,7 @@ function openPage({ root, undo }, data) {
 }
 
 test('a dot on the map has the state of its card', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = plain();
   const page = openPage(storage, data);
   const state = ({ panels }) => [0, 1, 2, 3].map((i) => panels.get(`dot-s-${i}`)).map(({ classList: { ok, stale }, attrs }) => [ok, stale, attrs['aria-label'].split(' · ')[1]]);
@@ -103,32 +94,32 @@ test('a dot on the map has the state of its card', async (t) => {
   assert.deepEqual(state(openPage(storage, data)), [[false, false, 'New'], [false, false, 'New'], [false, true, 'Changed'], [false, false, 'Not ready']]);
 });
 
-test('changing, reverting or removing a confirmed spec keeps the last text for review', async (t) => {
-  const storage = store(t);
+test('a changed spec shows what changed, and the words of the confirmation need no new one', async (t) => {
+  const storage = store();
   const data = plain();
   const initial = openPage(storage, data);
   for (const i of initial.cards.keys()) await initial.click(i);
   assert.equal(initial.panels.get('confirmed').textContent, 4);
   assert.equal(initial.panels.get('topics-confirmed').textContent, 2);
+  const { summary } = data.features[2];
   data.features[2].summary = ['Pickup takes 48 hours.'];
-  data.features.splice(1, 1);
   const after = openPage(storage, data);
-  assert.equal(after.panels.get('confirmed').textContent, 2);
-  assert.equal(after.cards[1].who.textContent, 'Reconfirm');
-  const diff = after.cards[1].children[0].children[1].children.flatMap(n => n.className === 'edit' ? n.children : n);
+  assert.equal(after.panels.get('confirmed').textContent, 3);
+  assert.equal(after.cards[2].who.textContent, 'Reconfirm');
+  const diff = after.cards[2].children[0].children[1].children.flatMap(n => n.className === 'edit' ? n.children : n);
   assert.match(diff.find(n => n.tag === 'del').textContent, /24 hours/);
   assert.match(diff.find(n => n.tag === 'ins').textContent, /48/);
-  const removed = after.panels.get('review-specs').children.find(n => n.className === 'removed');
-  assert.match(removed.children[0].textContent, /^Removed/);
+  // Old words that nobody saved: the page says so.
+  const unknown = openPage(store(), data).cards[2];
+  assert.equal(unknown.who.textContent, 'Reconfirm');
+  assert.deepEqual(unknown.children[0].children.slice(1).map(n => n.textContent), ['The words changed. The old ones were not found in Git.']);
   // The words that you confirmed are back: nothing to read again.
-  assert.deepEqual(openPage(storage, plain()).cards.map(c => c.who.textContent), Array(6).fill('Confirmed'));
-  // The reader read that a spec is gone.
-  await after.press(removed.children.at(-1));
-  assert.equal(openPage(storage, data).panels.get('review-specs').children.some(n => n.className === 'removed'), false);
+  data.features[2].summary = summary;
+  assert.deepEqual(openPage(storage, data).cards.map(c => c.who.textContent), Array(6).fill('Confirmed'));
 });
 
 test('a change in what the agent chose asks for a new confirmation and shows both texts', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = load(example);
   const pickup = openPage(storage, data).cards[2];
   pickup.button.onclick();
@@ -141,14 +132,10 @@ test('a change in what the agent chose asks for a new confirmation and shows bot
   assert.equal(line.children[0].textContent, 'Chosen by the agent · ');
   assert.deepEqual(line.children.flatMap(n => n.className === 'edit' ? n.children : n).filter(n => ['del', 'ins'].includes(n.tag)).map(n => n.textContent), ['one bag', 'two bags']);
   assert.equal(others.length, 0);
-  // A removed spec shows the list too.
-  data.features.splice(2, 1);
-  const removed = openPage(storage, data).panels.get('review-specs').children.find(n => n.className === 'removed');
-  assert.ok(removed.children.some(n => n.textContent.startsWith('Chosen by the agent\n- A shopper can reserve one bag')));
 });
 
-test('architecture topics have their own confirmations, track renames by ID and allow removal review', async (t) => {
-  const storage = store(t);
+test('architecture topics have their own confirmations and keep them after a new title', async (t) => {
+  const storage = store();
   const data = plain();
   const topic = data.architecture[0];
   data.architecture = [topic];
@@ -163,11 +150,6 @@ test('architecture topics have their own confirmations, track renames by ID and 
   assert.equal(changed.cards[1].who.textContent, 'Confirm');
   await changed.click(-1);
   assert.equal(openPage(storage, data).cards.at(-1).who.textContent, 'Confirmed');
-  data.architecture = [];
-  const archived = openPage(storage, data).panels.get('review-architecture');
-  archived.children[0].children.at(-1).onclick();
-  await new Promise(setImmediate);
-  assert.equal(openPage(storage, data).panels.get('review-architecture').children.length, 0);
 });
 
 // The three tabs and their panels, as far as the page's own code uses them.
@@ -282,19 +264,8 @@ test('a link opens a card at its title, Back returns to the link, and the search
   assert.deepEqual([parts['kids-0'].hidden, title.attrs['aria-expanded']], [false, 'true']);
 });
 
-test('a broken index cannot discard valid confirmations', async (t) => {
-  const storage = store(t);
-  const data = load(example);
-  await openPage(storage, data).click(0);
-  const broken = { ...data, features: [], problems: [{ level: 'error', where: 'specs/INDEX.md', text: 'Missing' }] };
-  assert.equal(openPage(storage, broken).panels.get('review-specs').children.length, 0);
-  assert.equal(openPage(storage, data).cards[0].who.textContent, 'Confirmed');
-  const empty = openPage(storage, { ...data, features: [] });
-  assert.equal(empty.panels.get('review-specs').children[0].className, 'removed');
-});
-
 test('one click on a visual confirms the specs it explains, and an undo takes back only that', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = load(example);
   const state = () => openPage(storage, data).cards.map((c) => c.who.textContent).join(' ');
   const click = (i) => openPage(storage, data).click(i);
@@ -320,7 +291,7 @@ test('one click on a visual confirms the specs it explains, and an undo takes ba
 });
 
 test('a change in a spec asks for the visual again, shows the change there and one click confirms both', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = load(example);
   await openPage(storage, data).click(6);
   data.features[2].summary = ['Pickup takes 48 hours.'];
@@ -334,7 +305,7 @@ test('a change in a spec asks for the visual again, shows the change there and o
 });
 
 test('a changed table and a changed picture ask for a new confirmation and show what was there', async (t) => {
-  const storage = store(t, sample);
+  const storage = store();
   const data = load(sample);
   for (const i of [5, 6]) await openPage(storage, data).click(i);
   const [animation, table] = data.visuals;
@@ -348,15 +319,10 @@ test('a changed table and a changed picture ask for a new confirmation and show 
   assert.deepEqual(line.children.flatMap((n) => n.className === 'edit' ? n.children : n).filter((n) => ['del', 'ins'].includes(n.tag)).map((n) => n.textContent), ['5', '9']);
   // The table itself shows what stood in the cell.
   assert.deepEqual(cards[6].rows.map((row) => row.cells.map((cell) => cell.children[0]?.textContent ?? '')), [['', '', ''], ['', '', ''], ['', '', ''], ['', '', 'up to 5 a day']]);
-  // A deleted visual shows as removed, and its specs keep their confirmation.
-  data.visuals = [animation];
-  const page = openPage(storage, data);
-  assert.equal(page.panels.get('review-visuals').children.find((n) => n.className === 'removed').children[0].textContent, 'Removed · Visual with a table');
-  assert.equal(page.cards[1].who.textContent, 'Confirmed');
 });
 
 test('an undo on one visual leaves what another confirmed visual explains', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = load(example);
   data.visuals.push({ ...data.visuals[0], id: 'second', title: 'Second', explains: [data.visuals[0].explains[0]] });
   const state = () => openPage(storage, data).cards.map((c) => c.who.textContent).join(' ');
@@ -373,7 +339,7 @@ test('an undo on one visual leaves what another confirmed visual explains', asyn
 });
 
 test('an undo after a wrong click brings back the change that waited', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = load(example);
   await openPage(storage, data).click(6);
   data.features[2].summary = ['Pickup takes 48 hours.'];
@@ -387,7 +353,7 @@ test('an undo after a wrong click brings back the change that waited', async (t)
 });
 
 test('a new line and a removed line show alone: the lines around them did not change', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = plain();
   const details = ['- One', '- Two', '- Three', '- Four'];
   data.features[2].details = details;
@@ -399,7 +365,7 @@ test('a new line and a removed line show alone: the lines around them did not ch
 });
 
 test('a mark that moves to another column and new words under a picture ask for a new confirmation', async (t) => {
-  const storage = store(t, sample);
+  const storage = store();
   const data = load(sample);
   const [animation, table] = data.visuals;
   table.body = table.body.map((line) => line.replace('| – | up to 5 a day |', '| ✓ | |'));
@@ -412,7 +378,7 @@ test('a mark that moves to another column and new words under a picture ask for 
 });
 
 test('the change view of a table compares a row with the same row', async (t) => {
-  const storage = store(t, sample);
+  const storage = store();
   const data = load(sample);
   const table = data.visuals[1];
   const head = ['| | Lab | Doctor |', '| :--- | :--- | :--- |'];
@@ -425,7 +391,7 @@ test('the change view of a table compares a row with the same row', async (t) =>
 });
 
 test('a new visual shows the change of a spec that the reader confirmed before', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = load(example);
   await openPage(storage, data).click(2);
   data.features[2].summary = ['Pickup takes 48 hours.'];
@@ -434,14 +400,11 @@ test('a new visual shows the change of a spec that the reader confirmed before',
   assert.match(cards[6].children[0].children[0].textContent, /^Store pickup · Changes since you confirmed/);
 });
 
-test('a visual that gets an ID keeps its confirmation, and an undo there leaves its specs', async (t) => {
-  const storage = store(t);
+test('an undo leaves the specs of a visual that was confirmed before the program started', async (t) => {
+  const storage = store();
   const data = load(example);
-  const { id } = data.visuals[0];
-  data.visuals[0].id = null;
   await openPage(storage, data).click(6);
-  data.visuals[0].id = id;
-  assert.equal(openPage(storage, data).cards[6].who.textContent, 'Confirmed');
+  storage.undo = new Map();
   await openPage(storage, data).click(6);
   assert.deepEqual([2, 3, 6].map((i) => openPage(storage, data).cards[i].who.textContent), ['Confirmed', 'Confirmed', 'Confirm']);
 });
@@ -450,7 +413,8 @@ test('the table marks only the row that changed, also when two rows start with t
   const data = load(sample);
   const table = data.visuals[1];
   const marks = async (before, after) => {
-    const storage = store(t, sample);
+    const storage = store();
+    for (const text of [...data.features, ...data.architecture, table]) text.confirmed = null;
     table.body = ['| Member | Code | Pays |', '| :--- | :--- | :--- |', ...before];
     await openPage(storage, data).click(6);
     table.body.splice(2, before.length, ...after);
@@ -465,7 +429,7 @@ test('the table marks only the row that changed, also when two rows start with t
 });
 
 test('an undo brings the change back when another visual explains the same spec', async (t) => {
-  const storage = store(t);
+  const storage = store();
   const data = load(example);
   data.visuals.push({ ...data.visuals[0], id: 'second', title: 'Second', explains: [data.visuals[0].explains[0]] });
   const state = () => openPage(storage, data).cards.map((c) => c.who.textContent).join(' ');
@@ -546,7 +510,7 @@ test('a spec that the user takes back by itself after a click on a visual gets i
 });
 
 test('a visual keeps its confirmation when only spaces change or a spec that it explains gets an ID', async (t) => {
-  const storage = store(t, sample);
+  const storage = store();
   const data = load(sample);
   const { id } = data.features[1];
   data.features[1].id = null;
@@ -556,43 +520,103 @@ test('a visual keeps its confirmation when only spaces change or a spec that it 
   assert.equal(openPage(storage, data).cards[6].who.textContent, 'Confirmed');
 });
 
-test('CONFIRMED.md with a merge conflict: the words that stand in the spec win, and no mark of git gets into the words', (t) => {
-  const { root } = store(t);
-  const file = path.join(root, 'simplesdd', 'CONFIRMED.md');
-  const items = cards(load(root));
-  const [one, two] = [items[1], items[2]];
-  // What each branch saved: the same spec with other words, and a second one only there.
-  const side = (words, date, ...more) => {
-    const entries = new Map([[one, { ...entryOf(one, date), ...(words && { check: 'aaaaaaaaaaaa', lines: [words] }) }], ...more.map((item) => [item, entryOf(item, date)])].map(([{ key }, entry]) => [key, entry]));
-    saveConfirmed(root, items, new Map(), entries);
-    return fs.readFileSync(file, 'utf8');
-  };
-  const ours = side('Other words.', '2026-12-27').split(/(?=^<!-- specs)/m);
-  const theirs = side('', '2026-12-26', two).split(/(?=^<!-- specs)/m);
-  for (const marks of [['<<<<<<< HEAD\n', '=======\n', '>>>>>>> feature\n'], ['<<<<<<< HEAD\n', '||||||| base\n<!-- specs: x -->\n> Old words.\n=======\n', '>>>>>>> feature\n']]) {
-    fs.writeFileSync(file, ours[0] + marks[0] + ours.slice(1).join('') + marks[1] + theirs.slice(1).join('') + marks[2]);
-    const entries = readConfirmed(root, items);
-    assert.deepEqual([...entries.keys()].sort(), [one.key, two.key].sort());
-    assert.deepEqual([entries.get(one.key).check, entries.get(one.key).date, entries.get(two.key).check], [one.check, '2026-12-26', two.check]);
-    assert.doesNotMatch(JSON.stringify([...entries]), /<<<|>>>|Old words/);
-    // The next click leaves a clean file.
-    saveConfirmed(root, items, new Map(), entries);
-    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /<<<|>>>|===|Other words/);
+const SPEC = `# Shop
+
+## Cart
+<!-- id: cart -->
+
+Parent: Shop
+Code: src/cart/
+
+> People fill a cart.
+
+### Details
+- Confirmed: this is a text of the user.
+
+## Pay
+> People pay by card.
+`;
+const nth = (text, title) => parseSpecFile(text.replaceAll('\r\n', '\n')).blocks.findIndex((block) => block.title === title);
+const lines = (text, title, values) => withLines(text, { kind: 'specs', title, nth: nth(text, title) }, values);
+
+test('a new line stands after the lines beside the title, and without it the file is as before', () => {
+  const one = lines(SPEC, 'Cart', { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  assert.equal(one, SPEC.replace('src/cart/\n', 'src/cart/\nConfirmed: 2026-12-27 · 980c5f2cd8c0\n'));
+  assert.deepEqual(parseSpecFile(one).blocks[0].facts.map(({ name }) => name), ['Parent', 'Code', 'Confirmed']);
+  assert.equal(lines(one, 'Cart', { Confirmed: null }), SPEC);
+  // The line changes in its place.
+  assert.equal(lines(one, 'Cart', { Confirmed: '2026-12-28 · 000000000000' }), one.replace('2026-12-27 · 980c5f2cd8c0', '2026-12-28 · 000000000000'));
+  // A spec with no line beside its title and no empty line under it.
+  const two = lines(SPEC, 'Pay', { Code: 'src/pay/', E2E: 'e2e/pay.spec.ts' });
+  assert.equal(two, SPEC.replace('## Pay\n', '## Pay\n\nCode: src/pay/\nE2E: e2e/pay.spec.ts\n\n'));
+  // Two lines of one kind: one stays. A title that is not there any more is an error: the file changed.
+  assert.equal(lines(SPEC.replace('Code: src/cart/', 'Code: a/\nCode: b/'), 'Cart', { Code: 'c/' }), SPEC.replace('src/cart/', 'c/'));
+  assert.throws(() => lines(SPEC, 'Nothing', { Code: 'c/' }), { code: 'CHANGED' });
+  // A comment above the summary: the first line stands under the title, and a second click leaves no trace.
+  const comment = '## Pay\n<!-- id: pay -->\n\n<!-- Ask Anna about the bank. -->\n> People pay by card.\n';
+  const three = lines(comment, 'Pay', { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  assert.equal(three, comment.replace('<!-- Ask', 'Confirmed: 2026-12-27 · 980c5f2cd8c0\n\n<!-- Ask'));
+  assert.equal(lines(three, 'Pay', { Confirmed: null }), comment);
+});
+
+test('Windows line ends and a table that starts a visual stay as they are', () => {
+  const windows = SPEC.replaceAll('\n', '\r\n');
+  const one = lines(windows, 'Cart', { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  assert.doesNotMatch(one, /[^\r]\n/);
+  assert.equal(lines(one, 'Cart', { Confirmed: null }), windows);
+  const visual = '# Who can pay\n\nExplains: Pay\n\n| | Owner |\n| --- | --- |\n| Pay | ✓ |\n';
+  const two = withLines(visual, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  assert.equal(two, visual.replace('Explains: Pay\n', 'Explains: Pay\nConfirmed: 2026-12-27 · 980c5f2cd8c0\n'));
+  assert.equal(withLines(two, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: null }), visual);
+});
+
+const DAY = '2026-12-27 · 980c5f2cd8c0';
+
+test('a new line finds its place in every file: no line end, no summary, two lines after a merge, a parent under the summary', () => {
+  // The last line has no line end, and the file gets none.
+  const open = '# Shop\n\n## Pay\n\n> People pay by card.\n\nParent: Shop';
+  assert.equal(lines(open, 'Pay', { Confirmed: DAY }), open.replace('> People', `Confirmed: ${DAY}\n\n> People`));
+  assert.equal(lines(lines(open, 'Pay', { Confirmed: DAY }), 'Pay', { Confirmed: null }), open);
+  const visual = '# Who can pay\n\n| | Owner |\n| --- | --- |\n| Pay | ✓ |\n\nExplains: Pay';
+  const one = withLines(visual, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: DAY });
+  assert.equal(one, `${visual}\nConfirmed: ${DAY}`);
+  assert.equal(withLines(one, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: null }), visual);
+  // No summary: under the ID, or under the title.
+  assert.equal(lines('## Pay\n<!-- id: pay -->\n\n### Details\n- By card.\n', 'Pay', { Code: 'src/pay/' }), '## Pay\n<!-- id: pay -->\n\nCode: src/pay/\n\n### Details\n- By card.\n');
+  assert.equal(lines('# Shop\n\n## Pay', 'Pay', { Code: 'src/pay/', E2E: 'e2e/pay.spec.ts' }), '# Shop\n\n## Pay\n\nCode: src/pay/\nE2E: e2e/pay.spec.ts');
+  // Git kept two lines after a merge.
+  const topic = '# Architecture\n\n## Hosting\n\nConfirmed: 2026-12-20 · aaaaaaaaaaaa\nConfirmed: 2026-12-21 · bbbbbbbbbbbb\n\n> It runs on one server.\n\n### Details\n- Linux.\n';
+  assert.equal(withLines(topic, { kind: 'architecture', title: 'Hosting' }, { Confirmed: DAY }), topic.replace(/Confirmed: [^]*bbbb/, `Confirmed: ${DAY}`));
+  assert.equal(withLines(topic, { kind: 'architecture', title: 'Hosting' }, { Confirmed: null }), topic.replace(/Confirmed: [^]*bbbb\n\n/, ''));
+  // A line of the user that goes on in the next one stays whole.
+  for (const more of ['that both sides sign.', '  that both sides sign.', '- the price without tax', '`docs/contract.md`', '~5 € per month.', '#123, ask Anna.']) {
+    const note = `## Pay\n\nNote: the bank wants a contract\n${more}\n\n> People pay by card.\n`;
+    assert.equal(lines(note, 'Pay', { Code: 'src/pay/' }), note.replace(`${more}\n`, `${more}\nCode: src/pay/\n`));
   }
 });
 
-test('only a date makes a line of the dashboard: other text after "Confirmed:" stays, and a second line goes', async (t) => {
-  const { root, undo } = store(t);
-  const file = path.join(root, 'simplesdd', 'specs', 'shopping.md');
-  const visual = path.join(root, 'simplesdd', 'visuals', 'one-bag.md');
-  const note = 'Confirmed: the price is from the contract, valid until March.';
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/(<!-- id: store-pickup -->\n)/, `$1${note}\n`));
-  fs.appendFileSync(visual, '\nWho may do it:\n\nConfirmed: 2026-01-01\n\nConfirmed: 2026-01-02\n');
-  const data = load(root);
-  assert.ok(data.problems.some(({ where }) => where.startsWith('specs/shopping.md')));
-  assert.doesNotMatch(data.visuals[0].body.join('\n'), /Confirmed/);
-  await openPage({ root, undo }, data).click(6);
-  assert.ok(fs.readFileSync(file, 'utf8').includes(note));
-  assert.equal(fs.readFileSync(file, 'utf8').match(/^Confirmed: \d/gm).length, 1);
-  assert.deepEqual(fs.readFileSync(visual, 'utf8').match(/^Confirmed: .*/gm), ['Confirmed: 2026-12-27']);
+test('a line goes to its own spec, also when another one has the same title', () => {
+  const two = '## Prices\n<!-- id: shop -->\n\n> Prices with tax.\n\n## Prices\n<!-- id: firm -->\n\n> Prices without tax.\n';
+  assert.equal(withLines(two, { kind: 'specs', title: 'Prices', nth: 1 }, { Confirmed: DAY }), two.replace('> Prices without', `Confirmed: ${DAY}\n\n> Prices without`));
+  const ready = (text) => { const { blocks } = parseSpecFile(text); return cards({ features: blocks.map((one) => ({ ...one, spec: 'prices.md' })) }).map((card) => [card.nth, card.ready]); };
+  assert.deepEqual(ready(two), [[0, true], [1, true]]);
+  // Without an ID nobody knows which one a click means.
+  assert.deepEqual(ready(two.replace(/<!-- .* -->\n/g, '')), [[0, false], [1, false]]);
+});
+
+test('only a day makes a line of the dashboard: other text after "Confirmed:" belongs to the user', () => {
+  const visual = '# An order\n\nExplains: Pay\n\nNew: the customer paid.\nConfirmed: 2026-12-20, 10:17, the shop has packed the bag.\nSent: it is on its way.\n';
+  const item = { kind: 'visuals', title: 'An order' };
+  const one = withLines(visual, item, { Confirmed: DAY });
+  assert.equal(one, visual.replace('Explains: Pay\n', `Explains: Pay\nConfirmed: ${DAY}\n`));
+  assert.equal(withLines(one, item, { Confirmed: null }), visual);
+  const spec = '## Pay\n\nConfirmed: the price is from the contract.\n\n> People pay by card.\n';
+  assert.equal(lines(spec, 'Pay', { Confirmed: null }), spec);
+  assert.deepEqual(parseSpecFile(spec).blocks[0].stray, [3]);
+});
+
+test('the name of a line can have other letters, and a line of the user can come twice', () => {
+  const [block] = parseSpecFile('## Pay\nPARENT: Shop\nCode : src/pay/\nbuilt By: Fable 5.2 (high)\nFollow-up: ask the bank\nreview: 2 found\nNote: one\nNote: two\nhttps://example.com\n\n> People pay by card.\n').blocks;
+  assert.deepEqual(block.facts.map(({ name }) => name), ['Parent', 'Code', 'Built by', 'Follow-up', 'review', 'Note', 'Note']);
+  assert.deepEqual(block.stray, [9]);
 });

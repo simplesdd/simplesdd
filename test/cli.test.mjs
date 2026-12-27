@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { run, VERSION } from '../lib/cli.mjs';
 import { cards as cardsOf } from '../lib/confirm.mjs';
-import { load } from '../lib/parse.mjs';
+import { load, parseSpecFile } from '../lib/parse.mjs';
 import { render } from '../lib/dashboard.mjs';
-import { projectId } from '../lib/server.mjs';
+import { createDashboard, listen, portOf, projectId } from '../lib/server.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -124,23 +124,226 @@ test('init keeps the text and the line endings of agent files', async (t) => {
   assert.doesNotMatch(r.out, /GEMINI/);
 });
 
-test('update replaces WORKFLOW.md and adds the required index columns that are missing', async (t) => {
+
+test('update moves the table of an older version and the dates of CONFIRMED.md into the specs', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
-  write(path.join(dir, 'simplesdd', 'WORKFLOW.md'), '# SimpleSDD workflow\n\nVersion 0.0.9 · https://simplesdd.dev\n');
-  write(path.join(dir, 'simplesdd', 'specs', 'INDEX.md'), '# Specs\r\n\r\n| Feature | Spec | Notes |\r\n| :--- | :--- | :--- |\r\n| Login | auth.md | mine |\r\n');
-  const r = await cli(dir, 'update');
-  assert.equal(r.code, 0);
-  assert.match(r.out, /0\.0\.9 -> /);
-  assert.match(r.out, /new columns: Code, Built by, E2E/);
-  assert.equal(fs.readFileSync(path.join(dir, 'simplesdd', 'WORKFLOW.md'), 'utf8'), fs.readFileSync(path.join(repo, 'simplesdd', 'WORKFLOW.md'), 'utf8'));
-  assert.equal(
-    fs.readFileSync(path.join(dir, 'simplesdd', 'specs', 'INDEX.md'), 'utf8'),
-    '# Specs\r\n\r\n| Feature | Spec | Notes | Code | Built by | E2E |\r\n| :--- | :--- | :--- | :--- | :--- | :--- |\r\n| Login | auth.md | mine | - | - | - |\r\n',
-  );
-  const again = await cli(dir, 'update');
-  assert.match(again.out, new RegExp(`already version ${VERSION.replace(/\./g, '\\.')}`));
-  assert.doesNotMatch(again.out, /new column/);
+  const at = (name) => path.join(dir, 'simplesdd', ...name.split('/'));
+  const read = (name) => fs.readFileSync(at(name), 'utf8');
+  write(at('WORKFLOW.md'), '# SimpleSDD workflow\n\nVersion 0.2.0 · https://simplesdd.dev\n');
+  const index = `# Specs
+
+One row per spec, spec groups too. Use the exact title.
+
+My own words.
+
+| Feature | Spec | Code | Built by | E2E | owner |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Shop | shop.md | src/ | - | - | - |
+| Pay | shop.md | src/pay/, a\\|b | Fable 5.2 (high) | e2e/pay.spec.ts | Ona |
+| Login | auth.md | - | - | - | - |
+
+More of my words.
+`.replaceAll('\n', '\r\n');
+  write(at('specs/INDEX.md'), index);
+  const shop = '# Shop\n\n## Shop\n<!-- id: shop -->\n\n> People buy.\n\n## Pay\n<!-- id: pay -->\n\nParent: Shop\n\nConfirmed: 2026-12-18\n\n> People pay by card.\n';
+  write(at('specs/shop.md'), shop);
+  write(at('specs/auth.md'), '# Login\n\n## Login\n\n> People log in.\n');
+  const part = (title, mark) => `\n## ${title}\n<!-- ${mark} -->\n\nConfirmed: 2026-12-18\n\n> Old words.\n`;
+  const confirmed = `# Confirmed\n${part('Pay', 'specs: pay · check: aaaaaaaaaaaa')}${part('Login', 'specs · check: bbbbbbbbbbbb')}${part('Gone', 'specs: gone · check: cccccccccccc')}`;
+  write(at('CONFIRMED.md'), confirmed);
+  // The older version asks for the update, and no other problem hides that.
+  assert.match((await cli(dir, 'check')).out, /specs\/INDEX\.md +This list is from an older version[^\n]*npx @simplesdd\/cli@latest update/);
+
+  // A row without its spec: nothing changes.
+  write(at('specs/INDEX.md'), index.replace('| Login |', '| Log in |'));
+  const refused = await cli(dir, 'update');
+  assert.equal(refused.code, 1);
+  assert.match(refused.err, /specs\/INDEX\.md:11: specs\/auth\.md has no spec with the title "Log in"/);
+  assert.deepEqual([read('specs/shop.md'), read('CONFIRMED.md'), read('WORKFLOW.md').includes('0.2.0')], [shop, confirmed, true]);
+
+  write(at('specs/INDEX.md'), index);
+  const done = await cli(dir, 'update');
+  assert.equal(done.code, 0, done.err);
+  assert.match(done.out, /~ simplesdd\/specs\/shop\.md\n[^]*- simplesdd\/CONFIRMED\.md/);
+  assert.equal(read('specs/shop.md'), '# Shop\n\n## Shop\n<!-- id: shop -->\n\nCode: src/\n\n> People buy.\n\n## Pay\n<!-- id: pay -->\n\nParent: Shop\nCode: src/pay/, a|b\nBuilt by: Fable 5.2 (high)\nE2E: e2e/pay.spec.ts\nOwner: Ona\nConfirmed: 2026-12-18 · aaaaaaaaaaaa\n\n> People pay by card.\n');
+  assert.match(read('specs/auth.md'), /## Login\n\nConfirmed: 2026-12-18 · bbbbbbbbbbbb\n\n> People log in\./);
+  assert.equal(fs.existsSync(at('CONFIRMED.md')), false);
+  const template = fs.readFileSync(path.join(repo, 'simplesdd', 'specs', 'INDEX.md'), 'utf8').replace(/\r\n/g, '\n').trim();
+  assert.equal(read('specs/INDEX.md'), `${template}\n\n- shop.md\n- auth.md\n\nMy own words.\n\nMore of my words.\n`.replaceAll('\n', '\r\n'));
+  assert.match((await cli(dir, 'check')).out, /no problems/);
+  // A second run has nothing to move.
+  const files = ['specs/shop.md', 'specs/auth.md', 'specs/INDEX.md'].map(read);
+  assert.doesNotMatch((await cli(dir, 'update')).out, /~/);
+  assert.deepEqual(['specs/shop.md', 'specs/auth.md', 'specs/INDEX.md'].map(read), files);
+});
+
+// A project of version 0.2 with one table and one file of confirmations.
+async function older(t, { rows = '| Pay | shop.md | src/pay/ | Fable 5.2 (high) | e2e/pay.spec.ts |', header = '| Feature | Spec | Code | Built by | E2E |', index, shop = '# Shop\n\n## Pay\n<!-- id: pay -->\n\n> People pay by card.\n', confirmed } = {}) {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const at = (name) => path.join(dir, 'simplesdd', ...name.split('/'));
+  write(at('WORKFLOW.md'), '# SimpleSDD workflow\n\nVersion 0.2.0 · https://simplesdd.dev\n');
+  write(at('specs/INDEX.md'), index ?? `# Specs\n\n${header}\n|${' :--- |'.repeat(header.split('|').length - 2)}\n${rows}\n`);
+  write(at('specs/shop.md'), shop);
+  if (confirmed) write(at('CONFIRMED.md'), `# Confirmed\n${confirmed}`);
+  const files = () => Object.fromEntries(['specs/INDEX.md', 'specs/shop.md', 'CONFIRMED.md', 'WORKFLOW.md'].map((name) => [name, fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : null]));
+  return { dir, at, files };
+}
+const part = (title, mark, words = '> People pay by card.', day = '2026-12-18') => `\n## ${title}\n<!-- ${mark} -->\n\nConfirmed: ${day}\n\n${words}\n`;
+
+test('update changes nothing when it cannot read a part of the older files, and says what to correct', async (t) => {
+  const cases = [
+    [{ rows: '| Pay | shop.md | src/{a|b}.ts | Fable 5.2 (high) | e2e/pay.spec.ts |' }, /specs\/INDEX\.md:5: The row has 6 cells\. The header has 5\./],
+    [{ rows: '| Pay | shop.md | - | - | - |\n\n| Send | shop.md | src/send/ | - | - |' }, /specs\/INDEX\.md:6: The table stops here, but rows follow\./],
+    [{ index: '# Specs\n\n| Feature | Spec | Code |\n| Pay | shop.md | src/ |\n' }, /specs\/INDEX\.md:1: The header row is there, but the line under it is missing\. .*\| :--- \| :--- \| :--- \|/],
+    [{ header: '| Feature | Spec | Code | Built by | E2E | |', rows: '| Pay | shop.md | - | - | - | ask Ona |' }, /specs\/INDEX\.md:5: "ask Ona" stands in a column without a name\./],
+    [{ rows: '| Pay | shop.md | src/pay/ | Fable 5.2 (high) | - |\n| Pay | shop.md | - | - | - |' }, /specs\/INDEX\.md:6: Two rows are named "Pay"\. Delete one\./],
+    [{ confirmed: `<<<<<<< HEAD\n${part('Pay', 'specs: pay · check: aaaaaaaaaaaa')}=======\n>>>>>>> other\n` }, /CONFIRMED\.md: Git left a merge conflict/],
+    [{ confirmed: '\n## Pay\n\nConfirmed: 2026-12-18\n\n> People pay by card.\n' }, /CONFIRMED\.md: The part "Pay" lost its date or its check\./],
+  ];
+  for (const [options, message] of cases) {
+    const { dir, files } = await older(t, options);
+    const before = files();
+    const result = await cli(dir, 'update');
+    assert.equal(result.code, 1);
+    assert.match(result.err, message);
+    assert.match(result.err, /Then run this command again\./);
+    assert.deepEqual(files(), before);
+    // The new check does not hide it.
+    assert.match((await cli(dir, 'check')).out, options.confirmed ? /CONFIRMED\.md +This file is from an older version/ : /This list is from an older version/);
+  }
+});
+
+test('update loses no word of the user: newer lines, own columns, own sentences, a spec with no summary', async (t) => {
+  const { dir, files } = await older(t, {
+    index: `# Specs
+Ask Ona before you add a group.
+
+One row per spec, spec groups too.
+We leave out the folder src/.
+
+| Feature | Spec | Code | Built by | E2E | Follow-up | Released |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Pay | shop.md | src/pay/ | Fable 5.2 (high) | nobody | ask the bank | no |
+| Send | shop.md | src/send/ | Fable 5.2 (high) | e2e/send.spec.ts | - | |
+
+- See shop.md first.
+`,
+    shop: '# Shop\n\n## Pay\n<!-- id: pay -->\n\nCode: src/checkout/\n\nConfirmed: the price is from the contract.\n\n> People pay by card.\n\n## Send\n\n### Details\n- By post.',
+  });
+  assert.equal((await cli(dir, 'update')).code, 0);
+  const now = files();
+  assert.equal(now['specs/shop.md'], '# Shop\n\n## Pay\n<!-- id: pay -->\n\nCode: src/checkout/\nBuilt by: Fable 5.2 (high)\nFollow-up: ask the bank\nReleased: no\n\nConfirmed: the price is from the contract.\n\n> People pay by card.\n\n## Send\n\nCode: src/send/\nBuilt by: Fable 5.2 (high)\nE2E: e2e/send.spec.ts\n\n### Details\n- By post.');
+  assert.match(now['specs/INDEX.md'], /\n- shop\.md\n\nAsk Ona before you add a group\.\n\nWe leave out the folder src\/\.\n\n- See shop\.md first\.\n$/);
+  assert.doesNotMatch((await cli(dir, 'check')).out, /specs\/INDEX\.md/);
+});
+
+test('update keeps each confirmation, and shows the old words of a spec that changed', async (t) => {
+  const { check } = cardsOf({ features: parseSpecFile('## Pay\n\n> People pay by card.\n').blocks }).find(({ title }) => title === 'Pay');
+  const line = (result) => result.files()['specs/shop.md'].match(/^Confirmed: .*/m)?.[0];
+  const move = async (options) => {
+    const project = await older(t, options);
+    const result = await cli(project.dir, 'update');
+    assert.equal(result.code, 0, result.err);
+    assert.equal(project.files()['CONFIRMED.md'], null);
+    return { ...project, ...result };
+  };
+  // A Markdown formatter puts an empty line under the title.
+  assert.equal(line(await move({ confirmed: part('Pay', `specs: pay · check: ${check}`).replace('## Pay\n', '## Pay\n\n') })), `Confirmed: 2026-12-18 · ${check}`);
+  // The spec got a new ID.
+  assert.equal(line(await move({ confirmed: part('Pay', `specs: payment · check: ${check}`) })), `Confirmed: 2026-12-18 · ${check}`);
+  // Two people confirmed it: the words that stand there now win, then the newest day.
+  assert.equal(line(await move({ confirmed: part('Pay', 'specs: pay · check: aaaaaaaaaaaa', '> Old.', '2026-12-20') + part('Pay', `specs: pay · check: ${check}`) })), `Confirmed: 2026-12-18 · ${check}`);
+  // Somebody confirmed it with the older version, and Git put both sides together.
+  const both = `## Pay\n<!-- id: pay -->\n\nConfirmed: 2026-12-10 · bbbbbbbbbbbb\n\n> People pay by card.\n`;
+  assert.equal(line(await move({ shop: `# Shop\n\n${both}`, confirmed: part('Pay', `specs: pay · check: ${check}`) })), `Confirmed: 2026-12-18 · ${check}`);
+  // The heading of the file is gone.
+  assert.equal(line(await move({ confirmed: `\n${part('Pay', `specs: pay · check: ${check}`)}`.replace('# Confirmed\n', '') })), `Confirmed: 2026-12-18 · ${check}`);
+  const changed = await move({ confirmed: part('Pay', 'specs: pay · check: aaaaaaaaaaaa', '> People pay in cash.\n>\n> ### Details\n> - Only euros.') + part('Pay', 'specs: pay · check: bbbbbbbbbbbb', '> Older.', '2026-12-01') });
+  assert.equal(line(changed), 'Confirmed: 2026-12-18 · aaaaaaaaaaaa');
+  assert.match(changed.out, /! "Pay" changed after you confirmed it on 2026-12-18\. These words you confirmed:\n> People pay in cash\.\n>\n> ### Details\n> - Only euros\.\n/);
+  assert.match(changed.out, /Start a new chat/);
+});
+
+test('update reads the columns of the first versions, columns with any name, and leaves other tables alone', async (t) => {
+  const { dir, files } = await older(t, {
+    index: `# Specs
+
+| Feature | Spec | Code | Built | E2E | Line | Cells | Note | Note | owner | समीक्षा |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Pay | shop.md | src/pay/ | 2026-12-08 Fable 5.2 (high) | 0 scenarios | Food | cold room | ask the bank | ask Ona | Ona | 3 मिलीं |
+
+# Notes of Ona
+
+Ask her first.
+
+## Later
+
+| Feature | Why later |
+| :--- | :--- |
+| Dark mode | Nobody asked for it yet |
+
+| Word | Meaning |
+| :--- | :--- |
+| Feature | What people can do |
+`,
+    shop: '# Shop\n\n## Pay\n\nOwner: Ben\nConfirmed: 2026-12-10 by the accountant, on the phone\n\n> People pay by card.\n',
+  });
+  assert.equal((await cli(dir, 'update')).code, 0);
+  const now = files();
+  assert.equal(now['specs/shop.md'], '# Shop\n\n## Pay\n\nOwner: Ben\nConfirmed: 2026-12-10 by the accountant, on the phone\nCode: src/pay/\nBuilt by: Fable 5.2 (high)\nLine: Food\nCells: cold room\nNote: ask the bank; ask Ona\nसमीक्षा: 3 मिलीं\n\n> People pay by card.\n');
+  assert.match(now['specs/INDEX.md'], /# Notes of Ona\n\nAsk her first\.\n\n## Later\n\n\| Feature \| Why later \|[^]*\| Dark mode \|[^]*\| Feature \| What people can do \|\n$/);
+  assert.doesNotMatch((await cli(dir, 'check')).out, /older version/);
+  assert.match((await cli(dir, 'update')).out, /Nothing|No other file|up to date/i);
+  assert.deepEqual(files(), now);
+});
+
+test('the list of files takes words after a name and "./", and the dashboard keeps its order', (t) => {
+  const dir = sandbox(t);
+  const at = (name) => path.join(dir, 'simplesdd', 'specs', name);
+  for (const name of ['a', 'b', 'c d']) write(at(`${name}.md`), `# ${name}\n\n## ${name}\n\n> People see it.\n`);
+  const order = (list) => { write(at('INDEX.md'), `# Specs\n\n${list}\n`); const data = load(dir); assert.ok(!data.problems.some(({ where }) => where.startsWith('specs/INDEX')), list); return data.features.map(({ spec }) => spec); };
+  for (const list of ['- c d.md\n- b.md — the second part\n- a.md: the first part', '- [C](./c d.md)\n- [B](./b.md) — more\n- ./a.md', '- `c d.md`\n- `b.md`: more\n- See a.md first.']) assert.deepEqual(order(list), ['c d.md', 'b.md', 'a.md']);
+});
+
+test('update stops the open dashboard of an older version', async (t) => {
+  const { dir } = await older(t);
+  let stopped = false;
+  const { server, project } = createDashboard(dir, { version: '0.2.0', onIdle: () => { stopped = true; } });
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const port = await listen(server, portOf(project));
+  if (port !== portOf(project)) return t.skip('another program uses the address');
+  assert.equal((await cli(dir, 'update')).code, 0);
+  assert.ok(stopped);
+});
+
+test('a copy of the page shows the old words of a changed spec, like the dashboard', async (t) => {
+  const dir = sandbox(t);
+  fs.cpSync(path.join(repo, 'examples', 'pet-store'), dir, { recursive: true });
+  const git = (...args) => execFileSync('git', ['-C', dir, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { stdio: 'pipe' });
+  git('init', '-q');
+  git('add', '.');
+  git('commit', '-qm', 'One');
+  const file = path.join(dir, 'simplesdd', 'specs', 'shopping.md');
+  write(file, fs.readFileSync(file, 'utf8').replace('within 30 days', 'within 60 days'));
+  await cli(dir, 'dashboard', '--no-open', '--out', 'copy.html');
+  assert.match(fs.readFileSync(path.join(dir, 'copy.html'), 'utf8').match(/entries: .*/)[0], /People can send an order back within 30 days\./);
+});
+
+test('check accepts two lines of the user with one name, and names a line that the dashboard does not show', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  write(path.join(dir, 'simplesdd', 'specs', 'shop.md'), '# Shop\n\n## Pay\n\nNote: ask Ann.\nNote: ask Ben.\n\n> People pay by card.\n');
+  assert.match((await cli(dir, 'check')).out, /no problems/);
+  write(path.join(dir, 'simplesdd', 'specs', 'shop.md'), '# Shop\n\n## Pay\n\nExplains: Shop\n\n> People pay by card.\n');
+  write(path.join(dir, 'simplesdd', 'ARCHITECTURE.md'), '# Architecture\n\n## Hosting\n\nCode: infra/\nReview: 2 found, 2 fixed\n\n> It runs on one server.\n');
+  write(path.join(dir, 'simplesdd', 'specs', 'work.md'), '# Work\n\n## Work\n\nNot built yet: nobody can work before March.\n\n> People work here.\n\n## Bags\n\nParent: Work\n\n> People pack bags.\n');
+  const { out } = await cli(dir, 'check');
+  assert.match(out, /specs\/shop\.md:5 +"Pay": the dashboard does not show the line `Explains:` here\. It belongs in a visual\./);
+  assert.match(out, /specs\/work\.md:3 +"Work" is a spec group: the dashboard does not show its line `Not built yet:`\. Move it to a spec of the group\./);
+  assert.doesNotMatch(out, /`Review:`/);
+  assert.match(out, /ARCHITECTURE\.md:5 +"Hosting": the dashboard does not show the line `Code:` here\. Move it to Details\./);
 });
 
 test('update gives an older table of decisions a place for the reason', async (t) => {
@@ -168,30 +371,16 @@ test('update and dashboard say so when simplesdd/ is missing', async (t) => {
 test('check lists what is broken and exits with 1', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
-  write(
-    path.join(dir, 'simplesdd', 'specs', 'INDEX.md'),
-    [
-      '| Status | Feature | Spec | Code | Built | Simplify | Review | E2E | Security |',
-      '| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |',
-      '| [x] | Login | auth.md | src/auth/ | - | - | - | - | - |',
-      '| done | Search | search.md | - | - | - | - | - | - |',
-      '| [ ] | Export | auth.md | - | - | - | - | yes | - |',
-      '',
-    ].join('\n'),
-  );
-  write(
-    path.join(dir, 'simplesdd', 'specs', 'auth.md'),
-    '# Auth\n\n## Login\n\n> One. Two. Three. Four.\n\n### Details\n- x\n\n## Orphan\n\n> S.\n\n- [x] Details match the summary\n\n### Details\n- y\n',
-  );
+  write(path.join(dir, 'simplesdd', 'specs', 'INDEX.md'), '# Specs\n\n- [Search](search.md)\n- auth.md\n');
+  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), '# Auth\n\n## Login\n\nParent: Accounts\nCode: src/\nCode: lib/\n\n> One. Two. Three. Four.\n\n## login\n\nConfirmed: 2026-12-18\n\n> S.\n');
   const r = await cli(dir, 'check');
   assert.equal(r.code, 1);
-  assert.match(r.out, /"Login" is `\[x\]` but `Built` is `-`/);
+  assert.match(r.out, /specs\/INDEX\.md:3 +The file specs\/search\.md does not exist/);
   assert.match(r.out, /the summary has 4 sentences/);
-  assert.match(r.out, /`Status` is "done"/);
-  assert.match(r.out, /the spec file specs\/search\.md does not exist/);
-  assert.match(r.out, /no `## Export` block in specs\/auth\.md/);
-  assert.match(r.out, /"Orphan" has no row in specs\/INDEX\.md/);
-  assert.match(r.out, /`E2E` should be/);
+  assert.match(r.out, /"Login" has no parent named "Accounts"/);
+  assert.match(r.out, /specs\/auth\.md:7 +"Login" has more than one Code line/);
+  assert.match(r.out, /Two specs are named "login"/);
+  assert.match(r.out, /specs\/auth\.md:13 +"login": this `Confirmed:` line does not count, because it has no check of the words/);
 });
 
 test('check passes on the example and finds simplesdd/ from a subfolder', async () => {
@@ -203,11 +392,7 @@ test('check passes on the example and finds simplesdd/ from a subfolder', async 
 test('dashboard writes one page that loads nothing and escapes the Markdown', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
-  write(
-    path.join(dir, 'simplesdd', 'specs', 'INDEX.md'),
-    '| Status | Feature | Spec | Code | Built | Simplify | Review | E2E | Security |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| [x] | <script>alert(1)</script> | x.md | `src/` | 2026-12-01 Fable 5.2 (high) | - | - | - | - |\n',
-  );
-  write(path.join(dir, 'simplesdd', 'specs', 'x.md'), '# X\n\n## <script>alert(1)</script>\n\n> A <b>summary</b>.\n\n- [x] Details match the summary\n\n### Details\n- `<img src=x onerror=alert(1)>`\n');
+  write(path.join(dir, 'simplesdd', 'specs', 'x.md'), '# X\n\n## <script>alert(1)</script>\n\nCode: <img src=x>\nReview: <img src=x>\n\n> A <b>summary</b>.\n\n- [x] Details match the summary\n\n### Details\n- `<img src=x onerror=alert(1)>`\n');
   const out = path.join(dir, 'out', 'page.html');
   const r = await cli(dir, 'dashboard', '--no-open', '--out', out);
   assert.equal(r.code, 0);
@@ -235,15 +420,13 @@ test('an unknown command and an unknown option exit with 1', async (t) => {
   assert.equal((await cli(dir, 'help')).code, 0);
 });
 
-const INDEX_HEAD = '| Status | Feature | Spec | Code | Built | Simplify | Review | E2E | Security |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n';
-const LOGIN_SPEC = '# Auth\n\n## Login\n\n> People sign in.\n\n- [x] Details match the summary\n\n### Details\n- One button.\n';
+const LOGIN_SPEC = '# Auth\n\n## Login\n\n> People sign in.\n\n### Details\n- One button.\n';
 
-// A project with one feature. `cells` are the five cells after `Code`.
-async function oneFeature(t, cells) {
+// A project with one spec. `lines` stand between its title and its summary.
+async function oneSpec(t, lines = '') {
   const dir = sandbox(t);
   await cli(dir, 'init');
-  write(path.join(dir, 'simplesdd', 'specs', 'INDEX.md'), `${INDEX_HEAD}| [x] | Login | auth.md | src/auth/ | ${cells} |\n`);
-  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC);
+  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('## Login\n', `## Login\n\n${lines}\n`));
   return dir;
 }
 
@@ -319,41 +502,11 @@ test('a word after the command and a --dir that does not exist are errors', asyn
   assert.equal((await cli(dir, 'help', 'check')).code, 0);
 });
 
-test('check counts in the singular and reads a cell that is not a stamp without a crash', async (t) => {
-  const dir = await oneFeature(t, '2026-12-20 Fable 5.2 (high) | n/a | no | 3 scenarios, - | `-`');
-  const r = await cli(dir, 'check');
-  assert.equal(r.code, 0);
-  assert.match(r.out, /1 spec, 0 decisions, 0 rules, 0 architecture topics\./);
-  assert.match(r.out, /`Simplify` is "n\/a"\. Write `-`/);
-  assert.match(r.out, /`Review` is "no"\. Write `-`/);
-  assert.match(r.out, /`E2E` should be/);
-  const f = load(dir).features[0];
-  assert.deepEqual([f.simplify, f.review, f.security], [null, null, null]);
-});
 
-test('check warns about a stamp with no effort and a check older than the build', async (t) => {
-  const dir = await oneFeature(t, '2026-12-20 Fable 5.2 | - | 2026-12-01 Opus 5.5 (high) | - | -');
-  const r = await cli(dir, 'check');
-  assert.equal(r.code, 0);
-  assert.match(r.out, /`Built` should be `YYYY-MM-DD Model \(effort\)`\. It is "2026-12-20 Fable 5\.2"/);
-  assert.match(r.out, /`Review` \(2026-12-01\) is older than `Built` \(2026-12-20\)/);
-});
 
-test('check says so when a row has too many cells or the table is cut in two', async (t) => {
-  const dir = await oneFeature(t, '2026-12-20 Fable 5.2 (high) | - | - | - | -');
-  const index = path.join(dir, 'simplesdd', 'specs', 'INDEX.md');
-  write(index, `${INDEX_HEAD}| [x] | Login | auth.md | src/a | src/b | 2026-12-20 Fable 5.2 (high) | - | - | - | - |\n`);
-  const wide = await cli(dir, 'check');
-  assert.equal(wide.code, 1);
-  assert.match(wide.out, /The row has 10 cells\. The header has 9\./);
-  write(index, `${INDEX_HEAD}\n| [x] | Login | auth.md | src/auth/ | 2026-12-20 Fable 5.2 (high) | - | - | - | - |\n`);
-  const cut = await cli(dir, 'check');
-  assert.equal(cut.code, 1);
-  assert.match(cut.out, /The table stops here, but rows follow/);
-});
 
 test('check warns about what a summary and a spec block must not hold', async (t) => {
-  const dir = await oneFeature(t, '2026-12-20 Fable 5.2 (high) | - | - | - | -');
+  const dir = await oneSpec(t);
   write(
     path.join(dir, 'simplesdd', 'specs', 'auth.md'),
     '# Auth\n\n## Login\n\n> People sign in, e.g. with Google. The code is in `src/auth/login.ts`.\n\nA line that no one sees.\n\n- [x] Details match the summary. Keep the 30 days?\n\n### Details\n- One button.\n',
@@ -434,30 +587,15 @@ test('update leaves an index alone that is not saved as UTF-8', async (t) => {
   assert.match((await cli(dir, 'update')).out, /new column: Why/);
 });
 
-test('an older index takes the model and the test as the current workflow writes them', async (t) => {
-  const dir = await oneFeature(t, 'Fable 5.2 (high) | - | - | e2e/login.spec.ts | -');
-  assert.match((await cli(dir, 'check')).out, /no problems/);
-  const [login] = load(dir).features;
-  assert.deepEqual([login.builtBy, login.e2eTest], [{ model: 'Fable 5.2', effort: 'high' }, 'e2e/login.spec.ts']);
-  assert.match((await cli(await oneFeature(t, 'yes | - | - | yes | -'), 'check')).out, /`Built` should be[\s\S]*`E2E` should be/);
-});
 
 test('the command prints no control character from a Markdown file', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
-  write(path.join(dir, 'simplesdd', 'specs', 'INDEX.md'), `${INDEX_HEAD}| x\u001b[3A\u001b[J | Login | auth.md | - | - | - | - | - | - |\n`);
-  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC);
+  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('## Login\n', '## Login x\u001b[3A\u001b[J\n\nParent: Shop\n'));
   const r = await cli(dir, 'check');
   assert.equal(r.code, 1);
   assert.equal(r.out.includes('\u001b'), false);
-  assert.match(r.out, /`Status` is "x\?\[3A\?\[J"/);
-});
-
-test('a user check of zero scenarios is not counted as e2e tests', async (t) => {
-  const dir = await oneFeature(t, '2026-12-20 Fable 5.2 (high) | - | - | 0 scenarios, checked by user | -');
-  const { flags } = load(dir).features[0];
-  assert.ok(flags.includes('no-e2e'));
-  assert.ok(flags.includes('e2e-not-read'));
+  assert.match(r.out, /"Login x\?\[3A\?\[J" has no parent/);
 });
 
 test('the dashboard of a new project says that there are no specs yet', async (t) => {
@@ -468,53 +606,29 @@ test('the dashboard of a new project says that there are no specs yet', async (t
   assert.doesNotMatch(html, /id="confirmed"|<article id=|<button class="confirm"/);
 });
 
-const BUILT = '2026-12-01 Fable 5.2 (high)';
-
-test('check finds rows that a merge conflict or an empty line cut off', async (t) => {
-  const dir = await oneFeature(t, `${BUILT} | - | - | - | -`);
-  const index = path.join(dir, 'simplesdd', 'specs', 'INDEX.md');
-  const row = `| [x] | Login | auth.md | src/auth/ | ${BUILT} | - | - | - | - |\n`;
-  write(index, `${INDEX_HEAD}${row}<<<<<<< HEAD\n| [ ] | Export | auth.md | - | - | - | - | - | - |\n=======\n| [ ] | Import | auth.md | - | - | - | - | - | - |\n>>>>>>> import\n`);
-  const conflict = await cli(dir, 'check');
+test('check finds rows that a merge conflict or an empty line cut off, and rows with a wrong number of cells', async (t) => {
+  const dir = await oneSpec(t);
+  const index = path.join(dir, 'simplesdd', 'decisions', 'INDEX.md');
+  const head = '| Date | Decision | Chosen | Rejected | Why |\n| :--- | :--- | :--- | :--- | :--- |\n';
+  const row = (title) => `| 2026-12-01 | ${title} | Cookie | Token | Safer |\n`;
+  const check = async (text) => { write(index, text); return cli(dir, 'check'); };
+  const conflict = await check(`${head}${row('One')}<<<<<<< HEAD\n${row('Two')}=======\n${row('Three')}>>>>>>> import\n`);
   assert.equal(conflict.code, 1);
-  assert.match(conflict.out, /specs\/INDEX\.md:4 +The table stops here, but rows follow/);
-
-  write(index, `${INDEX_HEAD}${row}\n<!-- week 2 -->\n\n| [ ] | Export | auth.md | - | - | - | - | - | - |\n`);
-  assert.match((await cli(dir, 'check')).out, /The table stops here, but rows follow/);
-
+  assert.match(conflict.out, /decisions\/INDEX\.md:4 +The table stops here, but rows follow/);
+  assert.match((await check(`${head}${row('One')}\n<!-- week 2 -->\n\n${row('Two')}`)).out, /The table stops here, but rows follow/);
   // A second table and a table in a comment are not rows of the index.
-  write(index, `${INDEX_HEAD}${row}\n<!--\n| [ ] | Old | auth.md | - | - | - | - | - | - |\n-->\n\n| Key | Meaning |\n| --- | --- |\n| - | nobody |\n`);
-  assert.match((await cli(dir, 'check')).out, /no problems/);
+  assert.match((await check(`${head}${row('One')}\n<!--\n${row('Old')}-->\n\n| Key | Meaning |\n| --- | --- |\n| - | nobody |\n`)).out, /no problems/);
+  assert.match((await check(`${head}| 2026-12-01 | One | Cookie |\n`)).out, /The row has 3 cells\. The header has 5\. Write `-` in each cell that has no value\./);
+  assert.match((await check(`${head}| 2026-12-01 | One | Cookie | a | b | c |\n`)).out, /The row has 6 cells\. The header has 5\. Write a `\|` inside a cell as/);
+  const bare = (await check(`${head.split('\n')[0]}\n${row('One')}`)).out;
+  assert.match(bare, /The header row is there, but the line under it is missing/);
+  assert.doesNotMatch(bare, /No table with a/);
 });
 
-test('check reads a pasted line separator in a cell without a crash', async (t) => {
-  const dir = await oneFeature(t, `${BUILT}\u2028fixed twice | - | - | 2 scenarios\u2029, ${BUILT} | -`);
-  const r = await cli(dir, 'check');
-  assert.equal(r.code, 0);
-  assert.doesNotMatch(r.out + r.err, /failed|Cannot read/);
-  assert.match(r.out, /`Built` should be `YYYY-MM-DD Model \(effort\)`/);
-});
-
-test('check says so when a row has too few cells or the line of dashes is missing', async (t) => {
-  const dir = await oneFeature(t, `${BUILT} | - | - | - | -`);
-  const index = path.join(dir, 'simplesdd', 'specs', 'INDEX.md');
-  write(index, `${INDEX_HEAD}| [ ] | Login | auth.md |\n`);
-  const short = await cli(dir, 'check');
-  assert.equal(short.code, 1);
-  assert.match(short.out, /The row has 3 cells\. The header has 9\. Write `-` in each cell that has no value\./);
-
-  write(index, `${INDEX_HEAD.split('\n')[0]}\n| [x] | Login | auth.md | src/auth/ | ${BUILT} | - | - | - | - |\n`);
-  const bare = await cli(dir, 'check');
-  assert.match(bare.out, /The header row is there, but the line under it is missing/);
-  assert.doesNotMatch(bare.out, /No table with a `Feature` column/);
-});
-
-test('a word for "not yet" in a check column is not counted as a check', async (t) => {
-  const dir = await oneFeature(t, `${BUILT} | not yet | TBD | todo | pending`);
-  const r = await cli(dir, 'check');
-  assert.equal((r.out.match(/Write `-` for not yet/g) ?? []).length, 4);
+test('a word for "not yet" says nothing in a line, but in a decision it can be an option', async (t) => {
+  const dir = await oneSpec(t, 'Code: -\nBuilt by: not yet\nE2E: todo\n');
   const [f] = load(dir).features;
-  assert.deepEqual([f.simplify, f.review, f.e2e, f.security], [null, null, null, null]);
+  assert.deepEqual([f.code, f.builtBy, f.e2eTest], ['', null, '']);
 
   // In `Rejected` such a word can be a real option.
   write(path.join(dir, 'simplesdd', 'decisions', 'INDEX.md'), '| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-01 | First status | Draft | Pending | user | `Active` | `auth.md` |\n');
@@ -523,14 +637,14 @@ test('a word for "not yet" in a check column is not counted as a check', async (
 });
 
 test('check compares the date of a decision row with its entry', async (t) => {
-  const dir = await oneFeature(t, `${BUILT} | - | - | - | -`);
+  const dir = await oneSpec(t);
   write(path.join(dir, 'simplesdd', 'decisions', 'INDEX.md'), '| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-11-01 | Session storage | Cookie | Token | user | Active | auth.md |\n');
   write(path.join(dir, 'simplesdd', 'decisions', 'auth.md'), '# Decisions: auth\n\n## 2026-12-01 — Session storage\n\n- **Chosen:** Cookie\n- **Rejected:** Token\n- **Why:** Safer.\n- **By:** user\n- **Status:** Active\n');
   assert.match((await cli(dir, 'check')).out, /`Date` is "2026-11-01" here and "2026-12-01" in decisions\/auth\.md/);
 });
 
 test('the summary check knows short forms and more file names', async (t) => {
-  const dir = await oneFeature(t, `${BUILT} | - | - | - | -`);
+  const dir = await oneSpec(t);
   const spec = (summary) => write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('> People sign in.', `> ${summary}`));
   spec('A reminder goes out at 9 a.m. on the due date. Prices are shown excl. VAT. You can turn it off.');
   assert.match((await cli(dir, 'check')).out, /no problems/);
@@ -547,8 +661,8 @@ test('the summary check knows short forms and more file names', async (t) => {
 });
 
 test('a second question under the box is read, and two boxes do not hide an empty one', async (t) => {
-  const dir = await oneFeature(t, `${BUILT} | - | - | - | -`);
-  const spec = (box) => write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('- [x] Details match the summary', box));
+  const dir = await oneSpec(t);
+  const spec = (box) => write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('### Details', `${box}\n\n### Details`));
   spec('- [ ] Details match the summary — question: Keep the limit?\n  The cache has no size limit. Cap it?');
   assert.match((await cli(dir, 'check')).out, /no problems/);
   assert.deepEqual(load(dir).features[0].questions, ['Keep the limit?', 'The cache has no size limit. Cap it?']);
@@ -566,9 +680,8 @@ test('a second question under the box is read, and two boxes do not hide an empt
 });
 
 test('the dashboard keeps the stars of two paths in one cell', async (t) => {
-  const dir = await oneFeature(t, `${BUILT} | - | - | - | -`);
-  write(path.join(dir, 'simplesdd', 'specs', 'INDEX.md'), `${INDEX_HEAD}| [x] | Login | auth.md | \`src/auth/**\`, \`test/auth/**\` | ${BUILT} | - | - | - | - |\n`);
-  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('- One button.', '- **Use `pnpm` only.** The code is in `src/**`.'));
+  const dir = await oneSpec(t);
+  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('## Login\n', '## Login\n\nCode: `src/auth/**`, `test/auth/**`\n').replace('- One button.', '- **Use `pnpm` only.** The code is in `src/**`.'));
   const html = render(load(dir));
   assert.ok(html.includes('<code>src/auth/**</code>, <code>test/auth/**</code>'));
   assert.ok(html.includes('<strong>Use <code>pnpm</code> only.</strong> The code is in <code>src/**</code>.'));
@@ -622,36 +735,24 @@ test('an empty value for --dir or --out is an error', async (t) => {
   assert.equal(fs.existsSync(path.join(dir, 'simplesdd')), false);
 });
 
-test('update adds a column to a row that ends in an escaped pipe and keeps old line ends', async (t) => {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  const index = path.join(dir, 'simplesdd', 'specs', 'INDEX.md');
-  write(index, '# Specs\r\r| Feature | Spec | Notes |\r| :--- | :--- | :--- |\r| Pipe end | auth.md | a \\|\r');
-  const r = await cli(dir, 'update');
-  assert.match(r.out, /new columns: Code, Built by, E2E/);
-  const text = fs.readFileSync(index, 'utf8');
-  assert.equal(text.includes('\n'), false);
-  assert.ok(text.endsWith('| Pipe end | auth.md | a \\| | - | - | - |\r'));
-});
 
 test('check warns about an API id as model, a file with no title and empty Details', async (t) => {
-  const dir = await oneFeature(t, '2026-12-01 claude-fable-5-2 (high) | - | - | 2 scenarios, 2026-12-02 gpt-5.1-codex (high) | -');
-  const api = await cli(dir, 'check');
-  assert.match(api.out, /`Built` names the model "claude-fable-5-2"\. That is an API id\./);
-  assert.match(api.out, /`E2E` names the model "gpt-5\.1-codex"/);
-
-  const clean = await oneFeature(t, '2026-12-01 GPT-5.1 Codex (high) | 2026-12-02 o3-mini (high) | - | - | -');
-  assert.match((await cli(clean, 'check')).out, /no problems/);
-  write(path.join(clean, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('# Auth\n\n', '').replace('- One button.\n', ''));
-  const bare = await cli(clean, 'check');
+  const api = await cli(await oneSpec(t, 'Built by: claude-fable-5-2 (high)\n'), 'check');
+  assert.equal(api.code, 0);
+  assert.match(api.out, /specs\/auth\.md:5 +"Login": `Built by` names the model "claude-fable-5-2 \(high\)"\. That is an API id\./);
+  for (const name of ['GPT-5.1 Codex (high)', 'o3-mini (high)']) assert.match((await cli(await oneSpec(t, `Built by: ${name}\n`), 'check')).out, /no problems/, name);
+  const dir = await oneSpec(t);
+  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('# Auth\n\n', '').replace('- One button.\n', ''));
+  const bare = await cli(dir, 'check');
+  assert.match(bare.out, /1 spec, 0 decisions, 0 rules, 0 architecture topics\./);
   assert.match(bare.out, /specs\/auth\.md +The file has no `#` title/);
   assert.match(bare.out, /"Login": `### Details` is empty/);
 });
 
 test('dashboard shows a question as written, with a capital letter only on a plain first word', async (t) => {
-  const dir = await oneFeature(t, BUILT);
+  const dir = await oneSpec(t);
   const spec = path.join(dir, 'simplesdd', 'specs', 'auth.md');
-  write(spec, fs.readFileSync(spec, 'utf8').replace('- [x] Details match the summary', '- [ ] Details match the summary — e2e scenario 3 fails. Fix the code?\n  - keep one button?'));
+  write(spec, fs.readFileSync(spec, 'utf8').replace('### Details', '- [ ] Details match the summary — e2e scenario 3 fails. Fix the code?\n  - keep one button?\n\n### Details'));
   const out = path.join(dir, 'd.html');
   await cli(dir, 'dashboard', '--no-open', '--out', out);
   const html = fs.readFileSync(out, 'utf8');
@@ -716,7 +817,7 @@ test('the top row counts the confirmed specs, the end-to-end tests and the model
   assert.deepEqual(bar(), ['2 var(--m1)', '1 var(--m2)']);
   // A spec with no record gets the last part. A name is text, never markup.
   data.features[1].builtBy = null;
-  data.features[2].builtBy = { model: '<i>x', effort: '?' };
+  data.features[2].builtBy = { model: '<i>x', effort: null };
   assert.deepEqual(models(), [['1 spec', '&lt;i&gt;x', '33%'], ['1 spec', 'Sonnet 5.5', '33%'], ['1 spec', 'Not recorded', '33%']]);
   assert.equal(bar().at(-1), '1 var(--line)');
   // Five models get a colour of their own. The rest is one part.
@@ -763,7 +864,7 @@ test('confirmation follows the content of one spec, not its parent, its parts or
   assert.deepEqual(partChanged.slice(2), original.slice(2));
   // Empty lines and spaces at the end of a line are no words. Neither is the line that a click writes.
   data.features[3].details = ['', ...data.features[3].details.map((line) => `${line}  `)];
-  data.features[3].confirmed = '2026-12-27';
+  data.features[3].confirmed = { date: '2026-12-27', check: '000000000000' };
   assert.equal(checks(data)[3], partChanged[3]);
 });
 
@@ -804,12 +905,9 @@ test('the card shows what the agent chose above the fold, and the confirmation h
   data.features[2].chosen = ['- A shopper can reserve <b>two</b> bags at a time.'];
   assert.notEqual(revision(2), original);
   assert.match(cards()[2], /<li>A shopper can reserve &lt;b&gt;two&lt;\/b&gt; bags at a time\.<\/li>/);
-  // With nothing chosen there is no list. An empty list and no list are the same text.
+  // With nothing chosen there is no list.
   data.features[2].chosen = [];
   assert.doesNotMatch(cards()[2], /class="chosen"/);
-  const none = revision(2);
-  delete data.features[2].chosen;
-  assert.equal(revision(2), none);
   // A list of choices is enough to confirm a spec item.
   Object.assign(data.features[2], { chosen: ['- One bag.'], details: [] });
   assert.match(cards()[2], /<button class="confirm"/);
@@ -888,66 +986,23 @@ test('the title of the dashboard is the name of the project, escaped, and a smal
   assert.match(render(data, { token: 'key' }), /<span>Updates by itself<\/span><\/header>/);
 });
 
-// A project with one spec in the current format. `cells` are the cells `Built by` and `E2E`.
-async function oneSpec(t, cells) {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  write(path.join(dir, 'simplesdd', 'specs', 'INDEX.md'), `| Feature | Spec | Code | Built by | E2E |\n| :--- | :--- | :--- | :--- | :--- |\n| Login | auth.md | src/auth/ | ${cells} |\n`);
-  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), '# Auth\n\n## Login\n\n> People sign in.\n\n### Details\n- One button.\n');
-  return dir;
-}
-
-test('the index names who built a spec and the end-to-end test that covers it', async (t) => {
-  const built = async (cells) => load(await oneSpec(t, cells));
-  const full = await built('Fable 5.2 (high) | e2e/login.spec.ts');
+test('the lines beside a title name the code, who built it, the end-to-end test and what the project adds', async (t) => {
+  const built = async (lines) => load(await oneSpec(t, lines));
+  const full = await built('Code: src/auth/\nBuilt by: Fable 5.2 (high)\nE2E: `e2e/login.spec.ts`\nReview: 3 found, 3 fixed\n');
   assert.deepEqual(full.problems, []);
-  assert.deepEqual(full.features[0].builtBy, { model: 'Fable 5.2', effort: 'high' });
-  assert.equal(full.features[0].e2eTest, 'e2e/login.spec.ts');
-  assert.deepEqual(full.features[0].flags, []);
-  // No effort is fine: the agent does not always know it.
-  const bare = await built('GPT-5.2 | `tests/e2e/login.test.js`');
-  assert.deepEqual(bare.problems, []);
-  assert.deepEqual(bare.features[0].builtBy, { model: 'GPT-5.2', effort: null });
-  assert.equal(bare.features[0].e2eTest, 'tests/e2e/login.test.js');
-  const none = await built('- | -');
+  const [login] = full.features;
+  assert.deepEqual([login.code, login.builtBy, login.e2eTest], ['src/auth/', { model: 'Fable 5.2', effort: 'high' }, 'e2e/login.spec.ts']);
+  assert.ok(render(full).includes('<summary>Files</summary>specs/auth.md · src/auth/ · e2e/login.spec.ts<br>Review: 3 found, 3 fixed</details>'));
+  // No effort is fine: the agent does not always know it. No line says: nobody, not yet.
+  assert.deepEqual((await built('Built by: GPT-5.2\n')).features[0].builtBy, { model: 'GPT-5.2', effort: null });
+  const none = await built('');
   assert.deepEqual(none.problems, []);
-  assert.equal(none.features[0].builtBy, null);
-  assert.equal(none.features[0].e2eTest, '');
+  assert.deepEqual([none.features[0].code, none.features[0].builtBy, none.features[0].e2eTest, none.features[0].confirmed], ['', null, '', null]);
 });
 
-test('check warns about an API id and a word for "not yet" in the two cells', async (t) => {
-  const r = await cli(await oneSpec(t, 'claude-fable-5-2 (high) | todo'), 'check');
-  assert.equal(r.code, 0);
-  assert.match(r.out, /`Built by` names the model "claude-fable-5-2"\. That is an API id/);
-  assert.match(r.out, /`E2E` is "todo"\. Write `-` for not yet\./);
-  assert.doesNotMatch(r.out, /should be/);
-});
-
-test('an index with no Built by and no E2E column is a problem that update repairs', async (t) => {
-  const dir = await oneSpec(t, '- | -');
-  const index = path.join(dir, 'simplesdd', 'specs', 'INDEX.md');
-  write(index, '| Feature | Spec | Code |\n| :--- | :--- | :--- |\n| Login | auth.md | src/auth/ |\n');
-  const r = await cli(dir, 'check');
-  assert.equal(r.code, 1);
-  assert.match(r.out, /The table has no column: Built by, E2E\. Run: npx @simplesdd\/cli update/);
-  assert.match((await cli(dir, 'update')).out, /new columns: Built by, E2E/);
-  assert.equal(fs.readFileSync(index, 'utf8'), '| Feature | Spec | Code | Built by | E2E |\n| :--- | :--- | :--- | :--- | :--- |\n| Login | auth.md | src/auth/ | - | - |\n');
-  assert.equal((await cli(dir, 'check')).code, 0);
-});
-
-test('an older index names the column Built: the dashboard reads the model from it', async (t) => {
-  const dir = await oneFeature(t, '2026-12-01 Fable 5.2 (high) | - | - | 2 scenarios, 2026-12-02 Opus 5.5 (high) | -');
-  const data = load(dir);
-  assert.deepEqual(data.problems.filter((p) => p.level === 'error'), []);
-  assert.deepEqual(data.features[0].builtBy, { model: 'Fable 5.2', effort: 'high' });
-  assert.equal(data.features[0].e2eTest, '2 scenarios, 2026-12-02 Opus 5.5 (high)');
-  assert.doesNotMatch((await cli(dir, 'update')).out, /new column/);
-  const zero = load(await oneFeature(t, '2026-12-01 Fable 5.2 (high) | - | - | 0 scenarios, 2026-12-02 Opus 5.5 (high) | -'));
-  assert.equal(zero.features[0].e2eTest, '');
-});
 
 test('the dashboard escapes the model, the effort and the test path', async (t) => {
-  const dir = await oneSpec(t, '<b>Model</b> (<i>high</i>) | e2e/"x".spec.ts');
+  const dir = await oneSpec(t, 'Built by: <b>Model</b> (<i>high</i>)\nE2E: e2e/"x".spec.ts\n');
   const html = render(load(dir));
   assert.doesNotMatch(html, /<b>Model<\/b>|<i>high<\/i>|title="e2e\/"x"/);
   assert.match(html, /Built by <b>&lt;b&gt;Model&lt;\/b&gt;<\/b> · &lt;i&gt;high&lt;\/i&gt; effort/);
@@ -1095,22 +1150,6 @@ test('dashboard starts one program for a project, gives the terminal back and sa
   assert.match(blocked.stderr, /Run this in your own terminal, in the project folder: npx @simplesdd\/cli dashboard/);
 });
 
-test('check names a line “Confirmed:” that the dashboard did not write for these words', async (t) => {
-  const dir = sandbox(t);
-  fs.cpSync(path.join(repo, 'examples', 'pet-store'), dir, { recursive: true });
-  assert.match((await cli(dir, 'check')).out, /no problems/);
-  const spec = path.join(dir, 'simplesdd', 'specs', 'shopping.md');
-  const text = fs.readFileSync(spec, 'utf8');
-  write(spec, text.replace('within 30 days', 'within 60 days'));
-  assert.match((await cli(dir, 'check')).out, /"Return" has a line `Confirmed:`, but its words changed after that\. Delete this line/);
-  write(spec, text.replace('> People see the full price', 'Confirmed: 2026-12-27\n\n> People see the full price'));
-  assert.match((await cli(dir, 'check')).out, /"Pay" has a line `Confirmed:`, but the user did not confirm it in the dashboard/);
-  // The same for a topic of the architecture.
-  write(spec, text);
-  const topics = path.join(dir, 'simplesdd', 'ARCHITECTURE.md');
-  write(topics, fs.readFileSync(topics, 'utf8').replace('on the Free plan', 'on the Standard plan'));
-  assert.match((await cli(dir, 'check')).out, /1 warning[^]*ARCHITECTURE\.md[^]*has a line `Confirmed:`, but its words changed after that/);
-});
 
 test('files of an older version: the dashboard names the update, and the update says what does not move over', async (t) => {
   const dir = sandbox(t);

@@ -6,9 +6,9 @@ license: MIT
 
 # Simplify the code
 
-1. Follow `simplesdd/WORKFLOW.md`. Find the requested features and their code paths in `simplesdd/specs/INDEX.md`.
+1. Follow `simplesdd/WORKFLOW.md`. Find the requested features in `simplesdd/specs/`. The line `Code:` beside a title names the code.
 2. Read the full specs and run the relevant tests to establish the current behaviour.
 3. Remove unnecessary code and duplication within scope. Preserve the behaviour, including limits, errors and edge cases.
-4. Run the tests again. Resolve any regressions introduced by the refactor. If code moved, update its paths in the index.
+4. Run the tests again. Resolve any regressions introduced by the refactor. If code moved, update the line `Code:`.
 
 **Report in chat.** Explain what became simpler and how you checked it. Keep the spec text unchanged when the behaviour stays the same.

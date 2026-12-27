@@ -2,6 +2,9 @@
 
 ## Monthly totals
 
+Code: src/reports/
+Built by: Haiku 5.5 (medium)
+
 > A page shows, for each month, how much you invoiced and how much is still unpaid.
 
 - [x] Details match the summary

@@ -3,7 +3,8 @@
 ## Running the shop
 <!-- id: running-the-shop -->
 
-Confirmed: 2026-12-23
+Code: src/running-the-shop/
+Confirmed: 2026-12-23 · a037813384dc
 
 > The owner does all the work of the shop on one page.
 
@@ -11,8 +12,10 @@ Confirmed: 2026-12-23
 <!-- id: owner-login -->
 
 Parent: Running the shop
-
-Confirmed: 2026-12-23
+Code: src/running-the-shop/owner-login/
+Built by: Opus 5.6 (high)
+E2E: e2e/owner-login.spec.ts
+Confirmed: 2026-12-23 · 42c55bad3bb6
 
 > Only the owner can log in.
 
@@ -23,8 +26,10 @@ Confirmed: 2026-12-23
 <!-- id: new-product -->
 
 Parent: Running the shop
-
-Confirmed: 2026-12-23
+Code: src/running-the-shop/new-product/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/new-product.spec.ts
+Confirmed: 2026-12-23 · 2938f570eca0
 
 > The owner can add a product with photos and a price.
 
@@ -35,8 +40,10 @@ Confirmed: 2026-12-23
 <!-- id: stock -->
 
 Parent: Running the shop
-
-Confirmed: 2026-12-23
+Code: src/running-the-shop/stock/
+Built by: Opus 5.6 (high)
+E2E: e2e/stock.spec.ts
+Confirmed: 2026-12-23 · 02a51e412bff
 
 > The shop counts how many of each product are left.
 
@@ -47,8 +54,10 @@ Confirmed: 2026-12-23
 <!-- id: low-stock-email -->
 
 Parent: Running the shop
-
-Confirmed: 2026-12-23
+Code: src/running-the-shop/low-stock-email/
+Built by: Haiku 5.5 (low)
+E2E: e2e/low-stock.spec.ts
+Confirmed: 2026-12-23 · f150af509251
 
 > The owner gets an email when only 5 of a product are left.
 
@@ -59,8 +68,10 @@ Confirmed: 2026-12-23
 <!-- id: order-list -->
 
 Parent: Running the shop
-
-Confirmed: 2026-12-23
+Code: src/running-the-shop/order-list/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/order-list.spec.ts
+Confirmed: 2026-12-23 · 134ec0530f08
 
 > The owner sees all orders, the newest first, and marks each one as sent.
 
@@ -71,8 +82,10 @@ Confirmed: 2026-12-23
 <!-- id: refund -->
 
 Parent: Running the shop
-
-Confirmed: 2026-12-23
+Code: src/running-the-shop/refund/
+Built by: Opus 5.6 (high)
+E2E: e2e/refund.spec.ts
+Confirmed: 2026-12-23 · 257ed46ba959
 
 > The owner can give the money back with one click.
 
@@ -83,8 +96,9 @@ Confirmed: 2026-12-23
 <!-- id: sales -->
 
 Parent: Running the shop
-
-Confirmed: 2026-12-23
+Code: src/running-the-shop/sales/
+Built by: Haiku 5.5 (low)
+Confirmed: 2026-12-23 · b17ddbe07291
 
 > The owner sees how much the shop sold in each month.
 

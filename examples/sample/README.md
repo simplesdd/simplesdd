@@ -10,7 +10,7 @@ A small project with generic names. Each text names what it is.
 
 **Two more tabs.** Confirm the [architecture topic](simplesdd/ARCHITECTURE.md) separately. Read the [project rule](simplesdd/CONSTITUTION.md) in the Constitution tab.
 
-**In the index.** [Each row](simplesdd/specs/INDEX.md) names the AI model that built the spec item and its end-to-end test. Spec item C has no such test.
+**Beside each title.** Lines name the code, the AI model that built the spec item and its end-to-end test. Spec item C has no such test.
 
 For a project with a real story, see [Pet Store](../pet-store/).
 

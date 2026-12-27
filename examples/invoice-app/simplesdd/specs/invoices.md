@@ -2,6 +2,10 @@
 
 ## Invoice numbers
 
+Code: src/invoices/number.ts
+Built by: Fable 5.2 (high)
+E2E: e2e/numbers.spec.ts
+
 > Every invoice gets a number that can never be changed or used twice.
 > The number starts with the year and counts from 1 again every January.
 
@@ -15,6 +19,10 @@
 - After `9999` the number grows to five digits: `2026-10000`.
 
 ## Create an invoice
+
+Code: src/invoices/editor/
+Built by: Fable 5.2 (high)
+E2E: e2e/invoice.spec.ts
 
 > You pick a customer and add lines with a description, a quantity and a price. The total is worked out for you.
 > An invoice stays a draft until you send it.
@@ -30,6 +38,9 @@
 - Not included: discounts, more than one currency per invoice.
 
 ## Send an invoice by email
+
+Code: src/invoices/send.ts
+Built by: Sonnet 5.5 (medium)
 
 > You send an invoice to the customer by email with one click. The PDF is attached.
 > A sent invoice can no longer be changed.

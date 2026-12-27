@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { load } from '../lib/parse.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => fs.readFileSync(path.join(repo, ...parts), 'utf8').replace(/\r\n/g, '\n');
 const version = JSON.parse(read('package.json')).version;
+const pets = load(path.join(repo, 'examples', 'pet-store'));
 
 test('WORKFLOW.md stays under 120 lines', () => {
   const lines = read('simplesdd', 'WORKFLOW.md').replace(/\n$/, '').split('\n').length;
@@ -134,6 +136,15 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   for (const file of fs.readdirSync(path.join(repo, 'docs')).filter((name) => /\.(png|svg)$/.test(name))) assert.ok(docs.includes(file), `nothing uses docs/${file}`);
 });
 
+test('the pictures stop at both ends, and no question of the docs starts with a problem', () => {
+  const site = read('docs', 'index.html');
+  assert.match(site, /const end = !shots\[index \+ \(i \? 1 : -1\)\];[^]*arrow\.ariaHidden = end;/);
+  assert.doesNotMatch(site, /% shots\.length/);
+  for (const file of ['README.md', 'INSTALL.md', 'docs/index.html']) {
+    assert.doesNotMatch(read(...file.split('/')), /<summary>What if |Run the commands in a terminal, in your project folder/, file);
+  }
+});
+
 test('the site shows the scene, the pictures of the dashboard, the commands and the questions, in this order', () => {
   const site = read('docs', 'index.html');
   const places = ['id="idea"', 'class="compat"', 'id="screenshots"', 'id="commands"', 'id="questions"'].map((s) => site.indexOf(s));
@@ -192,14 +203,11 @@ test('the diagram shows the daily loop, the automatic spec update and the confir
 });
 
 test('the example dashboard page is built from the current code and the current pet store', async () => {
-  const { load } = await import('../lib/parse.mjs');
   const { render } = await import('../lib/dashboard.mjs');
   // The time differs from one build to the next.
-  const { cards, readConfirmed, stateOf } = await import('../lib/confirm.mjs');
   const plain = (html) => html.replace(/made \d{4}-\d\d-\d\d \d\d:\d\d/, '');
-  const data = load(path.join(repo, 'examples', 'pet-store'));
-  assert.deepEqual(data.problems, []);
-  const fresh = render(data, { example: 'Pet Store', entries: stateOf(readConfirmed(path.join(repo, 'examples', 'pet-store'), cards(data))) });
+  assert.deepEqual(pets.problems, []);
+  const fresh = render(pets, { example: 'Pet Store' });
   assert.equal(plain(read('docs', 'dashboard.html')), plain(fresh), 'build docs/dashboard.html again: see AGENTS.md');
 });
 
@@ -260,22 +268,29 @@ test('the docs show what the install adds: two lines and one folder, and all dat
   for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes('<img src="docs/readme/files.png" alt="The install adds 2 lines to AGENTS.md and 1 folder, simplesdd/.'), file);
 });
 
-test('the index has the same five columns in the workflow, the template, the example and the docs', () => {
-  const header = '| Feature | Spec | Code | Built by | E2E |';
-  for (const file of ['simplesdd/WORKFLOW.md', 'simplesdd/specs/INDEX.md', 'examples/pet-store/simplesdd/specs/INDEX.md', 'examples/chat/simplesdd/specs/INDEX.md', 'examples/sample/simplesdd/specs/INDEX.md', 'README.md', 'INSTALL.md']) {
-    assert.ok(read(...file.split('/')).includes(header), file);
-  }
+test('everything about a spec stands beside it: the workflow names the lines, and no file has a table of specs', () => {
   const workflow = read('simplesdd', 'WORKFLOW.md');
-  assert.match(workflow, /\*\*Built by\.\*\* .*Never guess\./);
-  assert.match(workflow, /\*\*E2E\.\*\* .*Write `-` if no test does\./);
+  const { features } = pets;
+  for (const name of ['Parent', 'Code', 'Built by', 'E2E']) {
+    assert.ok(workflow.includes(`\n- \`${name}:\` `), name);
+    assert.ok(features.some((f) => f.facts.some((fact) => fact.name === name)), name);
+  }
+  assert.match(workflow, /\n- `Built by:` .*Never guess\./);
+  assert.match(workflow, /Only the dashboard writes the line `Confirmed: /);
+  for (const project of ['.', 'examples/invoice-app', 'examples/pet-store', 'examples/chat', 'examples/sample', 'test/fixtures/pet-store']) {
+    assert.doesNotMatch(read(...project.split('/'), 'simplesdd', 'specs', 'INDEX.md'), /^\|/m, project);
+    assert.ok(!fs.existsSync(path.join(repo, project, 'simplesdd', 'CONFIRMED.md')), project);
+  }
   assert.match(workflow, /or says the spec text is wrong, write it into the spec/);
 });
 
 test('the docs show Return as it stands in the Pet Store example, in the format of the workflow', () => {
   const spec = read('examples', 'pet-store', 'simplesdd', 'specs', 'shopping.md').match(/## Return\n[\s\S]*$/)[0].trim();
   assert.match(spec, /\n### Chosen by the agent\n- [\s\S]*\n\n### Details\n- /);
-  const row = read('examples', 'pet-store', 'simplesdd', 'specs', 'INDEX.md').match(/^\| Return \|.*$/m)[0];
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`\n${spec}\n`) && read(file).includes(`\n${row}\n`), file);
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`\n${spec}\n`), file);
+  // The answer on confirming shows the line of this spec.
+  const line = spec.match(/^Confirmed: .+$/m)[0];
+  for (const file of ['README.md', 'INSTALL.md', 'docs/index.html']) assert.match(read(...file.split('/')), new RegExp(`A confirmed spec has a line like (\`|<code>)${line}`), file);
   const workflow = read('simplesdd', 'WORKFLOW.md');
   assert.match(workflow, /\n### Chosen by the agent\n- [^\n]+\n\n### Details\n- /);
   for (const rule of ['Files and groups', 'Group', 'Chosen by the agent', 'Details', 'One fact, one place']) assert.ok(workflow.includes(`\n**${rule}.** `), rule);
@@ -288,7 +303,7 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
       '**Its checkmark turns green.** To confirm a spec, read it in the dashboard and click **Confirm**.',
       '**Your agent can still change the spec later,** for example when you ask for something new. Then the spec turns yellow, and you see the old and the new words.',
       '**You do not have to confirm.**',
-      '**The confirmation is saved in your project,** in the text files with your specs. A confirmed spec has the line `Confirmed: 2026-12-27`.',
+      '**The confirmation is saved in your project,** in the file of the spec.',
       '**The dashboard updates by itself.**',
       'Or say in chat: “Open my SimpleSDD dashboard.” It opens in your browser.',
       '| Green checkmark, **Confirmed** | You confirmed this text.',
@@ -309,18 +324,17 @@ test('the docs say what confirming does and what the dashboard shows, in the wor
   }
   // The dashboard uses the same words for the three states and for the parts of a card.
   const page = read('docs', 'dashboard.html');
-  for (const [docs, dashboard] of [['**Confirmed** |', "'Confirmed'"], ['**Confirm** |', "'Confirm'"], ['**Reconfirm** |', "'Reconfirm'"], ['**Removed**', "'Removed · '"], ['**Confirm removal**', "'Confirm removal'"], ['**No E2E**', '>No E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['| **Architecture** |', '>Architecture<'], ['| **Constitution** |', '>Constitution<'], ['“Add a rule”', '+ Add a rule<']]) {
+  for (const [docs, dashboard] of [['**Confirmed** |', "'Confirmed'"], ['**Confirm** |', "'Confirm'"], ['**Reconfirm** |', "'Reconfirm'"], ['**No E2E**', '>No E2E<'], ['**Chosen by the agent** |', '>Chosen by the agent'], ['**Built by** |', 'Built by '], ['**Map**', '>Map<'], ['| **Architecture** |', '>Architecture<'], ['| **Constitution** |', '>Constitution<'], ['“Add a rule”', '+ Add a rule<']]) {
     assert.ok(page.includes(dashboard), dashboard);
     for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(docs), `${file}: ${docs}`);
   }
   // The numbers are the numbers of Pet Store.
-  const index = read('examples', 'pet-store', 'simplesdd', 'specs', 'INDEX.md').split('\n').filter((l) => /^\| (?!Feature|:---)/.test(l));
-  const groups = index.filter((l) => /\| - \| - \|$/.test(l)).length;
+  const all = pets.features.length;
+  const groups = new Set(pets.features.map((f) => f.parentIndex).filter((i) => i !== null)).size;
   assert.equal(groups, 5, 'the map of the example is big');
   // A confirmed spec has a line for it in its file. Pay and Delivery wait for theirs.
-  const specs = path.join(repo, 'examples', 'pet-store', 'simplesdd', 'specs');
-  const confirmed = fs.readdirSync(specs).flatMap((name) => read('examples', 'pet-store', 'simplesdd', 'specs', name).match(/^Confirmed: /gm) ?? []).length;
-  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`| **${confirmed} of ${index.length} specs confirmed** | You confirmed ${confirmed} of ${index.length}. A group has its own checkmark, so it counts too: in the example Pet Store, ${index.length - groups} specs and ${groups} groups make ${index.length}`), file);
+  const confirmed = pets.features.filter((f) => f.confirmed).length;
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes(`| **${confirmed} of ${all} specs confirmed** | You confirmed ${confirmed} of ${all}. A group has its own checkmark, so it counts too: in the example Pet Store, ${all - groups} specs and ${groups} groups make ${all}`), file);
 });
 
 test('every link inside README.md and INSTALL.md leads to a title or an id', () => {

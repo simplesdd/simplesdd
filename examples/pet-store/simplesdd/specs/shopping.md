@@ -3,7 +3,8 @@
 ## Shopping
 <!-- id: shopping -->
 
-Confirmed: 2026-12-18
+Code: src/shopping/
+Confirmed: 2026-12-18 · 2f1f78bbdd2a
 
 > People buy food and toys for their pet.
 
@@ -11,8 +12,10 @@ Confirmed: 2026-12-18
 <!-- id: search -->
 
 Parent: Shopping
-
-Confirmed: 2026-12-18
+Code: src/shopping/search/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/search.spec.ts
+Confirmed: 2026-12-18 · 728cef014d30
 
 > People can search for food and toys by name.
 
@@ -24,8 +27,10 @@ Confirmed: 2026-12-18
 <!-- id: cart -->
 
 Parent: Shopping
-
-Confirmed: 2026-12-18
+Code: src/shopping/cart/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/cart.spec.ts
+Confirmed: 2026-12-18 · dbc328c0026a
 
 > People can put things in the cart and take them out.
 
@@ -37,6 +42,9 @@ Confirmed: 2026-12-18
 <!-- id: pay -->
 
 Parent: Shopping
+Code: src/shopping/pay/
+Built by: Opus 5.6 (high)
+E2E: e2e/pay.spec.ts
 
 > People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.
 
@@ -50,8 +58,10 @@ Parent: Shopping
 <!-- id: order-email -->
 
 Parent: Shopping
-
-Confirmed: 2026-12-18
+Code: src/shopping/email/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/email.spec.ts
+Confirmed: 2026-12-18 · 980c5f2cd8c0
 
 > People get an email when their order is on its way.
 
@@ -62,6 +72,9 @@ Confirmed: 2026-12-18
 <!-- id: delivery -->
 
 Parent: Shopping
+Code: src/shopping/delivery/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/delivery.spec.ts
 
 > The order comes in 2 days. Delivery costs 3 €.
 
@@ -72,8 +85,9 @@ Parent: Shopping
 <!-- id: return -->
 
 Parent: Shopping
-
-Confirmed: 2026-12-27
+Code: src/shopping/return/
+Built by: Opus 5.6 (high)
+Confirmed: 2026-12-27 · 23196b21b7ba
 
 > People can send an order back within 30 days.
 

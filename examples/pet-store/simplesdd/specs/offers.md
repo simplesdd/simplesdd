@@ -3,7 +3,8 @@
 ## Offers
 <!-- id: offers -->
 
-Confirmed: 2026-12-22
+Code: src/offers/
+Confirmed: 2026-12-22 · 50cfac0b178f
 
 > People can pay less, or give something to a friend.
 
@@ -11,8 +12,10 @@ Confirmed: 2026-12-22
 <!-- id: discount-code -->
 
 Parent: Offers
-
-Confirmed: 2026-12-22
+Code: src/offers/discount-code/
+Built by: Opus 5.6 (high)
+E2E: e2e/discount-code.spec.ts
+Confirmed: 2026-12-22 · d1d45975a8e1
 
 > People can type a code and pay less.
 
@@ -24,8 +27,10 @@ Confirmed: 2026-12-22
 <!-- id: gift-card -->
 
 Parent: Offers
-
-Confirmed: 2026-12-22
+Code: src/offers/gift-card/
+Built by: Opus 5.6 (high)
+E2E: e2e/gift-card.spec.ts
+Confirmed: 2026-12-22 · d0dfca019375
 
 > People can buy a gift card for 10, 25 or 50 €. It comes by email.
 
@@ -37,8 +42,10 @@ Confirmed: 2026-12-22
 <!-- id: order-again -->
 
 Parent: Offers
-
-Confirmed: 2026-12-22
+Code: src/offers/order-again/
+Built by: Sonnet 5.6 (medium)
+E2E: e2e/order-again.spec.ts
+Confirmed: 2026-12-22 · 83e455385419
 
 > People can order the same things again with one click.
 
@@ -49,8 +56,9 @@ Confirmed: 2026-12-22
 <!-- id: newsletter -->
 
 Parent: Offers
-
-Confirmed: 2026-12-22
+Code: src/offers/newsletter/
+Built by: Haiku 5.5 (low)
+Confirmed: 2026-12-22 · 74b603ca7701
 
 > People who want it get one email a month with new offers.
 

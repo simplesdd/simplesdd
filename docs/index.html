@@ -19,7 +19,8 @@
 <meta property="og:image:alt" content="SimpleSDD with the example dashboard.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{color-scheme:light;--bg:#fcfdfb;--ink:#152e30;--muted:#526569;--accent:#087354;--link:#314dc1;--line:#dce5e2;--tint:#eff5f2;--pen:#087354}
+/* --part: the space between two parts of the page. --gap: between two blocks of a part. */
+:root{color-scheme:light;--part:96px;--gap:32px;--bg:#fcfdfb;--ink:#152e30;--muted:#526569;--accent:#087354;--link:#314dc1;--line:#dce5e2;--tint:#eff5f2;--pen:#087354}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101819;--ink:#edf8f7;--muted:#b0c5c6;--line:#344546;--accent:#79e3bc;--link:#a7bcff;--tint:#192526;--pen:#2c9c79}}
 *{box-sizing:border-box}
 html:has(dialog[open]){overflow:hidden}
@@ -33,9 +34,9 @@ header,footer{padding:24px 0;font-size:15px;font-weight:600}
 nav a{color:var(--ink);padding:10px 0;margin:-10px 0}
 .brand,nav a{white-space:nowrap}
 :focus-visible{outline:3px solid var(--link);outline-offset:4px}
-section{margin:96px 0;scroll-margin:32px}
+section{margin:var(--part) 0;scroll-margin:32px}
 .hero{text-align:center}
-.compat{margin-top:40px;text-align:center}
+.compat{margin-top:calc(var(--gap)*1.5);text-align:center}
 .compat p{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--muted)}
 .compat ul{list-style:none;margin:-4px;padding:0;text-wrap:balance}
 .compat li{display:inline-block;margin:4px;font-size:14px;font-weight:600;padding:3px 12px;border:1px solid var(--line);border-radius:99px;background:var(--tint);white-space:nowrap}
@@ -45,7 +46,7 @@ h1{font-size:clamp(38px,5.1vw,64px);margin:48px 0 16px}
 h1 span{display:block;color:var(--accent)}
 h1 b{font-weight:inherit;white-space:nowrap}
 .sub{margin:0;font-size:22px;font-weight:550;color:var(--muted)}
-.get{max-width:480px;margin:32px auto 0;background:var(--tint);border:1px solid var(--line);border-radius:16px;text-align:left}
+.get{max-width:480px;margin:var(--gap) auto 0;background:var(--tint);border:1px solid var(--line);border-radius:16px;text-align:left}
 .pm{display:flex;gap:24px;margin:0;padding:0 20px;border-bottom:1px solid var(--line)}
 .pm button,.pm button:hover{color:var(--muted);background:none;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 0 10px}
 .pm button:hover{color:var(--ink)}
@@ -53,7 +54,7 @@ h1 b{font-weight:inherit;white-space:nowrap}
 .command{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 12px 12px 20px}
 .command+.command{border-top:1px solid var(--line)}
 .command code{padding:0;background:none;font-size:16.5px;font-weight:bold}
-.need{margin:16px 0 0;font-size:15px;color:var(--muted)}
+.need{margin:16px 0 0;font-size:15px;text-wrap:balance;color:var(--muted)}
 #chat{scroll-margin-top:120px}
 .copy,.copy:hover{display:grid;place-items:center;width:36px;height:36px;padding:0;color:var(--muted);background:none}
 .copy:hover{color:var(--accent);background:var(--line)}
@@ -62,68 +63,72 @@ h1 b{font-weight:inherit;white-space:nowrap}
 .copy.done path+path{display:inline;stroke:var(--accent);stroke-width:2.4}
 figure{margin:0}
 /* A full picture starts with the name of the app. --from: which part the small one shows, 0 is the top and 100% the bottom. */
-.shots{display:flex;flex-wrap:wrap;justify-content:center;gap:32px 20px;list-style:none;margin:0;padding:0}
-.app{margin:-12px 0 28px;text-wrap:balance;text-align:center;font-size:18px;color:var(--muted)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px;list-style:none;margin:0;padding:0}
+.app{margin:calc(16px - var(--gap)) 0 var(--gap);text-wrap:balance;text-align:center;font-size:18px;color:var(--muted)}
 .app b{color:var(--ink)}
-.shots li{width:calc((100% - 60px)/4)}
+.shots li:last-child{grid-column:1/-1}
 .shots a{display:block;color:var(--ink);font-size:16px;font-weight:600;text-align:center;cursor:zoom-in}
 .shots a:hover{text-decoration:none}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:0 var(--from,0);margin-bottom:12px;border:1px solid var(--line);border-radius:12px}
-.shots a:hover :is(img,span){border-color:var(--accent)}
-.shots .try{cursor:pointer}
-.try span{display:grid;place-items:center;aspect-ratio:4/3;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--tint);color:var(--accent);font-size:20px}
+.shots a:hover img,.shots .try:hover{border-color:var(--accent)}
+.shots .try{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--tint);color:var(--accent);font-size:17px;cursor:pointer}
 .viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px 88px;border:0;background:#0b1415;color:#edf8f7;text-align:center}
 .viewer[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .viewer img{display:block;min-height:0;object-fit:contain;max-width:min(100%,1100px);max-height:100%;border-radius:12px}
 .viewer p{flex:none;margin:0;max-width:80ch;text-wrap:balance}
 .viewer button{position:absolute;display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;background:#ffffff1f}
 .viewer button:hover{background:#ffffff3d}
+.viewer [aria-hidden=true]{opacity:0;cursor:default}
+.viewer:focus{outline:0}
 .viewer :focus-visible{outline-color:white}
 .viewer svg{width:24px;height:24px;fill:none;stroke:white;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .prev{left:20px;top:calc(50% - 24px)}
 .next{right:20px;top:calc(50% - 24px)}
 .close{right:20px;top:20px}
-.more{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin:32px 0 0;font-size:16px;color:var(--muted)}
+.more{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin:var(--gap) 0 0;font-size:16px;text-align:center;color:var(--muted)}
 .more a{font-weight:650}
-h2{font-size:34px;margin:0 0 32px;text-align:center}
+h2{font-size:34px;margin:0 0 var(--gap);text-align:center}
 code,pre{font: .92em/1.6 ui-monospace,Consolas,monospace;background:var(--tint);border-radius:5px;padding:2px 4px}
 pre{border-radius:12px;padding:16px 20px;margin:12px 0}
 button{color:white;background:#087354;border:0;border-radius:8px;font:600 14px system-ui;padding:9px 16px;cursor:pointer}
 button:hover{background:#055b43}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.tree{white-space:pre;overflow-x:auto}
 details{border-bottom:1px solid var(--line)}
-details[open]{padding-bottom:18px}
+details[open]{padding-bottom:24px}
 details>:last-child{margin-bottom:0}
 details:first-of-type{border-top:1px solid var(--line)}
-details :is(p,ol,ul){max-width:76ch}
-details :is(ol,ul){padding-left:22px}
+details>:not(summary){max-width:780px;margin-left:24px}
+details>button{display:block}
+details :is(ol,ul){padding-left:20px}
 details li+li{margin-top:6px}
-summary{padding:18px 0;font-weight:620;cursor:pointer}
+summary{display:flex;gap:12px;padding:18px 0;font-weight:620;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:'';flex:none;width:7px;height:7px;margin:.55em 1px 0 2px;border:solid var(--accent);border-width:2px 2px 0 0;transform:rotate(45deg)}
+[open]>summary{padding-bottom:12px}
+[open]>summary:before{margin-top:.4em;transform:rotate(135deg)}
 summary+*{margin-top:0}
-summary:hover,summary::marker{color:var(--accent)}
+summary:hover{color:var(--accent)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
-.two li{padding:20px 24px 22px;border:1px solid var(--line);border-radius:16px}
-.two h3{margin:0 0 12px;font-size:20px;letter-spacing:-.02em}
-.two .command{background:var(--tint);border-radius:12px;padding-left:16px}
-.two p{margin:14px 0 0;color:var(--muted);font-size:16px;text-wrap:pretty}
-.update{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;margin:32px auto 0}
-.update p{margin:0;max-width:44ch;font-size:16px;color:var(--muted);text-wrap:pretty}
+.two li{padding:24px;border:1px solid var(--line);border-radius:16px}
+.two h3{margin:0 0 16px;line-height:1.3;font-size:20px;letter-spacing:-.02em}
+.two p{margin:16px 0 0;color:var(--muted);font-size:16px;text-wrap:pretty}
+/* The command of the update stands under the one of the second card. */
+.update{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:16px 70px;margin:0;padding:24px;border:1px solid var(--line);border-radius:16px}
+.update p{margin:0;font-size:16px;color:var(--muted);text-wrap:pretty}
 .update strong{color:var(--ink)}
-.update .command{background:var(--tint);border-radius:12px;padding-left:16px}
-.auto{max-width:62ch;margin:32px auto 0;font-size:19px;text-align:center;text-wrap:balance}
-#commands .quiet{text-align:center;text-wrap:balance}
-.author{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 56px}
+:is(.two,.update) .command{background:var(--tint);border-radius:12px;padding-left:16px}
+.auto{max-width:62ch;margin:var(--gap) auto;font-size:19px;text-align:center;text-wrap:balance}
+#questions,.author{margin-bottom:calc(var(--gap)*2)}
+.author{display:flex;align-items:center;justify-content:center;gap:16px}
 .author img{border-radius:50%}
 .author p{margin:0;line-height:1.5}
 .author p+p{font-size:15px;color:var(--muted)}
 .author :is(strong,a){white-space:nowrap}
-.adds{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px;max-width:900px;margin:4px 0 20px}
+.adds{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px;margin-block:4px 20px}
 .adds h3 span{margin-left:8px;font-weight:400;color:var(--muted)}
 .adds>div{display:flex;flex-direction:column}
 .adds h3{margin:0 0 8px;font-size:16px;color:var(--accent)}
 .sheet{flex:1;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg);font-size:14.5px;line-height:1.45}
-.sheet p{max-width:none}
 .sheet .file{height:38px;margin:0;padding:0 14px;border-bottom:1px solid var(--line);background:var(--tint);color:var(--ink);font-weight:600}
 .old{padding:14px 14px 2px}
 .old i{display:block;width:82%;height:8px;margin-bottom:10px;border-radius:5px;background:var(--line)}
@@ -138,8 +143,7 @@ summary:hover,summary::marker{color:var(--accent)}
 .adds figcaption{grid-column:1/-1;padding:12px 18px;border-radius:14px;background:var(--tint);font-size:16px;text-align:center;text-wrap:balance}
 footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:flex-start}
 footer span{margin-right:auto}
-.quiet,footer{color:var(--muted);font-size:14px}
-.quiet{margin:16px 0 0;text-wrap:pretty}
+footer{color:var(--muted);font-size:14px}
 .flow{display:grid;grid-template-columns:minmax(0,1fr)}
 .demo{grid-area:2/1;display:grid;grid-template-columns:minmax(0,5fr) 56px minmax(0,11fr);background:linear-gradient(100deg,#eef1f9 35%,#e6f4ee);color:#1d2b2c;border-radius:22px;padding:16px;font-size:15px;line-height:1.45}
 .demo :where(p){margin:0}
@@ -186,6 +190,7 @@ footer span{margin-right:auto}
 .intro li:nth-child(3) .pen{left:100%;top:0}
 .pen .slim{display:none}
 @media(max-width:600px){
+:root{--part:64px;--gap:24px}
 body{padding:0 16px;font-size:16px}
 header,nav,footer{font-size:14px;gap:12px}
 .brand{font-size:17px}
@@ -193,21 +198,25 @@ nav a:is(:first-child,:last-child){display:none}
 .compat li{font-size:13px;padding:2px 10px}
 h1{font-size:clamp(32px,8.5vw,46px);margin-top:20px}
 .sub{font-size:18px}
-.get{margin-top:24px}
 .pm{padding:0 16px}
 .command{padding:10px 6px 10px 14px;gap:2px}
 .command code{font-size:clamp(12.5px,3.8vw,16px)}
-.two .command code{font-size:clamp(11.5px,3.5vw,16px)}
+:is(.two,.update) .command code{font-size:clamp(10.5px,3.4vw,16px)}
 .copy,.copy:hover{width:40px;height:40px}
-section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
-.two li{padding:16px 14px 18px}.two .command{padding-left:10px}.auto{font-size:18px}
-.shots{gap:24px 16px}.shots li{width:calc((100% - 16px)/2)}
+h2{font-size:28px}pre{padding:12px}
+details>:not(summary){margin-left:0}
+:is(.two li,.update){padding:16px}:is(.two,.update) .command{padding-left:12px}.auto{font-size:18px}
+.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+footer{gap:4px 20px}
+footer span{flex-basis:100%}
+}
+/* From here on each command fits on one line, also with pnpm dlx. */
+@media(max-width:980px){
+:is(.two,.update){grid-template-columns:minmax(0,1fr);gap:16px}
 }
 @media(max-width:780px){
 .flow{max-width:400px;margin:0 auto}
-.two{grid-template-columns:minmax(0,1fr);gap:16px}
 .adds{grid-template-columns:minmax(0,1fr)}
-.update p{text-align:center;text-wrap:balance}
 .intro li{font-size:17px;line-height:25px}
 .intro li:nth-child(2){grid-row:3;justify-self:start;max-width:44%;padding:46px 0 0;text-align:left}
 .intro li:nth-child(3){max-width:58%;padding:46px 0 0}
@@ -234,10 +243,6 @@ section{margin:64px 0}h2{font-size:28px;margin-bottom:24px}pre{padding:12px}
 .adds dt{padding-bottom:0;font-weight:600}
 .adds dd{padding-top:2px}
 .adds dd:nth-of-type(n+2){border-top:0}
-}
-@media(max-width:374px){
-footer{gap:4px 20px}
-footer span{flex-basis:100%}
 }
 @media(max-width:359px){
 .shots a{font-size:15px}
@@ -329,7 +334,7 @@ header,nav{gap:8px}
 <li style="--from:88%"><a href="shot-changed.png" data-narrow="shot-changed-mobile.png"><img src="shot-changed-mobile.png" width="780" height="1280" loading="lazy" alt="The map with a spec that changed after the confirmation. “Pay” is yellow, and its spec shows the old and the new words: people now see the full price, with delivery.">Changed spec</a><p hidden><strong>Yellow: it changed after you confirmed it.</strong> Read the old and the new words, then click Reconfirm.</p></li>
 <li style="--from:88%"><a href="shot-rules.png" data-narrow="shot-rules-mobile.png"><img src="shot-rules.png" width="992" height="1112" loading="lazy" alt="The constitution of the app: three rules, like: never ask people for personal data that the app does not need. It names the file, CONSTITUTION.md. Each rule has a button to edit it and one to remove it, and under the rules stands “Add a rule”.">Constitution</a><p hidden><strong>The constitution is the list of your rules.</strong> You change them in the dashboard or in the file <code>CONSTITUTION.md</code>.</p></li>
 <li style="--from:51%"><a href="shot-architecture.png" data-narrow="shot-architecture-mobile.png"><img src="shot-architecture.png" width="992" height="1288" loading="lazy" alt="Architecture topics: where the app runs, the tech stack and what is saved. All are confirmed.">Architecture</a><p hidden><strong>See what you cannot see in the app:</strong> where it runs, what it is built with, what is saved.</p></li>
-<li><a class="try" href="dashboard.html"><span>Try it →</span>Example dashboard</a></li>
+<li><a class="try" href="dashboard.html">Try the example dashboard →</a></li>
 </ul>
 </section>
 <section id="commands">
@@ -345,7 +350,6 @@ header,nav{gap:8px}
 <p class="auto"><strong>Everything else happens by itself.</strong> You vibe code as usual. With each change, your agent updates the specs too, so they match your app.</p>
 <div class="update"><p><strong>Update SimpleSDD any time.</strong> Your specs and your rules stay as they are.</p>
 <div class="command"><code><span class="run">npx</span> @simplesdd/cli@latest update</code><button class="copy" aria-label="Copy" title="Copy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 7.5h9v9h-9zM4.5 12.5h-1v-9h9v1"/><path d="M4 10.5l4 4 8-9"/></svg></button></div></div>
-<p class="quiet">Run the commands in a terminal, in your project folder, or ask your agent to run them. They need Node.js 18 or newer. The first time, npx asks “Ok to proceed?”: press Enter.</p>
 </section>
 <section id="questions">
 <h2>Questions</h2>
@@ -359,7 +363,8 @@ header,nav{gap:8px}
 <p><strong>Its checkmark turns green.</strong> To confirm a spec, read it in the dashboard and click <b>Confirm</b>. Green means that you read the text and agree with it.</p>
 <p><strong>Your agent can still change the spec later,</strong> for example when you ask for something new. Then the spec turns yellow, and you see the old and the new words. If you agree with the new text, click <b>Reconfirm</b>.</p>
 <p><strong>You do not have to confirm.</strong> Your agent keeps building, also when nothing is confirmed.</p>
-<p><strong>The confirmation is saved in your project,</strong> in the text files with your specs. A confirmed spec has the line <code>Confirmed: 2026-12-27</code>. The file <code>simplesdd/CONFIRMED.md</code> keeps the words that you confirmed, so you can see later what changed.</p>
+<p><strong>The confirmation is saved in your project,</strong> in the file of the spec. A confirmed spec has a line like <code>Confirmed: 2026-12-27 · 23196b21b7ba</code>: the day, and a short code for its words. When the words change, the code no longer fits, and the dashboard asks you again.</p>
+<p><strong>The old words come from Git,</strong> so commit after you confirm. If you do not use Git, you see them until the dashboard stops.</p>
 <p><strong>Do you work on another computer too?</strong> The checkmarks go with the folder <code>simplesdd/</code>. If you use Git, commit and push this folder as usual.</p></details>
 <details><summary>Why not Spec Kit or OpenSpec?</summary>
 <p><strong>With <a href="https://github.com/github/spec-kit">Spec Kit</a> and <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>, you describe first.</strong> They are two other tools for spec-driven development. You have to say what you want before you see anything. Your agent writes a spec and a plan. The code comes after that.</p>
@@ -376,7 +381,6 @@ header,nav{gap:8px}
 <dl><dt>CONSTITUTION.md</dt><dd>“Never ask people for personal data that the app does not need.”</dd>
 <dt>specs/shopping.md</dt><dd>“People can search for food and toys by name.”</dd>
 <dt>ARCHITECTURE.md</dt><dd>“The app runs on Azure Static Web Apps, on the Free plan.”</dd>
-<dt>CONFIRMED.md</dt><dd>What you confirmed, and when</dd>
 <dt>WORKFLOW.md</dt><dd>Instructions for your agent</dd></dl></div></div>
 <figcaption><strong>All data is in these text files.</strong> No database, no cloud, no account.</figcaption>
 </figure>
@@ -386,22 +390,6 @@ header,nav{gap:8px}
 <p><strong>Do you already have an app?</strong> When you ask for the first change, your agent also writes the specs, the architecture and the constitution of your app. You do not have to ask for this.</p>
 <p><strong>Do you use Git?</strong> SimpleSDD does not commit. You do that yourself, as before.</p>
 <p><strong>The dashboard is included.</strong> It needs only <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a page on your computer that shows these files and saves your clicks in them. It sends nothing to the internet. It stops by itself half an hour after you close the page.</p></details>
-<details><summary>What if a command does not start?</summary>
-<ul>
-<li><strong>Does it say that <code>npx</code> is not recognized or not found?</strong> Install <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a free program. Then open a new terminal.</li>
-<li><strong>Does Windows say that running scripts is disabled?</strong> Write <code>npx.cmd</code> in place of <code>npx</code>, like this: <code>npx.cmd @simplesdd/cli init</code>.</li>
-<li><strong>Does it say something else?</strong> Copy the message into the chat with your agent and ask for help.</li>
-</ul></details>
-<details><summary>What if my agent writes no specs?</summary>
-<ol>
-<li><strong>Start a new chat</strong> and ask for a small change, like “Add a button”. Your agent reads its instructions only at the start of a chat.</li>
-<li><strong>Look at the end of the answer.</strong> Your agent says there what it wrote in the specs.</li>
-<li><strong>Does it say nothing about specs?</strong> Then your agent did not find the instructions of SimpleSDD. Paste this prompt in the same chat. When your agent is done, start a new chat.</li>
-</ol>
-<pre>Add these two lines to your project instructions:
-## SimpleSDD
-Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.</pre>
-<button>Copy prompt</button></details>
 <details><summary>Can I install SimpleSDD from chat, without Node.js?</summary>
 <p id="chat"><strong>Yes.</strong> Paste this prompt in chat. When your agent is done, start a new chat and vibe code as usual.</p>
 <pre id="prompt">Install SimpleSDD in this project.
@@ -415,8 +403,8 @@ Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.<
 4. If this project has a CLAUDE.md, .claude/CLAUDE.md or GEMINI.md that does not import AGENTS.md, add the same two lines to it.
 5. Do not commit. List the files you added or changed. Tell me to start a new chat and vibe code as usual.</pre>
 <button>Copy prompt</button>
-<p><strong>What does not work without Node.js?</strong> The dashboard and the commands that start with <code>npx</code>. Your agent still writes the specs, and you can read them in the folder <code>simplesdd/specs/</code>.</p>
-<p><strong>Do you want the dashboard later?</strong> Install <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a free program. Then say in chat: “Open my SimpleSDD dashboard.”</p></details>
+<p><strong>Your agent writes the specs in the same way.</strong> You can read them in the folder <code>simplesdd/specs/</code>.</p>
+<p><strong>Do you want the dashboard too?</strong> Install <a href="https://nodejs.org">Node.js</a> 18 or newer. It is a free program. Then say in chat: “Open my SimpleSDD dashboard.”</p></details>
 <details><summary>How do I remove SimpleSDD?</summary>
 <ol>
 <li><strong>Do you want to keep your specs?</strong> Then copy the folder <code>simplesdd/</code> to another place first.</li>
@@ -430,7 +418,7 @@ Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.<
 <p class="more"><a href="https://github.com/simplesdd/simplesdd#questions">More questions and answers on GitHub →</a></p>
 </section>
 </main>
-<dialog class="viewer" aria-label="Screenshot">
+<dialog class="viewer" aria-label="Screenshot" tabindex="-1">
 <img alt="">
 <p aria-live="polite"></p>
 <button class="prev" aria-label="Previous screenshot"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -440,7 +428,7 @@ Before answering a project request, read `simplesdd/WORKFLOW.md` and follow it.<
 <aside class="author" aria-label="Author"><img src="marius-kazlauskas.jpg" width="56" height="56" alt="Photo of Marius Kazlauskas"><div>
 <p>Created by <strong>Marius Kazlauskas</strong></p>
 <p>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p></div></aside>
-<footer><span>SimpleSDD 0.2.0 · Free and open source (MIT license)</span>
+<footer><span>SimpleSDD 0.3.0 · Free and open source (MIT license)</span>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/INSTALL.md">Installation guide</a>
 <a href="https://github.com/simplesdd/simplesdd/blob/main/CHANGELOG.md">Changelog</a></footer>
 <script>
@@ -497,9 +485,18 @@ for (const tab of tabs) {
 const viewer = document.querySelector('.viewer');
 const shots = [...document.querySelectorAll('.shots a[data-narrow]')];
 let current = 0;
+const arrows = [viewer.querySelector('.prev'), viewer.querySelector('.next')];
 const show = (index) => {
-  current = (index + shots.length) % shots.length;
-  const link = shots[current];
+  const link = shots[index];
+  if (!link) return;
+  current = index;
+  // The first picture shows no arrow back, and the last one no arrow on. The place of the arrow stays: one more click there does nothing.
+  arrows.forEach((arrow, i) => {
+    const end = !shots[index + (i ? 1 : -1)];
+    if (end && arrow === document.activeElement) viewer.focus();
+    arrow.ariaHidden = end;
+    arrow.tabIndex = end ? -1 : 0;
+  });
   // A new picture each time: the old one must not stay above the new text.
   const picture = new Image();
   picture.src = matchMedia('(max-width:600px) and (orientation:portrait)').matches && link.dataset.narrow || link.href;
@@ -514,10 +511,11 @@ for (const link of shots) {
     event.preventDefault();
     show(shots.indexOf(link));
     viewer.showModal();
+    viewer.focus();
   };
 }
-viewer.querySelector('.prev').onclick = () => show(current - 1);
-viewer.querySelector('.next').onclick = () => show(current + 1);
+arrows[0].onclick = () => show(current - 1);
+arrows[1].onclick = () => show(current + 1);
 // A click beside the picture closes it, like the button and the Esc key.
 viewer.onclick = (event) => {
   if (event.target === viewer || event.target.closest('.close')) viewer.close();

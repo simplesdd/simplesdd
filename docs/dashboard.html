@@ -67,14 +67,12 @@ h1{font-size:36px;line-height:1.15;letter-spacing:-1.3px;margin:20px 0 14px}
 .changed>button svg{color:var(--amber);fill:transparent;opacity:1}
 .changed .who{color:var(--amber)}
 .diff{margin:0 20px 16px 46px;font-size:15px}
-.diff summary,.removed summary{font-weight:600;color:var(--amber)}
-.diff p,.removed p{white-space:pre-wrap;margin:6px 0}
+.diff summary{font-weight:600;color:var(--amber)}
+.diff p{white-space:pre-wrap;margin:6px 0}
 .diff ins{color:var(--good);background:var(--mint);font-weight:600}
 .diff del,.was{color:#982b35;background:#fce1df}
 .was+*,td:has(.was),th:has(.was){font-weight:600}
 .diff .edit{display:inline-block}
-.removed{margin-top:12px;border:1px dashed var(--amber);padding:12px 18px;border-radius:14px}
-.removed button{font:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:5px 12px}
 .jump{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:12px 0 0}
 .jump a{color:var(--brand)}
 @media(prefers-color-scheme:dark){.changed,#peek:has(.changed){background:#332c19}.diff del,.was{background:#5b2b30;color:#ffd9de}}
@@ -1069,7 +1067,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
     </button>
   </article></div>
 </section>
-<div id="review-visuals"></div><section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
+<section id="constitution" role="tabpanel" aria-labelledby="tab-constitution" hidden="until-found">
 <div class="guide">
 <p class="paper"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9zM9 1.7v3.4h3.3"/></svg>simplesdd/CONSTITUTION.md</p>
 <p><b>Your agent must follow these rules.</b> Only you can change them, here or in the file.</p>
@@ -1103,7 +1101,7 @@ function refresh(now) {
   const dot = spot?.closest('#map a');
   history.replaceState({ kept: {
     tab: tabs[open()].id, map: peek.at(), top: scrollY, first: first && [first.dataset.key, first.getBoundingClientRect().top],
-    open: cards('.spec[open]').map(card => card.dataset.key), removed: [...document.querySelectorAll('.removed[open]>summary')].map(s => s.textContent), folded: cards('.fold[aria-expanded=false]').map(card => card.dataset.key),
+    open: cards('.spec[open]').map(card => card.dataset.key), folded: cards('.fold[aria-expanded=false]').map(card => card.dataset.key),
     focus: spot && { id: spot.id, key: box?.dataset.key, dot: dot && document.getElementById(dot.hash.slice(1)).dataset.key, n: box?.dataset.n, at: box ? [...box.querySelectorAll('a,button,summary')].indexOf(spot) : -1 },
     rule: editor.hidden ? null : { n: asked.closest('li')?.dataset.n, was: asked.closest('li')?.dataset.words, all: [...document.querySelectorAll('.rules li')].map(li => li.dataset.words), kind: asked.dataset.rule, text: editor.children[0].value },
   } }, '');
@@ -1144,7 +1142,7 @@ async function send(path, body, tell = say) {
     if (result.since) since = result.since;
     if (answer.ok) return say(''), result;
     if (result.stale) {
-      tell('The words changed a moment ago. Read them again.');
+      tell('This changed a moment ago. Read it again.');
       setTimeout(refresh, 1500);
     } else tell(result.error);
   } catch {
@@ -1164,7 +1162,7 @@ if (token) {
   document.addEventListener('visibilitychange', () => document.hidden || look().then(next));
   next();
 }
-(function review({ valid, entries, toggle, send, say }) {
+(function review({ entries, toggle, send, say }) {
   const byId = id => document.getElementById(id);
   const items = [...document.querySelectorAll('article')].map(card => ({
     card, key: card.dataset.key, check: card.dataset.check, text: JSON.parse(card.dataset.text), button: card.querySelector('.confirm'),
@@ -1176,7 +1174,6 @@ if (token) {
     item.explains = item.parts.map(other => other.key);
     item.ready = !!item.button;
   }
-  const keys = new Set(items.map(item => item.key));
   let saved = new Map(entries);
   const undo = new Map();
   const node = (tag, text, className = '') => {
@@ -1249,7 +1246,8 @@ if (token) {
     const diff = node('details', '', 'diff');
     diff.open = open;
     diff.append(node('summary', (name && name + ' · ') + 'Changes since you confirmed on ' + entry.date));
-    const old = entry.text;
+    // A text that nobody saved: only its check is known.
+    const old = entry.text ?? text;
     compare(diff, 'Title', old.title, text.title);
     compare(diff, 'Summary', old.summary, text.summary);
     compare(diff, 'Chosen by the agent', old.chosen.join('\n'), text.chosen.join('\n'));
@@ -1258,7 +1256,7 @@ if (token) {
       const other = text.prints.map((print, i) => (print === old.prints[i] ? 0 : i + 1)).filter(Boolean);
       diff.append(node('p', text.prints.length > 1 && other.length === 1 ? 'Picture ' + other[0] + ' changed.' : text.prints.length > 1 ? 'The pictures changed.' : 'The picture changed.'));
     }
-    if (diff.childElementCount === 1) diff.append(node('p', 'The words changed. The old ones are not saved.'));
+    if (diff.childElementCount === 1) diff.append(node('p', (text.prints?.length ? 'The words or a picture' : 'The words') + ' changed. The old ones were not found in Git.'));
     card.append(diff);
   }
   // A changed cell shows its old text in the table itself. When two changed rows start with the same cell, only the list under the table shows them.
@@ -1275,23 +1273,9 @@ if (token) {
       now.forEach((text, i) => { if (text !== old[i]) row.cells[i].prepend(node('del', old[i], 'was'), ' '); });
     }
   }
-  function removal(container, key, { text, date }, open) {
-    const box = node('details', '', 'removed');
-    box.open = open;
-    box.append(node('summary', 'Removed · ' + text.title));
-    box.append(node('p', 'Last confirmed · ' + date));
-    box.append(node('p', text.summary));
-    if (text.chosen.length) box.append(node('p', 'Chosen by the agent\n' + text.chosen.join('\n')));
-    box.append(node('p', text.details.join('\n')));
-    const dismiss = node('button', 'Confirm removal');
-    dismiss.onclick = () => click('/forget', { key }, () => saved.delete(key));
-    box.append(dismiss);
-    container.append(box);
-  }
-
   // The page shows a click only after it is saved.
   let busy = false;
-  async function click(path, body, alone) {
+  async function click(body, alone) {
     if (!send) {
       alone();
       say();
@@ -1299,7 +1283,7 @@ if (token) {
     }
     if (busy) return;
     busy = true;
-    const answer = await send(path, body);
+    const answer = await send('/confirm', body);
     busy = false;
     if (!answer) return;
     saved = new Map(answer.entries);
@@ -1321,7 +1305,6 @@ if (token) {
       item.confirmed &&= item.parts.every(other => other.confirmed);
     }
     const jumps = new Map();
-    const read = [...document.querySelectorAll('.removed[open]>summary')].map(s => s.textContent);
     for (const kind of Object.keys(counts)) {
       byId('review-' + kind)?.replaceChildren();
     }
@@ -1341,7 +1324,7 @@ if (token) {
         mark.classList.toggle('stale', !!other?.changed);
       }
       if (changed) {
-        if (item.own && text.prints) markCells(card, entry.text.details);
+        if (item.own && text.prints && entry.text) markCells(card, entry.text.details);
         if (item.own) changes(card, entry, text);
         if (!jumps.has(text.kind)) {
           const jump = node('p', 'Changed since confirmation', 'jump');
@@ -1364,11 +1347,8 @@ if (token) {
       button.onclick = () => {
         const seen = Object.fromEntries([item, ...parts].map(part => [part.key, part.check]));
         const date = new Date().toLocaleDateString('sv');
-        click('/confirm', { key, seen }, () => toggle(items, saved, undo, key, part => ({ date, check: part.check, text: part.text })));
+        click({ key, seen, confirmed }, () => toggle(items, saved, undo, key, part => ({ date, check: part.check })));
       };
-    }
-    if (valid) for (const [key, entry] of saved) {
-      if (!keys.has(key) && Object.hasOwn(counts, entry.text.kind)) removal(byId('review-' + entry.text.kind), key, entry, read.includes('Removed · ' + entry.text.title));
     }
     const specs = items.filter(item => item.text.kind === 'specs').length;
     if (specs) {
@@ -1381,7 +1361,7 @@ if (token) {
     if (byId('quicker')) byId('quicker').hidden = counts.visuals === visuals;
   }
   paint();
-})({ valid: true, entries: [["specs:id:shopping",{"date":"2026-12-18","check":"2f1f78bbdd2a","text":{"kind":"specs","title":"Shopping","summary":"People buy food and toys for their pet.","chosen":[],"details":[]}}],["specs:id:search",{"date":"2026-12-18","check":"728cef014d30","text":{"kind":"specs","title":"Search","summary":"People can search for food and toys by name.","chosen":[],"details":["- Big and small letters make no difference.","- When nothing matches, the page says “Nothing found”."]}}],["specs:id:cart",{"date":"2026-12-18","check":"dbc328c0026a","text":{"kind":"specs","title":"Cart","summary":"People can put things in the cart and take them out.","chosen":[],"details":["- The buttons + and – change the number of each thing.","- The cart stays full when people close the browser."]}}],["specs:id:order-email",{"date":"2026-12-18","check":"980c5f2cd8c0","text":{"kind":"specs","title":"Order email","summary":"People get an email when their order is on its way.","chosen":[],"details":["- The email says what is in the order and on which day it comes."]}}],["specs:id:return",{"date":"2026-12-27","check":"23196b21b7ba","text":{"kind":"specs","title":"Return","summary":"People can send an order back within 30 days.","chosen":["- People pay for sending it back.","- Opened food cannot be sent back."],"details":["- The 30 days start on the day when the order comes.","- The money goes back to the same card."]}}],["specs:id:products",{"date":"2026-12-19","check":"ba7a99a5b8b3","text":{"kind":"specs","title":"Products","summary":"People see what the shop sells, with photos and prices.","chosen":[],"details":[]}}],["specs:id:product-page",{"date":"2026-12-19","check":"c685451303b7","text":{"kind":"specs","title":"Product page","summary":"Each product has its own page with photos, the price and what is inside.","chosen":[],"details":["- One button puts it in the cart (see Cart).","- Food shows for which pet and age it is."]}}],["specs:id:photos",{"date":"2026-12-19","check":"4d9e49aa6f9e","text":{"kind":"specs","title":"Photos","summary":"People can make each photo bigger.","chosen":[],"details":["- On a phone two fingers work too."]}}],["specs:id:filter",{"date":"2026-12-19","check":"f872b01ccbf4","text":{"kind":"specs","title":"Filter","summary":"People can show only things for dogs, cats, birds or fish.","chosen":[],"details":["- It also works on the results of a search (see Search)."]}}],["specs:id:reviews",{"date":"2026-12-19","check":"5c4a3d726449","text":{"kind":"specs","title":"Reviews","summary":"People who bought a product can give it 1 to 5 stars and write a few words.","chosen":[],"details":["- The link for it comes by email, 7 days after the order (see Order email).","- No name stands beside a review."]}}],["specs:id:sold-out",{"date":"2026-12-19","check":"4da34275dfbe","text":{"kind":"specs","title":"Sold out","summary":"A product that is sold out stays in the shop, but nobody can buy it.","chosen":[],"details":["- The page says “Sold out” when none are left (see Stock)."]}}],["specs:id:offers",{"date":"2026-12-22","check":"50cfac0b178f","text":{"kind":"specs","title":"Offers","summary":"People can pay less, or give something to a friend.","chosen":[],"details":[]}}],["specs:id:discount-code",{"date":"2026-12-22","check":"d1d45975a8e1","text":{"kind":"specs","title":"Discount code","summary":"People can type a code and pay less.","chosen":[],"details":["- One order takes one code.","- The new price shows before people pay (see Pay)."]}}],["specs:id:gift-card",{"date":"2026-12-22","check":"d0dfca019375","text":{"kind":"specs","title":"Gift card","summary":"People can buy a gift card for 10, 25 or 50 €. It comes by email.","chosen":[],"details":["- People pay with it in the shop (see Pay).","- What is left stays on the card."]}}],["specs:id:order-again",{"date":"2026-12-22","check":"83e455385419","text":{"kind":"specs","title":"Order again","summary":"People can order the same things again with one click.","chosen":[],"details":["- The button stands in the email about the order (see Order email)."]}}],["specs:id:newsletter",{"date":"2026-12-22","check":"74b603ca7701","text":{"kind":"specs","title":"Newsletter","summary":"People who want it get one email a month with new offers.","chosen":[],"details":["- The shop asks only for the email address.","- Each email has a link that stops it."]}}],["specs:id:help",{"date":"2026-12-22","check":"5e0c0162572f","text":{"kind":"specs","title":"Help","summary":"People find an answer by themselves, at any time.","chosen":[],"details":[]}}],["specs:id:order-status",{"date":"2026-12-22","check":"883baaad924b","text":{"kind":"specs","title":"Order status","summary":"People can see where their order is now.","chosen":[],"details":["- They type the number of the order and their email address.","- The page shows the day when it comes (see Delivery)."]}}],["specs:id:food-guide",{"date":"2026-12-22","check":"af4d0d8588ed","text":{"kind":"specs","title":"Food guide","summary":"People answer 3 questions about their pet and see the right food.","chosen":[],"details":["- The questions are about the kind of pet, its age and its weight.","- The answers are not saved.","- The result opens as a filter (see Filter)."]}}],["specs:id:questions",{"date":"2026-12-22","check":"0209ba7ebc40","text":{"kind":"specs","title":"Questions","summary":"One page answers the questions that people ask most.","chosen":[],"details":["- The first one is how to send an order back (see Return)."]}}],["specs:id:contact",{"date":"2026-12-22","check":"10b65e5d1c8f","text":{"kind":"specs","title":"Contact","summary":"People can write to the shop and get an answer by email in one day.","chosen":[],"details":["- A photo can go with the message."]}}],["specs:id:running-the-shop",{"date":"2026-12-23","check":"a037813384dc","text":{"kind":"specs","title":"Running the shop","summary":"The owner does all the work of the shop on one page.","chosen":[],"details":[]}}],["specs:id:owner-login",{"date":"2026-12-23","check":"42c55bad3bb6","text":{"kind":"specs","title":"Owner login","summary":"Only the owner can log in.","chosen":[],"details":["- The login goes through GitHub."]}}],["specs:id:new-product",{"date":"2026-12-23","check":"2938f570eca0","text":{"kind":"specs","title":"New product","summary":"The owner can add a product with photos and a price.","chosen":[],"details":["- People see it right away (see Product page)."]}}],["specs:id:stock",{"date":"2026-12-23","check":"02a51e412bff","text":{"kind":"specs","title":"Stock","summary":"The shop counts how many of each product are left.","chosen":[],"details":["- Each paid order takes its products out of the stock (see Pay)."]}}],["specs:id:low-stock-email",{"date":"2026-12-23","check":"f150af509251","text":{"kind":"specs","title":"Low stock email","summary":"The owner gets an email when only 5 of a product are left.","chosen":[],"details":["- One email a day holds all such products."]}}],["specs:id:order-list",{"date":"2026-12-23","check":"134ec0530f08","text":{"kind":"specs","title":"Order list","summary":"The owner sees all orders, the newest first, and marks each one as sent.","chosen":[],"details":["- The mark sends the email to the buyer (see Order email)."]}}],["specs:id:refund",{"date":"2026-12-23","check":"257ed46ba959","text":{"kind":"specs","title":"Refund","summary":"The owner can give the money back with one click.","chosen":[],"details":["- It is for orders that came back (see Return)."]}}],["specs:id:sales",{"date":"2026-12-23","check":"b17ddbe07291","text":{"kind":"specs","title":"Sales","summary":"The owner sees how much the shop sold in each month.","chosen":[],"details":["- Orders that came back do not count."]}}],["architecture:id:where-the-app-runs",{"date":"2026-12-23","check":"f8d923173e90","text":{"kind":"architecture","title":"Where the app runs","summary":"The app runs on Azure Static Web Apps, on the Free plan. When Azure has a problem, nobody can shop.","chosen":[],"details":["- The plan allows 100 GB of traffic a month. Above that, the app stops. The limit was looked up in December 2026.","- A new version goes online through GitHub, a few minutes after each change."]}}],["architecture:id:tech-stack",{"date":"2026-12-23","check":"2a633c57d514","text":{"kind":"architecture","title":"Tech stack","summary":"The app uses React and TypeScript for the pages, Azure Functions for the server and Azure Cosmos DB for the data. All of it is free today.","chosen":[],"details":["- Azure Functions come with the Free plan of Azure Static Web Apps.","- Playwright runs the tests.","- The exact versions stand in `package.json`."]}}],["architecture:id:what-is-saved",{"date":"2026-12-23","check":"e8ae8e6d5d8e","text":{"kind":"architecture","title":"What is saved","summary":"Orders, names, addresses and email addresses are saved in Azure Cosmos DB, on the free tier. Only the owner can log in and see them. If something breaks, the owner can bring back the data from any moment of the last 7 days.","chosen":[],"details":["- The owner logs in with GitHub. Everybody else shops without an account.","- Products, reviews and gift cards are saved there too. Each photo is made smaller first.","- The free tier holds 25 GB. The limit was looked up in December 2026.","- The data is in the Netherlands.","- Azure makes the copy by itself."]}}],["architecture:id:other-companies",{"date":"2026-12-23","check":"bcb75550e932","text":{"kind":"architecture","title":"Other companies","summary":"Stripe takes the card payments and keeps a small part of each one. Resend sends the emails, on its free plan. Microsoft keeps the saved data on Azure (see What is saved).","chosen":[],"details":["- The app never sees the card number.","- Stripe keeps 1.5 % and 0.25 € of a payment with a standard card from the EU. Some other cards cost more. It has no monthly price.","- The free plan of Resend sends 100 emails a day.","- The prices and limits were looked up in December 2026.","- When Stripe does not work, nobody can pay. When Resend does not work, the order comes without an email.","- When GitHub does not work, the owner cannot log in, and no new version goes online. People can still shop.","- The owner made the accounts at Azure, GitHub, Stripe and Resend by hand. Never delete one of them.","- The path of a payment:","```text","people → Stripe → bank of the owner","```"]}}]], toggle: function toggle(items, entries, undo, key, make) {
+})({ entries: [["specs:id:shopping",{"date":"2026-12-18","check":"2f1f78bbdd2a"}],["specs:id:search",{"date":"2026-12-18","check":"728cef014d30"}],["specs:id:cart",{"date":"2026-12-18","check":"dbc328c0026a"}],["specs:id:order-email",{"date":"2026-12-18","check":"980c5f2cd8c0"}],["specs:id:return",{"date":"2026-12-27","check":"23196b21b7ba"}],["specs:id:products",{"date":"2026-12-19","check":"ba7a99a5b8b3"}],["specs:id:product-page",{"date":"2026-12-19","check":"c685451303b7"}],["specs:id:photos",{"date":"2026-12-19","check":"4d9e49aa6f9e"}],["specs:id:filter",{"date":"2026-12-19","check":"f872b01ccbf4"}],["specs:id:reviews",{"date":"2026-12-19","check":"5c4a3d726449"}],["specs:id:sold-out",{"date":"2026-12-19","check":"4da34275dfbe"}],["specs:id:offers",{"date":"2026-12-22","check":"50cfac0b178f"}],["specs:id:discount-code",{"date":"2026-12-22","check":"d1d45975a8e1"}],["specs:id:gift-card",{"date":"2026-12-22","check":"d0dfca019375"}],["specs:id:order-again",{"date":"2026-12-22","check":"83e455385419"}],["specs:id:newsletter",{"date":"2026-12-22","check":"74b603ca7701"}],["specs:id:help",{"date":"2026-12-22","check":"5e0c0162572f"}],["specs:id:order-status",{"date":"2026-12-22","check":"883baaad924b"}],["specs:id:food-guide",{"date":"2026-12-22","check":"af4d0d8588ed"}],["specs:id:questions",{"date":"2026-12-22","check":"0209ba7ebc40"}],["specs:id:contact",{"date":"2026-12-22","check":"10b65e5d1c8f"}],["specs:id:running-the-shop",{"date":"2026-12-23","check":"a037813384dc"}],["specs:id:owner-login",{"date":"2026-12-23","check":"42c55bad3bb6"}],["specs:id:new-product",{"date":"2026-12-23","check":"2938f570eca0"}],["specs:id:stock",{"date":"2026-12-23","check":"02a51e412bff"}],["specs:id:low-stock-email",{"date":"2026-12-23","check":"f150af509251"}],["specs:id:order-list",{"date":"2026-12-23","check":"134ec0530f08"}],["specs:id:refund",{"date":"2026-12-23","check":"257ed46ba959"}],["specs:id:sales",{"date":"2026-12-23","check":"b17ddbe07291"}],["architecture:id:where-the-app-runs",{"date":"2026-12-23","check":"f8d923173e90"}],["architecture:id:tech-stack",{"date":"2026-12-23","check":"2a633c57d514"}],["architecture:id:what-is-saved",{"date":"2026-12-23","check":"e8ae8e6d5d8e"}],["architecture:id:other-companies",{"date":"2026-12-23","check":"bcb75550e932"}]], toggle: function toggle(items, entries, undo, key, make) {
   const find = (k) => items.find((item) => item.key === k);
   const confirmed = (item) => entries.get(item?.key)?.check === item?.check;
   const item = find(key);
@@ -1906,7 +1886,6 @@ if (kept) {
   history.replaceState(null, '');
   history.scrollRestoration = 'manual';
   for (const key of kept.open) find(key)?.querySelector('.spec')?.setAttribute('open', '');
-  for (const s of document.querySelectorAll('.removed>summary')) if (kept.removed.includes(s.textContent)) s.parentElement.open = true;
   for (const key of kept.folded) if (find(key)?.querySelector('.fold')) fold(find(key).querySelector('.fold'), false);
   show(document.getElementById(kept.tab) ?? tabs[0]);
   if (kept.map?.card && find(kept.map.card)) peek(find(kept.map.card)), document.getElementById('peek').scrollTop = kept.map.read;

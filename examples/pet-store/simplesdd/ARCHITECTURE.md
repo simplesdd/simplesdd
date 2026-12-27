@@ -3,7 +3,7 @@
 ## Where the app runs
 <!-- id: where-the-app-runs -->
 
-Confirmed: 2026-12-23
+Confirmed: 2026-12-23 · f8d923173e90
 
 > The app runs on Azure Static Web Apps, on the Free plan. When Azure has a problem, nobody can shop.
 
@@ -14,7 +14,7 @@ Confirmed: 2026-12-23
 ## Tech stack
 <!-- id: tech-stack -->
 
-Confirmed: 2026-12-23
+Confirmed: 2026-12-23 · 2a633c57d514
 
 > The app uses React and TypeScript for the pages, Azure Functions for the server and Azure Cosmos DB for the data. All of it is free today.
 
@@ -26,7 +26,7 @@ Confirmed: 2026-12-23
 ## What is saved
 <!-- id: what-is-saved -->
 
-Confirmed: 2026-12-23
+Confirmed: 2026-12-23 · e8ae8e6d5d8e
 
 > Orders, names, addresses and email addresses are saved in Azure Cosmos DB, on the free tier. Only the owner can log in and see them. If something breaks, the owner can bring back the data from any moment of the last 7 days.
 
@@ -40,7 +40,7 @@ Confirmed: 2026-12-23
 ## Other companies
 <!-- id: other-companies -->
 
-Confirmed: 2026-12-23
+Confirmed: 2026-12-23 · bcb75550e932
 
 > Stripe takes the card payments and keeps a small part of each one. Resend sends the emails, on its free plan. Microsoft keeps the saved data on Azure (see What is saved).
 
