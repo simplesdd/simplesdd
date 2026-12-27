@@ -178,6 +178,9 @@ test('the site shows the scene, the pictures of the dashboard, the commands and 
   assert.deepEqual(places, [...places].sort((a, b) => a - b));
   // Each link in the menu leads to a part of the page.
   for (const [, id] of site.split('<nav>')[1].split('</nav>')[0].matchAll(/href="#([^"]+)"/g)) assert.ok(site.includes(` id="${id}"`), id);
+  // On a phone the menu shows only its last link, GitHub.
+  assert.match(site, /<a href="https:\/\/github\.com\/simplesdd\/simplesdd">GitHub ↗<\/a><\/nav>/);
+  assert.ok(site.includes('\nnav a:not(:last-child){display:none}\n'));
 });
 
 test('README.md has the parts of the site, in the same order, with pictures of the site', () => {
