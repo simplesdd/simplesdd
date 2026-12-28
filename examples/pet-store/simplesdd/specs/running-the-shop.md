@@ -44,6 +44,7 @@ Parent: Running the shop
 Code: src/running-the-shop/stock/
 Built by: Opus 5.6 (high)
 E2E: e2e/stock.spec.ts
+Review: 1 found, 1 fixed
 Related: Pay
 Confirmed: 2026-12-23 · 02a51e412bff
 

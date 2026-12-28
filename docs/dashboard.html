@@ -459,10 +459,10 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       <summary>
         <span class="title" id="name-3">Pay</span>
         <span class="teaser">People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.</span>
-        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/pay.spec.ts">✓ E2E</span></span>
+        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort · ultracode</span><span class="e2e on" title="e2e/pay.spec.ts, e2e/failed-payment.spec.ts">✓ E2E</span><span>Review: <b>2 found, 2 fixed</b></span><span>Simplify: <b>3 applied</b></span></span>
       </summary>
       <div class="body"><ul><li>Visa and Mastercard work.</li><li>The button shows the amount, like “Pay 23 €”.</li><li>A second click does not pay twice.</li><li>After the payment people see the number of their order.</li></ul>
-        <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/pay/ · e2e/pay.spec.ts</details>
+        <details class="files"><summary>Files</summary>specs/shopping.md · src/shopping/pay/, src/api/pay.ts · e2e/pay.spec.ts, e2e/failed-payment.spec.ts</details>
       </div>
     </details>
     <button class="confirm" aria-label="Confirm Pay" aria-pressed="false" title="Confirm Pay">
@@ -892,7 +892,7 @@ code,pre{font: .92em ui-monospace,Consolas,monospace}
       <summary>
         <span class="title" id="name-26">Stock</span>
         <span class="teaser">The shop counts how many of each product are left.</span>
-        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/stock.spec.ts">✓ E2E</span></span>
+        <span class="meta"><span>Built by <b>Opus 5.6</b> · high effort</span><span class="e2e on" title="e2e/stock.spec.ts">✓ E2E</span><span>Review: <b>1 found, 1 fixed</b></span></span>
       </summary>
       <div class="body"><ul><li>Each paid order takes its products out of the stock (see <a class="see" href="#s-3" title="People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.">Pay</a>).</li></ul>
         <details class="files"><summary>Files</summary>specs/running-the-shop.md · src/running-the-shop/stock/ · e2e/stock.spec.ts<br>Related: <a class="see" href="#s-3">Pay</a></details>

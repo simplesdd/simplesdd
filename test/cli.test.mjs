@@ -158,12 +158,12 @@ test('check accepts two lines of the user with one name, and names a line that t
   write(path.join(dir, 'simplesdd', 'specs', 'shop.md'), '# Shop\n\n## Pay\n\nNote: ask Ann.\nNote: ask Ben.\n\n> People pay by card.\n');
   assert.match((await cli(dir, 'check')).out, /no problems/);
   write(path.join(dir, 'simplesdd', 'specs', 'shop.md'), '# Shop\n\n## Pay\n\nExplains: Shop\n\n> People pay by card.\n');
-  write(path.join(dir, 'simplesdd', 'ARCHITECTURE.md'), '# Architecture\n\n## Hosting\n\nCode: infra/\nReview: 2 found, 2 fixed\n\n> It runs on one server.\n');
+  write(path.join(dir, 'simplesdd', 'ARCHITECTURE.md'), '# Architecture\n\n## Hosting\n\nCode: infra/\nAsked by: Ona\n\n> It runs on one server.\n');
   write(path.join(dir, 'simplesdd', 'specs', 'work.md'), '# Work\n\n## Work\n\nNot built yet: nobody can work before March.\n\n> People work here.\n\n## Bags\n\nParent: Work\n\n> People pack bags.\n');
   const { out } = await cli(dir, 'check');
   assert.match(out, /specs\/shop\.md:5 +"Pay": the dashboard does not show the line `Explains:` here\. It belongs in a visual\./);
   assert.match(out, /specs\/work\.md:3 +"Work" is a spec group: the dashboard does not show its line `Not built yet:`\. Move it to a spec of the group\./);
-  assert.doesNotMatch(out, /`Review:`/);
+  assert.doesNotMatch(out, /`Asked by:`/);
   assert.match(out, /ARCHITECTURE\.md:5 +"Hosting": the dashboard does not show the line `Code:` here\. Move it to Details\./);
 });
 
@@ -478,6 +478,11 @@ test('check warns about an API id as model, a file with no title and empty Detai
   assert.match(bare.out, /1 spec, 0 decisions, 0 rules, 0 architecture topics\./);
   assert.match(bare.out, /specs\/auth\.md +The file has no `#` title\. Write the title of its first spec as the first line: `# Login`\./);
   assert.match(bare.out, /"Login": `### Details` is empty/);
+  // Without a title of the first spec there is nothing to repeat.
+  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), '##\n\n> People sign in.\n');
+  const untitled = (await cli(dir, 'check')).out;
+  assert.match(untitled, /Give this spec a title/);
+  assert.doesNotMatch(untitled, /has no `#` title/);
 });
 
 test('Pet Store shows the spec group, its two spec items, a spec item that stands alone and one checkmark for each', () => {
@@ -704,18 +709,43 @@ test('the title of the dashboard is the name of the project, escaped, and a smal
 
 test('the lines beside a title name the code, who built it, the end-to-end test and what the project adds', async (t) => {
   const built = async (lines) => load(await oneSpec(t, lines));
-  const full = await built('Code: src/auth/\nBuilt by: Fable 5.2 (high)\nE2E: `e2e/login.spec.ts`\nReview: 3 found, 3 fixed\n');
+  const full = await built('Code: src/auth/, src/api/login.ts\nBuilt by: Fable 5.2 (high)\nE2E: `e2e/login.spec.ts`\nAsked by: Ona\n');
   assert.deepEqual(full.problems, []);
   const [login] = full.features;
-  assert.deepEqual([login.code, login.builtBy, login.e2eTest], ['src/auth/', { model: 'Fable 5.2', effort: 'high' }, 'e2e/login.spec.ts']);
-  assert.ok(render(full).includes('<summary>Files</summary>specs/auth.md · src/auth/ · e2e/login.spec.ts<br>Review: 3 found, 3 fixed</details>'));
+  assert.deepEqual([login.code, login.builtBy, login.e2eTest], ['src/auth/, src/api/login.ts', { model: 'Fable 5.2', effort: 'high', ultracode: false }, 'e2e/login.spec.ts']);
+  assert.ok(render(full).includes('<summary>Files</summary>specs/auth.md · src/auth/, src/api/login.ts · e2e/login.spec.ts<br>Asked by: Ona</details>'));
+  // A comma inside one path is no separator.
+  assert.equal((await built('E2E: e2e/{pay,refund}.spec.ts\n')).features[0].e2eTest, 'e2e/{pay,refund}.spec.ts');
+  // Several tests stand in one line, with or without the marks of code.
+  for (const paths of ['e2e/login.spec.ts, e2e/logout.spec.ts', '`e2e/login.spec.ts`, `e2e/logout.spec.ts`', '`e2e/login.spec.ts`,`e2e/logout.spec.ts`']) {
+    const { problems, features } = await built(`E2E: ${paths}\n`);
+    assert.deepEqual([problems, features[0].e2eTest], [[], 'e2e/login.spec.ts, e2e/logout.spec.ts']);
+  }
   // No effort is fine: the agent does not always know it. No line says: nobody, not yet.
-  assert.deepEqual((await built('Built by: GPT-5.2\n')).features[0].builtBy, { model: 'GPT-5.2', effort: null });
+  assert.deepEqual((await built('Built by: GPT-5.2\n')).features[0].builtBy, { model: 'GPT-5.2', effort: null, ultracode: false });
   const none = await built('');
   assert.deepEqual(none.problems, []);
   assert.deepEqual([none.features[0].code, none.features[0].builtBy, none.features[0].e2eTest, none.features[0].confirmed], ['', null, '', null]);
 });
 
+
+test('the card shows ultracode and what the last review and simplification did, and the other lines stand under Files', async (t) => {
+  const card = (html) => html.match(/<article id="s-0"[\s\S]*?<\/article>/)[0];
+  const data = load(await oneSpec(t, 'Built by: Opus 5.6 (high, ultracode)\nReview: 2 found, 2 fixed\nSimplify: <img src=x> 3 applied\nAsked by: Ona\n'));
+  assert.deepEqual(data.problems, []);
+  const html = card(render(data));
+  assert.ok(html.includes('<span class="meta"><span>Built by <b>Opus 5.6</b> · high effort · ultracode</span><span class="e2e">No E2E</span><span>Review: <b>2 found, 2 fixed</b></span><span>Simplify: <b>&lt;img src=x&gt; 3 applied</b></span></span>'), html);
+  assert.match(html, /<summary>Files<\/summary>specs\/auth\.md<br>Asked by: Ona<\/details>/);
+  // Under the summary they count too, like the other lines. A second one is an error, and one with no result says nothing.
+  const under = await oneSpec(t);
+  const file = path.join(under, 'simplesdd', 'specs', 'auth.md');
+  write(file, LOGIN_SPEC.replace('> People sign in.\n', '> People sign in.\nReview: 0 found\n'));
+  assert.deepEqual([load(under).problems, load(under).features[0].review], [[], '0 found']);
+  assert.match((await cli(await oneSpec(t, 'Simplify: 3 applied\nSimplify: 0 applied\n'), 'check')).out, /"Login" has more than one Simplify line\. Keep one\./);
+  assert.doesNotMatch(card(render(load(await oneSpec(t, 'Review: -\nSimplify: none\n')))), /Review|Simplify/);
+  // Without these lines the card says nothing about them.
+  assert.doesNotMatch(card(render(load(await oneSpec(t, 'Built by: Opus 5.6 (high)\n')))), /ultracode|Review|Simplify/);
+});
 
 test('the dashboard escapes the model, the effort and the test path', async (t) => {
   const dir = await oneSpec(t, 'Built by: <b>Model</b> (<i>high</i>)\nE2E: e2e/"x".spec.ts\n');

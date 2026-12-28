@@ -74,7 +74,7 @@ Your app stays as it is.
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.4.1 is in this project.
+SimpleSDD 0.5.0 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -153,6 +153,8 @@ For new and existing projects
 | **Chosen by the agent** | Your agent decided this. If you want something else, say so in chat |
 | **Built by** | The AI model that last changed this part of the app |
 | **E2E** | An automatic test uses this part of the app like a person |
+| **Review** | How many errors the last review of the code found, and how many of them are fixed |
+| **Simplify** | How many changes made the code simpler the last time |
 
 </details>
 
@@ -302,7 +304,7 @@ Confirmed: 2026-12-27 · 23196b21b7ba
 - **id** is a fixed name for the dashboard. It stays the same when the title changes.
 - **Parent** is the group of the spec. “Return” is in the group “Shopping”.
 - **Code** is the folder with the code of the spec.
-- **Built by** is the AI model that last changed this code, with its effort.
+- **Built by** is the AI model that last changed this code, with its effort. `Opus 5.6 (high, ultracode)` says that ultracode was on: a mode of Claude Code in which several agents work on one task.
 - **Confirmed** is the day when you clicked **Confirm** in the dashboard, and a short code for the words.
 - **The line with `>`** says what people can do. Read it first.
 - **Chosen by the agent** is what your agent decided, not you. If you want something else, say so in chat.
@@ -313,8 +315,11 @@ Confirmed: 2026-12-27 · 23196b21b7ba
 **Can more lines stand under the title?** Yes:
 
 - **E2E** names the end-to-end test of the spec, like `E2E: e2e/return.spec.ts`. This is a program that uses the app like a person and checks that it works.
+- **Review** and **Simplify** say what the last check of the code did, like `Review: 2 found, 2 fixed` and `Simplify: 3 applied`. Your agent writes them when you ask for a review or a simplification. When what the spec does changes later, it deletes them: nobody has checked the new code yet.
 - **Related** names the specs that change together with this one. The spec “Gift card” has the line `Related: Pay`. On the map, a blue line connects them.
-- **A line of your own,** like `Review: 3 found, 3 fixed`. Ask your agent to write it. The dashboard shows it when you open the spec, under “Files”.
+- **A line of your own,** like `Asked by: Ona`. Ask your agent to write it. The dashboard shows it when you open the spec, under “Files”.
+
+**Can one line name several things?** Yes, with a comma between them: `Code: src/shopping/pay/, src/api/pay.ts`. The same works for `E2E:` and `Related:`. `Code:` names only the main places, and `Related:` at most three specs.
 
 **How does your agent know which file to open?** It searches the folder `simplesdd/specs/` for the titles, the summaries and the lines `Code:` and `Related:`.
 
@@ -357,8 +362,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.4.1
-This project: simplesdd/WORKFLOW.md is version 0.4.1
+simplesdd 0.5.0
+This project: simplesdd/WORKFLOW.md is version 0.5.0
 ```
 
 </details>

@@ -1,6 +1,6 @@
 # SimpleSDD workflow
 
-Version 0.4.1 · https://simplesdd.dev
+Version 0.5.0 · https://simplesdd.dev
 
 You maintain the specs as the user builds and tries the product. The user controls the project by reading what you write here and never opens the code. All paths below are inside `simplesdd/`.
 
@@ -10,7 +10,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 
 **An app that was there before SimpleSDD.** When `specs/` holds no spec yet and the project already has an app, do the user's task first. Then write down by yourself, without asking, what is there: the specs of the whole app, its architecture and at most five project rules that it clearly keeps today. Before you write a rule, look for a case in the code that breaks it, also an error that you found: then leave the rule out and offer the fix. In a big project start with what people use most, say what is left and go on with it in the next tasks. Say in your reply how many specs and topics you wrote, with no list of them. Show the text of the rules, and say that the user can change them in the dashboard.
 
-**Stay in scope.** Make the smallest change that does the job. A typo fix or refactor changes no spec text: update only the lines `Code:` and `Built by:` and the code paths in the architecture. Keep keys, passwords and other secrets out of the repo.
+**Stay in scope.** Make the smallest change that does the job. A typo fix or refactor changes no spec text: update only the lines beside its title and the code paths in the architecture. Keep keys, passwords and other secrets out of the repo.
 
 1. **Find the feature.** Read `CONSTITUTION.md`. Search `specs/` for the titles (`## `), the summaries (`> `) and the lines `Code:` and `Related:`. Open the relevant specs, their parents, the specs that a line `Related:` joins to them, related topics in `ARCHITECTURE.md` and the visuals that explain them. Search `decisions/INDEX.md` before you propose, rebuild or delete something.
 2. **Update the same spec.** When the user describes a new behaviour, changes their mind or says the spec text is wrong, write it into the spec before coding. Change only the lines that are no longer true: a confirmation holds for the exact text. In an existing project, cover the behaviour you touch.
@@ -42,8 +42,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 - What is it built with: languages, frameworks, database?
 - What is kept, where, and is there a backup?
 - Who can get in?
-- Which other companies or systems receive which data?
-- What costs money?
+- Which other companies or systems receive which data, and what costs money?
 - When one of its programs or outside services is down, what still works and what does not? Go through them one by one, also programs that share a server: each can stop alone.
 - What was set up by hand outside the project? What must never be deleted, or changed because another system relies on it?
 
@@ -89,12 +88,13 @@ E2E: e2e/filters.spec.ts
 **Lines beside the title.** What is known about a spec stands in its file, between the ID and the summary, one line for each fact and no empty line between them. Leave out a line that has nothing to say. A line with another name is the user's: keep it.
 
 - `Parent:` the exact title of its group.
-- `Code:` the main code paths.
-- `Built by:` the public name of your model and your effort, like `Fable 5.2 (high)`. Write it when you change the code of the spec. Leave out the effort if you do not know it. Never guess.
-- `E2E:` the path of the end-to-end test that covers the spec as it is now.
+- `Code:` the main code paths, with a comma between two.
+- `Built by:` the public name of your model, your effort and `ultracode` if it was on, like `Fable 5.2 (high)` or `Opus 5.6 (high, ultracode)`. Write it when you change the code of the spec. Leave out the effort if you do not know it. Never guess.
+- `E2E:` the paths of the end-to-end tests that cover the spec as it is now, with a comma between two.
+- `Review:` and `Simplify:` the result of the last review and of the last simplification of the spec's code, like `Review: 2 found, 2 fixed` and `Simplify: 3 applied`, or `0 found` and `0 applied`. Write it right after each one, whichever command or skill did it, and count only what is in the code of this spec. When you fix a finding later, correct the number. When you change the behaviour for another reason, delete both: nobody has checked the new code yet.
 - `Related:` the exact titles of at most three specs that must change together with this one, like `Related: Stock, Pay`: one shows what the other counts, or undoes what the other does. A mere “(see Title)” is no reason for it. Write it in one of the two specs only, as the last line above `Confirmed:`. The map of the dashboard draws it.
 
-**Group.** One sentence that says what the group is for, with no `###` headings, no `Built by:` and no `E2E:`. Promise only what the product does. Leave out values, people's names and the list of parts, so a new part does not change it.
+**Group.** One sentence that says what the group is for, with no `###` headings and no `Built by:`, `E2E:`, `Review:` or `Simplify:`. Promise only what the product does. Leave out values, people's names and the list of parts, so a new part does not change it.
 
 **Summary.** Use `>` lines. In at most three sentences and 50 words, also after a change, say what people see and can do. Include every limit that changes what they can do, except those you list under “Chosen by the agent”.
 

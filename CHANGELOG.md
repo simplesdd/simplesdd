@@ -1,7 +1,10 @@
 # Changelog
 
-## 0.4.1 — 2026-12-28
+## 0.5.0 — 2026-12-28
 
+- **Review and Simplify.** After a review or a simplification, your agent writes the result beside the title of the spec: `Review: 2 found, 2 fixed`, `Simplify: 3 applied`. The dashboard shows it on the card.
+- **Ultracode.** The line `Built by:` says when ultracode, a mode of Claude Code, was on: `Opus 5.6 (high, ultracode)`.
+- **Several places.** `Code:` and `E2E:` can name several paths, with a comma between them.
 - **Update.** `npx @simplesdd/cli@latest update` replaces two files, the instructions for your agent: `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`. It adds a starter file that is missing. It changes no other file, and it no longer converts the files of the first versions.
 - **Decisions.** One row in `simplesdd/decisions/INDEX.md` is the whole decision, with the reason. SimpleSDD reads no second file for it.
 - **Check.** `check` says when `simplesdd/ARCHITECTURE.md` or the heading `## Rules` in `simplesdd/CONSTITUTION.md` is missing.

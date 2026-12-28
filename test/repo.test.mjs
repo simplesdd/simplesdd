@@ -141,6 +141,8 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   const site = read('docs', 'index.html');
   const used = [...site.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]);
   for (const file of used) assert.ok(fs.existsSync(path.join(repo, 'docs', file)), file);
+  // The viewer is always dark: the light background of a file name would hide its white letters.
+  assert.ok(site.includes('.viewer code{padding:0;background:none}'));
   // Each small screenshot is a link to the full one. A narrow screen may open a picture of its own.
   const links = [...site.matchAll(/<li(?: style="[^"]*")?><a href="(shot-[^"]*\.png)" data-narrow="([^"]*)">(?:<picture><source [^>]*srcset="([^"]*)"[^>]*>)?<img src="([^"]*)"[^>]*>(?:<\/picture>)?([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
   assert.deepEqual(links.map((m) => m[5]), ['Specs', 'Map', 'Confirm a spec', 'Changed spec', 'Constitution', 'Architecture']);
@@ -329,11 +331,15 @@ test('the docs show what the install adds: two lines and one folder, and all dat
 test('everything about a spec stands beside it: the workflow names the lines, and no file has a table of specs', () => {
   const workflow = read('simplesdd', 'WORKFLOW.md');
   const { features } = pets;
-  for (const name of ['Parent', 'Code', 'Built by', 'E2E', 'Related']) {
+  for (const name of ['Parent', 'Code', 'Built by', 'E2E', 'Review', 'Related']) {
     assert.ok(workflow.includes(`\n- \`${name}:\` `), name);
     assert.ok(features.some((f) => f.facts.some((fact) => fact.name === name)), name);
   }
   assert.match(workflow, /\n- `Built by:` .*Never guess\./);
+  // The skills write the same two lines as the workflow.
+  assert.match(workflow, /\n- `Review:` and `Simplify:` .*`Review: 2 found, 2 fixed` and `Simplify: 3 applied`/);
+  assert.ok(read('skills', 'simplesdd-review', 'SKILL.md').includes('`Review: 2 found, 2 fixed`'));
+  assert.ok(read('skills', 'simplesdd-simplify', 'SKILL.md').includes('`Simplify: 3 applied`'));
   assert.match(workflow, /Only the dashboard writes the line `Confirmed: /);
   for (const project of ['.', 'examples/invoice-app', 'examples/pet-store', 'examples/chat', 'examples/sample', 'test/fixtures/pet-store']) {
     assert.doesNotMatch(read(...project.split('/'), 'simplesdd', 'specs', 'INDEX.md'), /^\|/m, project);

@@ -23,8 +23,10 @@ test('splitRow keeps an escaped pipe inside a cell', () => {
 });
 
 test('parseBuiltBy reads the model and the effort, and every way to write "nobody" as nobody', () => {
-  assert.deepEqual(parseBuiltBy('Fable 5.2 (high)'), { model: 'Fable 5.2', effort: 'high' });
-  assert.deepEqual(parseBuiltBy('GPT-5.2'), { model: 'GPT-5.2', effort: null });
+  assert.deepEqual(parseBuiltBy('Fable 5.2 (high)'), { model: 'Fable 5.2', effort: 'high', ultracode: false });
+  assert.deepEqual(parseBuiltBy('Opus 5.6 (high, ultracode)'), { model: 'Opus 5.6', effort: 'high', ultracode: true });
+  assert.deepEqual(parseBuiltBy('Opus 5.6 (Ultracode)'), { model: 'Opus 5.6', effort: null, ultracode: true });
+  assert.deepEqual(parseBuiltBy('GPT-5.2'), { model: 'GPT-5.2', effort: null, ultracode: false });
   for (const value of ['', '-', '—', '--', 'no', 'None', 'n/a', 'todo']) assert.equal(parseBuiltBy(value), null, value);
 });
 

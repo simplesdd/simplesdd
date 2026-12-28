@@ -187,6 +187,6 @@ Remove SimpleSDD from this project. Delete the folder simplesdd/. In AGENTS.md, 
 <br>
 <p><img src="docs/readme/author.png" width="56" height="56" alt="Photo of Marius Kazlauskas"><br>Created by <b>Marius Kazlauskas</b><br>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p>
 
-[Installation guide](INSTALL.md) · [Version 0.4.1](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
+[Installation guide](INSTALL.md) · [Version 0.5.0](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
 
 </div>

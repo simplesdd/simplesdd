@@ -614,7 +614,7 @@ test('only a day makes a line of the dashboard: other text after "Confirmed:" be
 });
 
 test('the name of a line can have other letters, and a line of the user can come twice', () => {
-  const [block] = parseSpecFile('## Pay\nPARENT: Shop\nCode : src/pay/\nbuilt By: Fable 5.2 (high)\nFollow-up: ask the bank\nreview: 2 found\nसमीक्षा: 3\nNote: one\nNote: two\nhttps://example.com\n\n> People pay by card.\n').blocks;
-  assert.deepEqual(block.facts.map(({ name }) => name), ['Parent', 'Code', 'Built by', 'Follow-up', 'review', 'समीक्षा', 'Note', 'Note']);
-  assert.deepEqual(block.stray, [10]);
+  const [block] = parseSpecFile('## Pay\nPARENT: Shop\nCode : src/pay/\nbuilt By: Fable 5.2 (high)\nFollow-up: ask the bank\nasked by: Ona\nreview: 2 found\nसमीक्षा: 3\nNote: one\nNote: two\nhttps://example.com\n\n> People pay by card.\n').blocks;
+  assert.deepEqual(block.facts.map(({ name }) => name), ['Parent', 'Code', 'Built by', 'Follow-up', 'asked by', 'Review', 'समीक्षा', 'Note', 'Note']);
+  assert.deepEqual(block.stray, [11]);
 });

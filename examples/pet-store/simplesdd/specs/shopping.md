@@ -42,9 +42,11 @@ Confirmed: 2026-12-18 · dbc328c0026a
 <!-- id: pay -->
 
 Parent: Shopping
-Code: src/shopping/pay/
-Built by: Opus 5.6 (high)
-E2E: e2e/pay.spec.ts
+Code: src/shopping/pay/, src/api/pay.ts
+Built by: Opus 5.6 (high, ultracode)
+E2E: e2e/pay.spec.ts, e2e/failed-payment.spec.ts
+Review: 2 found, 2 fixed
+Simplify: 3 applied
 
 > People see the full price, with delivery, and pay by card. If the payment fails, nothing is charged and the cart stays full.
 

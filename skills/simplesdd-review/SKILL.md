@@ -11,4 +11,6 @@ license: MIT
 3. Compare the code to each promised behaviour, including limits and exceptions. Check project rules, relevant topics in `simplesdd/ARCHITECTURE.md` and reasons for past choices. Report conflicts with a rule without rewriting it.
 4. Run the relevant tests. Identify untested behaviour and any differences between the spec and the result.
 
-**Report in chat.** For each finding, name the feature, expected and actual behaviour, and file location. If everything matches, say what you verified. Make changes only if requested.
+**Report in chat.** For each finding, name the feature, expected and actual behaviour, and file location. If everything matches, say what you verified. Change the code only if requested.
+
+**Write the result beside the title** of each spec that you reviewed: `Review: 2 found, 2 fixed`. Count only what concerns this spec.
