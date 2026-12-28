@@ -15,6 +15,7 @@ Parent: Help
 Code: src/help/order-status/
 Built by: Sonnet 5.6 (medium)
 E2E: e2e/order-status.spec.ts
+Related: Delivery
 Confirmed: 2026-12-22 · 883baaad924b
 
 > People can see where their order is now.
@@ -30,6 +31,7 @@ Parent: Help
 Code: src/help/food-guide/
 Built by: Sonnet 5.6 (medium)
 E2E: e2e/food-guide.spec.ts
+Related: Filter
 Confirmed: 2026-12-22 · af4d0d8588ed
 
 > People answer 3 questions about their pet and see the right food.

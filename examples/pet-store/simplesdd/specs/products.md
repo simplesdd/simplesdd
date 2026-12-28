@@ -73,6 +73,7 @@ Parent: Products
 Code: src/products/sold-out/
 Built by: Sonnet 5.6 (medium)
 E2E: e2e/sold-out.spec.ts
+Related: Stock
 Confirmed: 2026-12-19 · 4da34275dfbe
 
 > A product that is sold out stays in the shop, but nobody can buy it.

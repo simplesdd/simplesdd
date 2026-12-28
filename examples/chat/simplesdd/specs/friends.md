@@ -39,6 +39,7 @@ E2E: e2e/add.spec.ts
 Parent: Friends
 Code: src/friends/remove/
 Built by: Haiku 5.5 (low)
+Related: Send a message
 
 > People can remove a friend. The old messages stay, but the two can no longer write to each other (see Send a message).
 
@@ -52,6 +53,7 @@ Parent: Friends
 Code: src/friends/block/
 Built by: Fable 5.2 (high)
 E2E: e2e/block.spec.ts
+Related: Send a message
 
 > People can block anybody. The blocked person cannot write to them (see Send a message).
 

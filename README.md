@@ -2,7 +2,7 @@
 
 <p><a href="https://simplesdd.dev"><img src="docs/favicon.svg" width="56" height="56" alt=""></a><br><b>SimpleSDD</b></p>
 
-<h1>Simple spec-driven development<br>for vibe coders</h1>
+<h1>Simple spec driven development<br>for vibe coders</h1>
 
 For new and existing projects
 
@@ -147,7 +147,12 @@ Do you agree with the new words? Click **Reconfirm**.
 <details>
 <summary>What does SimpleSDD change in my project?</summary>
 
-**It adds two lines to `AGENTS.md`, and one folder.** Your app stays as it is.
+**It adds two things to the root folder of your project:**
+
+- **Two lines in the file `AGENTS.md`.** They tell your agent to use SimpleSDD.
+- **The folder `simplesdd/`.** It holds your constitution, specs and architecture, as `.md` files.
+
+Your app stays as it is.
 
 <p align="center">
 <picture>
@@ -182,6 +187,6 @@ Remove SimpleSDD from this project. Delete the folder simplesdd/. In AGENTS.md, 
 <br>
 <p><img src="docs/readme/author.png" width="56" height="56" alt="Photo of Marius Kazlauskas"><br>Created by <b>Marius Kazlauskas</b><br>Questions or ideas? <a href="https://www.linkedin.com/in/marius-kazlauskas/">Find me on LinkedIn ↗</a></p>
 
-[Installation guide](INSTALL.md) · [Version 0.3.1](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
+[Installation guide](INSTALL.md) · [Version 0.4.0](CHANGELOG.md) · [Free and open source (MIT license)](LICENSE)
 
 </div>

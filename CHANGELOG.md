@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-28
+
+- **Related specs.** A spec names the specs that change together with it, in a line under its title: `Related: Pay`. Before, a relation was only a text like “(see Pay)”. The dashboard shows the line when you open the spec, under “Files”. `npx @simplesdd/cli@latest update` adds these lines to your specs. Then start a new chat.
+- **Map.** The blue lines come from `Related:`. Each spec stands on the side where its lines are short, so fewer lines cross. A line does not go behind a title when there is another way.
+- **Docs.** On a phone you can swipe from one screenshot to the next. A small screenshot shows a part of the picture that opens. The answer on what the install adds names the place: the root folder of your project.
+
 ## 0.3.1 — 2026-12-27
 
 - **Docs.** The answers in the README and on the site hold the main idea and a sample from Pet Store. The details stand in `INSTALL.md`. The install from chat without Node.js is gone from the docs. The command `simplesdd` and the dashboard did not change.

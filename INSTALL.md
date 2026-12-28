@@ -24,7 +24,12 @@ With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `n
 
 ## What SimpleSDD changes in your project
 
-**It adds two lines to `AGENTS.md`, and one folder.** Your app stays as it is.
+**It adds two things to the root folder of your project:**
+
+- **Two lines in the file `AGENTS.md`.** They tell your agent to use SimpleSDD.
+- **The folder `simplesdd/`.** It holds your constitution, specs and architecture, as `.md` files.
+
+Your app stays as it is.
 
 <p align="center">
 <picture>
@@ -39,7 +44,7 @@ With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `n
 
 **The files are yours.** You can read and edit them without SimpleSDD. If you stop using it, they stay in your project.
 
-**The two lines tell your agent to use the folder.** They go into `AGENTS.md`, the file where an agent looks for instructions. If you have no such file, the install creates it. If you have a `CLAUDE.md` or a `GEMINI.md`, the two lines go there too. A file that already has the text `@AGENTS.md` does not need them.
+**`AGENTS.md` is the file where an agent looks for instructions.** If you have no such file, the install creates it. If you have a `CLAUDE.md` or a `GEMINI.md`, the two lines go there too. A file that already has the text `@AGENTS.md` does not need them.
 
 **Do you already have an app?** When you ask for the first change, your agent also writes the specs, the architecture and the constitution of your app. You do not have to ask for this.
 
@@ -69,7 +74,7 @@ With pnpm, yarn 2+ or bun, write `pnpm dlx`, `yarn dlx` or `bunx` in place of `n
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.3.1 is in this project.
+SimpleSDD 0.4.0 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -104,7 +109,7 @@ Nothing was committed.
 npx @simplesdd/cli@latest update
 ```
 
-## Simple spec-driven development for vibe coders
+## Simple spec driven development for vibe coders
 
 For new and existing projects
 
@@ -164,7 +169,7 @@ Drag the map to move it. Turn the wheel of the mouse to zoom. Click a dot to rea
 | Empty dot | You have not confirmed it yet |
 | Yellow dot | It changed after you confirmed it |
 | Gray line | Connects a spec with its group, like “Pay” with “Shopping” |
-| Blue line | Connects two specs when one sends you to the other, like “(see Pay)” |
+| Blue line | Connects two specs that change together, like “Gift card” and “Pay” |
 | Question mark | The text is not finished. Ask your agent to finish it |
 
 </details>
@@ -308,9 +313,10 @@ Confirmed: 2026-12-27 · 23196b21b7ba
 **Can more lines stand under the title?** Yes:
 
 - **E2E** names the end-to-end test of the spec, like `E2E: e2e/return.spec.ts`. This is a program that uses the app like a person and checks that it works.
+- **Related** names the specs that change together with this one. The spec “Gift card” has the line `Related: Pay`. On the map, a blue line connects them.
 - **A line of your own,** like `Review: 3 found, 3 fixed`. Ask your agent to write it. The dashboard shows it when you open the spec, under “Files”.
 
-**How does your agent know which file to open?** It searches the folder `simplesdd/specs/` for the titles, the summaries and the lines `Code:`.
+**How does your agent know which file to open?** It searches the folder `simplesdd/specs/` for the titles, the summaries and the lines `Code:` and `Related:`.
 
 [See all files of Pet Store](examples/pet-store/)
 
@@ -345,6 +351,8 @@ npx @simplesdd/cli@latest update
 
 **Do you come from version 0.2?** The update moves the code path, the model, the test and your confirmation of each spec into the file of the spec, beside its title. The file `CONFIRMED.md` goes away.
 
+**Do you come from version 0.3 or older?** The update also adds the lines `Related:`. It finds them in texts like “(see Pay)”.
+
 **The update replaces two files,** the instructions for your agent: `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`. If you changed them yourself, copy them to another place before the update. In a `CONSTITUTION.md` from version 0.1, the text above your rules is new too. The rules stay.
 
 **Did you delete a file of SimpleSDD?** For `CONSTITUTION.md`, `ARCHITECTURE.md` and the two `INDEX.md` files, the update adds an empty one. Your old text does not come back.
@@ -355,8 +363,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.3.1
-This project: simplesdd/WORKFLOW.md is version 0.3.1
+simplesdd 0.4.0
+This project: simplesdd/WORKFLOW.md is version 0.4.0
 ```
 
 </details>

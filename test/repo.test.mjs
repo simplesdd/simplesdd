@@ -142,11 +142,13 @@ test('the pictures of the dashboard are there, in their real size, and nothing i
   const used = [...site.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]);
   for (const file of used) assert.ok(fs.existsSync(path.join(repo, 'docs', file)), file);
   // Each small screenshot is a link to the full one. A narrow screen may open a picture of its own.
-  const links = [...site.matchAll(/<li(?: style="--from:\d+%")?><a href="(shot-[^"]*\.png)"(?: data-narrow="([^"]*)")?><img src="([^"]*)"[^>]*>([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
-  assert.deepEqual(links.map((m) => m[4]), ['Specs', 'Map', 'Confirm a spec', 'Changed spec', 'Constitution', 'Architecture']);
-  for (const [, full, narrow, small, label, words] of links) {
+  const links = [...site.matchAll(/<li(?: style="[^"]*")?><a href="(shot-[^"]*\.png)" data-narrow="([^"]*)">(?:<picture><source [^>]*srcset="([^"]*)"[^>]*>)?<img src="([^"]*)"[^>]*>(?:<\/picture>)?([^<]+)<\/a><p hidden>(.+)<\/p><\/li>/g)];
+  assert.deepEqual(links.map((m) => m[5]), ['Specs', 'Map', 'Confirm a spec', 'Changed spec', 'Constitution', 'Architecture']);
+  for (const [, full, narrow, phone = '', small, label, words] of links) {
     assert.ok([full, narrow].includes(small), small);
-    if (narrow) assert.ok(fs.existsSync(path.join(repo, 'docs', narrow)), narrow);
+    assert.ok(fs.existsSync(path.join(repo, 'docs', narrow)), narrow);
+    // On a phone the small picture is a part of the one that opens. The map is zoomed in there.
+    assert.ok([narrow, narrow.replace('mobile', 'part')].includes(phone || small), full);
     assert.ok(label.trim() && words.trim(), full);
   }
   // The page reserves the real size of each picture.
@@ -166,6 +168,9 @@ test('the pictures stop at both ends, and no question of the docs starts with a 
   const site = read('docs', 'index.html');
   assert.match(site, /const end = !shots\[index \+ \(i \? 1 : -1\)\];[^]*arrow\.ariaHidden = end;/);
   assert.doesNotMatch(site, /% shots\.length/);
+  // All of them stand in one row that a finger moves. When a reader zooms in, a finger moves inside the picture.
+  assert.match(site, /\n\.row\{[^}]*scroll-snap-type:x mandatory/);
+  assert.match(site, /\n\.still\{overflow:hidden\}\n/);
   for (const file of ['README.md', 'INSTALL.md', 'docs/index.html']) {
     assert.doesNotMatch(read(...file.split('/')), /<summary>What if |Run the commands in a terminal, in your project folder/, file);
   }
@@ -193,7 +198,7 @@ test('README.md has the parts of the site, in the same order, with pictures of t
   for (const file of used) assert.ok(fs.existsSync(path.join(repo, file)), file);
   for (const file of fs.readdirSync(path.join(repo, 'docs', 'readme'))) assert.ok(used.includes(`docs/readme/${file}`), `nothing uses docs/readme/${file}`);
   // The same screenshots, with the same words for screen readers.
-  const shots = [...site.matchAll(/<a href="(shot-[^"]+)"[^>]*><img [^>]*alt="([^"]*)">([^<]+)<\/a>/g)];
+  const shots = [...site.matchAll(/<a href="(shot-[^"]+)"[^>]*>(?:<picture><source [^>]*>)?<img [^>]*alt="([^"]*)">(?:<\/picture>)?([^<]+)<\/a>/g)];
   assert.ok(shots.length >= 6, `${shots.length} pictures`);
   for (const [, file, alt, name] of shots) {
     const small = readme.split(`<a href="docs/${file}"><img src="docs/readme/small-`)[1]?.split('</a>')[0];
@@ -311,6 +316,9 @@ test('the docs show what the install adds: two lines and one folder, and all dat
   const figure = site.split('<figure class="adds">')[1].split('</figure>')[0];
   const line = read('lib', 'cli.mjs').match(/Before answering a project request, read [^'\n]*?follow it\./)[0].replaceAll('\\`', '`');
   assert.deepEqual([...figure.matchAll(/<p class="plus">([^<]+)<\/p>/g)].map((m) => m[1]), ['## SimpleSDD', line]);
+  // The words before the picture name the place.
+  assert.match(site, /<summary>What does SimpleSDD change in my project\?<\/summary>\n<p><strong>It adds two things to the root folder of your project:<\/strong><\/p>\n<ul>/);
+  for (const file of ['README.md', 'INSTALL.md']) assert.ok(read(file).includes('\n**It adds two things to the root folder of your project:**\n\n- **Two lines in the file `AGENTS.md`.** They tell your agent to use SimpleSDD.\n- **The folder `simplesdd/`.** It holds your constitution, specs and architecture, as `.md` files.\n\nYour app stays as it is.\n'), file);
   assert.match(figure, /<strong>All data is in these text files\.<\/strong> No database, no cloud, no account\./);
   // The examples are sentences from Pet Store, and each file is there.
   for (const [, file, words] of figure.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)) {
@@ -323,7 +331,7 @@ test('the docs show what the install adds: two lines and one folder, and all dat
 test('everything about a spec stands beside it: the workflow names the lines, and no file has a table of specs', () => {
   const workflow = read('simplesdd', 'WORKFLOW.md');
   const { features } = pets;
-  for (const name of ['Parent', 'Code', 'Built by', 'E2E']) {
+  for (const name of ['Parent', 'Code', 'Built by', 'E2E', 'Related']) {
     assert.ok(workflow.includes(`\n- \`${name}:\` `), name);
     assert.ok(features.some((f) => f.facts.some((fact) => fact.name === name)), name);
   }
@@ -489,9 +497,9 @@ test('the site and the docs name the same AI coding agents', () => {
 
 test('the title and the subtitle are the same on the site and in the docs', () => {
   const site = read('docs', 'index.html');
-  // The words "spec-driven" stand in <b>, so the title never breaks at their hyphen.
+  // The words "spec driven" stand in <b>, so the title never breaks between them. They have no hyphen.
   const [, head, second] = site.match(/<h1>(.+)<span>([^<]+)<\/span><\/h1>/);
-  assert.match(head, /<b>spec-driven<\/b>/);
+  assert.match(head, /<b>spec driven<\/b>/);
   assert.match(site, /h1 b\{font-weight:inherit;white-space:nowrap\}/);
   const title = `${head.replace(/<[^>]+>/g, '')} ${second}`;
   // The subtitle is three lines. The descriptions join them into three sentences.

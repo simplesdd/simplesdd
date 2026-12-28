@@ -43,6 +43,7 @@ E2E: e2e/photo.spec.ts
 Parent: Chats
 Code: src/chats/sound/
 Built by: Sonnet 5.5 (medium)
+Related: Mute
 
 > The phone makes a sound when a message comes, but not in a muted chat (see Mute). At night, from 22:00 to 7:00, it stays quiet.
 

@@ -29,6 +29,7 @@ Parent: Running the shop
 Code: src/running-the-shop/new-product/
 Built by: Sonnet 5.6 (medium)
 E2E: e2e/new-product.spec.ts
+Related: Product page
 Confirmed: 2026-12-23 · 2938f570eca0
 
 > The owner can add a product with photos and a price.
@@ -43,6 +44,7 @@ Parent: Running the shop
 Code: src/running-the-shop/stock/
 Built by: Opus 5.6 (high)
 E2E: e2e/stock.spec.ts
+Related: Pay
 Confirmed: 2026-12-23 · 02a51e412bff
 
 > The shop counts how many of each product are left.
@@ -71,6 +73,7 @@ Parent: Running the shop
 Code: src/running-the-shop/order-list/
 Built by: Sonnet 5.6 (medium)
 E2E: e2e/order-list.spec.ts
+Related: Order email
 Confirmed: 2026-12-23 · 134ec0530f08
 
 > The owner sees all orders, the newest first, and marks each one as sent.
@@ -85,6 +88,7 @@ Parent: Running the shop
 Code: src/running-the-shop/refund/
 Built by: Opus 5.6 (high)
 E2E: e2e/refund.spec.ts
+Related: Return
 Confirmed: 2026-12-23 · 257ed46ba959
 
 > The owner can give the money back with one click.

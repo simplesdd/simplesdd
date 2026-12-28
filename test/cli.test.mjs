@@ -178,6 +178,59 @@ More of my words.
   assert.deepEqual(['specs/shop.md', 'specs/auth.md', 'specs/INDEX.md'].map(read), files);
 });
 
+test('update writes the related specs of an older version beside the titles, from the words "(see Title)"', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  const at = (name) => path.join(dir, 'simplesdd', ...name.split('/'));
+  const read = (name) => fs.readFileSync(at(name), 'utf8');
+  const version = (number) => write(at('WORKFLOW.md'), `# SimpleSDD workflow\n\nVersion ${number} · https://simplesdd.dev\n`);
+  const shop = (stock = '', refund = '') => `# Shop
+
+## Shop
+
+> People buy.
+
+## Pay
+
+Parent: Shop
+
+> People pay by card (see Stock).
+
+## Stock
+
+Parent: Shop
+${stock}
+> The number goes down after each order (see Pay).
+
+## Refund
+
+Parent: Shop
+Code: src/refund/
+${refund}Confirmed: 2026-12-18 · aaaaaaaaaaaa
+
+> The owner gives the money back (see Pay and Stock).
+
+### Details
+- Only the owner can do it (see Shop).
+`;
+  write(at('specs/INDEX.md'), `${read('specs/INDEX.md').trimEnd()}\n\n- shop.md\n`);
+  write(at('specs/shop.md'), shop());
+  version('0.3.1');
+  const done = await cli(dir, 'update');
+  assert.equal(done.code, 0, done.err);
+  assert.match(done.out, /~ simplesdd\/specs\/shop\.md\n {2}The related specs stand beside the titles now, in lines like `Related: Pay`\./);
+  // Two specs need it once. The group is no related spec, and the confirmation stays the last line.
+  const now = shop('', 'Related: Pay, Stock\n').replace('## Pay\n\nParent: Shop\n', '## Pay\n\nParent: Shop\nRelated: Stock\n');
+  assert.equal(read('specs/shop.md'), now);
+  assert.match((await cli(dir, 'check')).out, /no problems/);
+  // From now on the line is the agent's: an update writes none again.
+  write(at('specs/shop.md'), shop());
+  assert.doesNotMatch((await cli(dir, 'update')).out, /Related/);
+  version('0.4.0');
+  assert.doesNotMatch((await cli(dir, 'update')).out, /Related/);
+  assert.equal(read('specs/shop.md'), shop());
+});
+
 // A project of version 0.2 with one table and one file of confirmations.
 async function older(t, { rows = '| Pay | shop.md | src/pay/ | Fable 5.2 (high) | e2e/pay.spec.ts |', header = '| Feature | Spec | Code | Built by | E2E |', index, shop = '# Shop\n\n## Pay\n<!-- id: pay -->\n\n> People pay by card.\n', confirmed } = {}) {
   const dir = sandbox(t);

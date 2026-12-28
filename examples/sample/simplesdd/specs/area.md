@@ -12,6 +12,7 @@ Parent: Spec group
 Code: src/a/
 Built by: Fable 5.2 (high)
 E2E: e2e/a.spec.ts
+Related: Spec item B
 
 > Spec item description
 

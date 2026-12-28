@@ -15,6 +15,7 @@ Parent: Offers
 Code: src/offers/discount-code/
 Built by: Opus 5.6 (high)
 E2E: e2e/discount-code.spec.ts
+Related: Pay
 Confirmed: 2026-12-22 · d1d45975a8e1
 
 > People can type a code and pay less.
@@ -30,6 +31,7 @@ Parent: Offers
 Code: src/offers/gift-card/
 Built by: Opus 5.6 (high)
 E2E: e2e/gift-card.spec.ts
+Related: Pay
 Confirmed: 2026-12-22 · d0dfca019375
 
 > People can buy a gift card for 10, 25 or 50 €. It comes by email.

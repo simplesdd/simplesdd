@@ -93,3 +93,37 @@ test('a spec group needs only a summary, and check says so when it holds more', 
   assert.equal(flagged[0].level, 'warning');
   assert.ok(flagged.some(p => p.where === 'specs/shop.md:3' && p.text.includes('"Shop" is a spec group')));
 });
+
+// Three specs, the last one with a line `Related:`.
+function related(t, line, titles = ['Stock', 'Pay, once', 'Refund']) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'simplesdd-tree-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.cpSync(new URL('../simplesdd/', import.meta.url), path.join(root, 'simplesdd'), { recursive: true });
+  const dir = path.join(root, 'simplesdd', 'specs');
+  fs.writeFileSync(path.join(dir, 'shop.md'), `# Shop\n\n## Shop\n\n> People buy.\n${titles.map((title, i) => `\n## ${title}\n\nParent: Shop\n${i === titles.length - 1 ? line : ''}\n> People use it.\n`).join('')}`);
+  fs.appendFileSync(path.join(dir, 'INDEX.md'), '\n- shop.md\n');
+  const { features, problems } = load(root);
+  return { names: features.at(-1).related.map((other) => [other.title, other.index]), problems: problems.map((p) => `${p.level} ${p.where} ${p.text}`) };
+}
+
+test('Related names other specs, also a title with a comma in it', (t) => {
+  assert.deepEqual(related(t, 'Related: Pay, once, Stock\n'), { names: [['Pay, once', 2], ['Stock', 1]], problems: [] });
+  assert.deepEqual(related(t, ''), { names: [], problems: [] });
+  assert.deepEqual(related(t, 'Related: Stock, Stock\n').names, [['Stock', 1]]);
+});
+
+test('check says when Related names no spec, the spec itself, its group or too many', (t) => {
+  for (const [line, text] of [
+    ['Related: Stocks\n', /^warning specs\/shop\.md:22 "Refund": `Related:` names "Stocks", but no spec has this title\. Use the exact title/],
+    ['Related: stock\n', /names "stock", but no spec has this title/],
+    ['Related: Refund\n', /names the spec itself\./],
+    ['Related: Shop\n', /names its own group\./],
+  ]) {
+    const { names, problems } = related(t, line);
+    assert.deepEqual([names, problems.length], [[], 1], line);
+    assert.match(problems[0], text);
+  }
+  const many = related(t, 'Related: A, B, C, D\n', ['A', 'B', 'C', 'D', 'E']);
+  assert.equal(many.names.length, 4);
+  assert.match(many.problems.join(), /"E" has 4 related specs\. The limit is 3\./);
+});

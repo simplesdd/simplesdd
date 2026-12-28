@@ -1,6 +1,6 @@
 # SimpleSDD workflow
 
-Version 0.3.1 · https://simplesdd.dev
+Version 0.4.0 · https://simplesdd.dev
 
 You maintain the specs as the user builds and tries the product. The user controls the project by reading what you write here and never opens the code. All paths below are inside `simplesdd/`.
 
@@ -12,7 +12,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 
 **Stay in scope.** Make the smallest change that does the job. A typo fix or refactor changes no spec text: update only the lines `Code:` and `Built by:` and the code paths in the architecture. Keep keys, passwords and other secrets out of the repo.
 
-1. **Find the feature.** Read `CONSTITUTION.md`. Search `specs/` for the titles (`## `), the summaries (`> `) and the lines `Code:`. Open the relevant specs, their parents, related topics in `ARCHITECTURE.md` and the visuals that explain them. Search `decisions/INDEX.md` before you propose, rebuild or delete something.
+1. **Find the feature.** Read `CONSTITUTION.md`. Search `specs/` for the titles (`## `), the summaries (`> `) and the lines `Code:` and `Related:`. Open the relevant specs, their parents, the specs that a line `Related:` joins to them, related topics in `ARCHITECTURE.md` and the visuals that explain them. Search `decisions/INDEX.md` before you propose, rebuild or delete something.
 2. **Update the same spec.** When the user describes a new behaviour, changes their mind or says the spec text is wrong, write it into the spec before coding. Change only the lines that are no longer true: a confirmation holds for the exact text. In an existing project, cover the behaviour you touch.
 3. **Implement and test.** Run the relevant tests. If the user only asked for a plan or spec, leave the code alone.
 4. **Check the result.** Compare the changes with the request, the project rules and the full specs. Fix mismatches. Add what you decided while coding to “Chosen by the agent”. Update the architecture, the visuals and the lines beside the title. After a new name or value, search all of `simplesdd/` for the old one. If a part is not built yet, waits for a step by the user or breaks a project rule today, say so in its summary until that changes.
@@ -92,6 +92,7 @@ E2E: e2e/filters.spec.ts
 - `Code:` the main code paths.
 - `Built by:` the public name of your model and your effort, like `Fable 5.2 (high)`. Write it when you change the code of the spec. Leave out the effort if you do not know it. Never guess.
 - `E2E:` the path of the end-to-end test that covers the spec as it is now.
+- `Related:` the exact titles of at most three specs that must change together with this one, like `Related: Stock, Pay`: one shows what the other counts, or undoes what the other does. A mere “(see Title)” is no reason for it. Write it in one of the two specs only, as the last line above `Confirmed:`. The map of the dashboard draws it.
 
 **Group.** One sentence that says what the group is for, with no `###` headings, no `Built by:` and no `E2E:`. Promise only what the product does. Leave out values, people's names and the list of parts, so a new part does not change it.
 
@@ -105,7 +106,7 @@ E2E: e2e/filters.spec.ts
 
 **Behaviour that already exists.** Check every line in the code or the running product, never in an old note. Describe what a person can do there, not every case in the code. You cannot know who chose it, so leave out “Chosen by the agent” and put what may surprise the user in the summary. In older files, keep the checkboxes, and delete a question once it is answered.
 
-**Order, renames and removals.** The list in `specs/INDEX.md` holds one line for each file, like `- shopping.md`. The dashboard shows the files in this order: add a new file where people meet it. After a rename or a removal, update this list, all affected `Parent:` and `Explains:` lines and every “(see Title)”. If a group goes away, move its items to another group or let them stand alone.
+**Order, renames and removals.** The list in `specs/INDEX.md` holds one line for each file, like `- shopping.md`. The dashboard shows the files in this order: add a new file where people meet it. After a rename or a removal, update this list, all affected `Parent:`, `Related:` and `Explains:` lines and every “(see Title)”. If a group goes away, move its items to another group or let them stand alone.
 
 ## Visuals
 

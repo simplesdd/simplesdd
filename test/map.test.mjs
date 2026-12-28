@@ -36,6 +36,15 @@ test('a group inside a group has its own circle and a line to the group above it
   assert.equal(dotsOf(html).length, 6);
 });
 
+test('the map draws a blue line for the line `Related:`, not for a mention in the text', () => {
+  const data = petStore();
+  data.features[1].details.push('- Sold out food stays on the list (see Low stock alerts).');
+  assert.doesNotMatch(mapOf(data), /data-related/);
+  data.features[1].related = [{ title: 'Low stock alerts', index: 3 }, { title: 'Store pickup', index: 2 }];
+  assert.match(mapOf(data), /id="dot-s-1" href="#s-1" data-group="s-0" data-related="s-3 s-2"/);
+  assert.match(render(data), /<br>Related: <a class="see" href="#s-3">Low stock alerts<\/a>, <a class="see" href="#s-2">Store pickup<\/a><\/details>/);
+});
+
 test('the map escapes titles, marks a spec that cannot be confirmed yet and needs two specs', () => {
   const data = petStore();
   data.features[1].title = '"><img src=x>';
@@ -216,4 +225,36 @@ test('the map fits its frame, zooms around the mouse, moves with a drag and keep
   assert.ok(open.at().size > 1.25);
   key('0');
   assert.equal(open.at().size, 1.25);
+});
+
+test('related specs of two groups stand on the sides that face each other, and their lines do not cross', () => {
+  const at = (x, y) => [x - 10, y - 10, x + 10, y + 10];
+  const lines = { a0: 'b3', a1: 'b2' };
+  const dots = [];
+  // Two groups with four specs each. In the files the related ones stand on the sides that look away.
+  const rounds = [['a', 200], ['b', 700]].map(([name, x]) => {
+    const dot = (id, box, group) => {
+      const [left, top, right, bottom] = box;
+      const title = node('', {}, group ? [left, bottom, right, bottom + 10] : left < x ? [left - 60, top, left - 5, bottom] : [right + 5, top, right + 60, bottom]);
+      const el = node('dot-' + id, { dataset: { ...(!group && { group: name }), ...(lines[id] && { related: lines[id] }) }, children: [node('', {}, box), { firstElementChild: title }], matches: (selector) => !!group && selector.includes('.group'), parentElement: { style: { setProperty() {} } } });
+      Object.defineProperty(el, 'firstElementChild', { value: el.children[0] });
+      el.parentElement.dot = el;
+      dots.push(el);
+      return el;
+    };
+    const group = dot(name, at(x, 200), true);
+    const sides = [[0, 1], [2, 3]].map((half, i) => half.map((n, k) => dot(name + n, at(x + (i ? 70 : -70), 175 + 50 * k))));
+    const halves = sides.map((half) => ({ now: half.map((el) => el.id), querySelectorAll: () => half, replaceChildren(...places) { this.now = places.map((place) => place.dot.id); } }));
+    return { halves, firstElementChild: group, style: {}, offsetHeight: 120, querySelectorAll: (what) => (what === 'ul' ? halves : sides.flat()) };
+  });
+  const parts = Object.fromEntries([...dots, node('peek'), node('view', { children: [node(), node()] }), node('list'), ...board(dots)].map((el) => [el.id, el]));
+  const drawn = [];
+  Object.assign(parts.world, { offsetWidth: 900, querySelectorAll: (what) => (what === '.round' ? rounds : []), firstElementChild: node('', { append: (path) => drawn.push(path) }) });
+  run(parts, {});
+  const [a, b] = rounds.map(({ halves }) => halves.map(({ now }) => now.map((id) => id.slice(4))));
+  assert.deepEqual([[...a[1]].sort(), [...b[0]].sort()], [['a0', 'a1'], ['b2', 'b3']]);
+  assert.deepEqual(a[1].map((id) => lines[id]), b[0]);
+  // The other specs keep the order of the files. The lines of the groups are straight, the blue ones are curves.
+  assert.deepEqual([a[0], b[1]], [['a2', 'a3'], ['b0', 'b1']]);
+  assert.deepEqual(drawn.map((path) => /C/.test(path['@d'])), [...Array(8).fill(false), true, true]);
 });
