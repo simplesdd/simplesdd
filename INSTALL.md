@@ -74,7 +74,7 @@ Your app stays as it is.
 <summary>See the output in a new project</summary>
 
 ```text
-SimpleSDD 0.4.0 is in this project.
+SimpleSDD 0.4.1 is in this project.
 
 + simplesdd/ARCHITECTURE.md
 + simplesdd/CONSTITUTION.md
@@ -347,13 +347,7 @@ npx @simplesdd/cli@latest update
 
 **Your work stays:** your app, constitution, specs, architecture, visuals, decisions and confirmations.
 
-**Do you come from version 0.1?** It kept your confirmations only in your browser. After the update, click **Confirm** once more.
-
-**Do you come from version 0.2?** The update moves the code path, the model, the test and your confirmation of each spec into the file of the spec, beside its title. The file `CONFIRMED.md` goes away.
-
-**Do you come from version 0.3 or older?** The update also adds the lines `Related:`. It finds them in texts like “(see Pay)”.
-
-**The update replaces two files,** the instructions for your agent: `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`. If you changed them yourself, copy them to another place before the update. In a `CONSTITUTION.md` from version 0.1, the text above your rules is new too. The rules stay.
+**The update replaces two files,** the instructions for your agent: `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`. If you changed them yourself, copy them to another place before the update.
 
 **Did you delete a file of SimpleSDD?** For `CONSTITUTION.md`, `ARCHITECTURE.md` and the two `INDEX.md` files, the update adds an empty one. Your old text does not come back.
 
@@ -363,8 +357,8 @@ npx @simplesdd/cli@latest update
 Run `npx @simplesdd/cli version` in your project folder. It shows:
 
 ```text
-simplesdd 0.4.0
-This project: simplesdd/WORKFLOW.md is version 0.4.0
+simplesdd 0.4.1
+This project: simplesdd/WORKFLOW.md is version 0.4.1
 ```
 
 </details>
@@ -376,8 +370,6 @@ This project: simplesdd/WORKFLOW.md is version 0.4.0
 ```text
 Remove SimpleSDD from this project. Delete the folder simplesdd/. In AGENTS.md, CLAUDE.md, .claude/CLAUDE.md and GEMINI.md, delete the title "## SimpleSDD" and the line under it. Change nothing else.
 ```
-
-**Did you use SimpleSDD 0.1?** Then you can also delete its old dashboard page. On Windows it is in the folder `C:\Users\your-name\.cache\simplesdd`, on a Mac or Linux in `~/.cache/simplesdd`.
 
 <details>
 <summary>Which lines are deleted in AGENTS.md?</summary>

@@ -11,7 +11,7 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 | `test/` | Tests for the command, and for the rules of this file. Run `npm test`. |
 | `README.md`, `INSTALL.md`, `CHANGELOG.md` | The docs. |
 | `docs/` | The website simplesdd.dev, served by Azure Static Web Apps. One hand-written `index.html`. |
-| `examples/` | Filled-in `simplesdd/` folders. The example dashboard and the pictures on the site show `examples/pet-store/`, an online shop with 26 specs in 5 groups. The summary of each spec in it is one or two sentences. The docs take all their examples from it. `examples/chat/` and `examples/invoice-app/` are two more projects to read. `examples/sample/` has generic texts that name what they are: the tests use it. The tests also use `test/fixtures/pet-store/`, an older and smaller Pet Store. |
+| `examples/` | Filled-in `simplesdd/` folders. The example dashboard and the pictures on the site show `examples/pet-store/`, an online shop with 26 specs in 5 groups. The summary of each spec in it is one or two sentences. The docs take all their examples from it. `examples/chat/` and `examples/invoice-app/` are two more projects to read. `examples/sample/` has generic texts that name what they are: the tests use it. The tests also use `test/fixtures/pet-store/`, a smaller Pet Store. |
 | `skills/` | Optional Agent Skills. |
 | `.github/workflows/publish.yml` | Runs the tests after every push to `main`. Publishes to npm when `package.json` has a version that npm does not have. Then it makes the tag and the release on GitHub, when they are missing. npm trusts this file by its name: do not rename it. |
 | `.github/release-notes.mjs` | Writes the text of a release: the part of `CHANGELOG.md` about its version. |
@@ -22,7 +22,7 @@ This repo is SimpleSDD itself: a convention shipped as Markdown, and one small c
 When you change one, change the others in the same task. Then run `npm test`.
 
 - **The install.** The docs show one way: the command `init`. They have no text for people without Node.js: most people have it, and `INSTALL.md` says in one sentence that it is needed. `skills/simplesdd-init/SKILL.md` has the same steps for an agent. The command `init` in `lib/cli.mjs` does them too.
-- **The spec format.** The lines beside a title: `Parent:`, `Code:`, `Built by:`, `E2E:`, `Related:`, lines of the user, `Confirmed:`. `simplesdd/WORKFLOW.md`, `simplesdd/visuals/README.md`, `simplesdd/specs/INDEX.md`, `simplesdd/decisions/INDEX.md`, `lib/parse.mjs`, `lib/confirm.mjs`, `lib/migrate.mjs`, `lib/dashboard.mjs`, `lib/review.mjs`, `README.md`, `INSTALL.md`, `examples/`, `test/fixtures/`, `skills/`.
+- **The spec format.** The lines beside a title: `Parent:`, `Code:`, `Built by:`, `E2E:`, `Related:`, lines of the user, `Confirmed:`. `simplesdd/WORKFLOW.md`, `simplesdd/visuals/README.md`, `simplesdd/specs/INDEX.md`, `simplesdd/decisions/INDEX.md`, `lib/parse.mjs`, `lib/confirm.mjs`, `lib/dashboard.mjs`, `lib/review.mjs`, `README.md`, `INSTALL.md`, `examples/`, `test/fixtures/`, `skills/`.
 - **Where data is saved.** All data stands in the `.md` files of `simplesdd/`: nothing in the browser, in a database or in the cloud. Everything about a spec stands beside it, in its file: no second file and no table holds a fact about it. A confirmed text has the line `Confirmed: 2026-12-27 · 23196b21b7ba`: the day and a check of the words. Only the dashboard writes it. The old words come from Git: `lib/words.mjs`. `simplesdd/WORKFLOW.md`, `README.md`, `INSTALL.md`, `docs/index.html` and `skills/simplesdd-init/SKILL.md` say it.
 - **Related specs.** `Related: Stock, Pay` names at most three specs that must change together with this one. It stands in one of the two specs only. A text like “(see Pay)” is only a mention: the dashboard makes it a link, and the map draws no line. In Pet Store nine specs have the line.
 - **The constitution.** The user changes it in the dashboard or in the file. No text offers a third way.
@@ -51,6 +51,7 @@ When you change one, change the others in the same task. Then run `npm test`.
 
 ## Limits
 
+- No migrations: nobody uses SimpleSDD yet. A new format changes the template, the examples and the code, and nothing reads or converts files of an earlier version. `update` replaces only `WORKFLOW.md` and `visuals/README.md`, and adds a starter file that is missing.
 - The files in `simplesdd/` stay plain Markdown. An agent can follow them without the command.
 - The command has no dependencies and no build step. It makes no call to the internet, sends no telemetry and never commits.
 - The program behind the dashboard listens only on `127.0.0.1`. It writes only into `simplesdd/`: the `Confirmed:` lines and the rules of `CONSTITUTION.md`. It reads the history of these files with `git`. A request without the token of the page changes nothing. The program stops by itself half an hour after the last page is closed.

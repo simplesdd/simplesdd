@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { cards, readConfirmed, toggle, withLines } from '../lib/confirm.mjs';
+import { cards, readConfirmed, toggle, withConfirmed } from '../lib/confirm.mjs';
 import { render } from '../lib/dashboard.mjs';
 import { load, parseSpecFile } from '../lib/parse.mjs';
 
@@ -90,7 +90,7 @@ test('a dot on the map has the state of its card', async (t) => {
   assert.deepEqual(state(page), [[false, false, 'New'], [true, false, 'Confirmed'], [true, false, 'Confirmed'], [false, false, 'New']]);
   await page.click(1);
   data.features[2].summary = ['Pickup takes 48 hours.'];
-  Object.assign(data.features[3], { question: true, questions: ['Who gets the message?'] });
+  data.features[3].summary = [];
   assert.deepEqual(state(openPage(storage, data)), [[false, false, 'New'], [false, false, 'New'], [false, true, 'Changed'], [false, false, 'Not ready']]);
 });
 
@@ -537,67 +537,65 @@ Code: src/cart/
 > People pay by card.
 `;
 const nth = (text, title) => parseSpecFile(text.replaceAll('\r\n', '\n')).blocks.findIndex((block) => block.title === title);
-const lines = (text, title, values) => withLines(text, { kind: 'specs', title, nth: nth(text, title) }, values);
+const DAY = '2026-12-27 · 980c5f2cd8c0';
+const line = (text, title, value) => withConfirmed(text, { kind: 'specs', title, nth: nth(text, title) }, value);
 
 test('a new line stands after the lines beside the title, and without it the file is as before', () => {
-  const one = lines(SPEC, 'Cart', { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  const one = line(SPEC, 'Cart', '2026-12-27 · 980c5f2cd8c0');
   assert.equal(one, SPEC.replace('src/cart/\n', 'src/cart/\nConfirmed: 2026-12-27 · 980c5f2cd8c0\n'));
   assert.deepEqual(parseSpecFile(one).blocks[0].facts.map(({ name }) => name), ['Parent', 'Code', 'Confirmed']);
-  assert.equal(lines(one, 'Cart', { Confirmed: null }), SPEC);
+  assert.equal(line(one, 'Cart', null), SPEC);
   // The line changes in its place.
-  assert.equal(lines(one, 'Cart', { Confirmed: '2026-12-28 · 000000000000' }), one.replace('2026-12-27 · 980c5f2cd8c0', '2026-12-28 · 000000000000'));
+  assert.equal(line(one, 'Cart', '2026-12-28 · 000000000000'), one.replace('2026-12-27 · 980c5f2cd8c0', '2026-12-28 · 000000000000'));
   // A spec with no line beside its title and no empty line under it.
-  const two = lines(SPEC, 'Pay', { Code: 'src/pay/', E2E: 'e2e/pay.spec.ts' });
-  assert.equal(two, SPEC.replace('## Pay\n', '## Pay\n\nCode: src/pay/\nE2E: e2e/pay.spec.ts\n\n'));
-  // Two lines of one kind: one stays. A title that is not there any more is an error: the file changed.
-  assert.equal(lines(SPEC.replace('Code: src/cart/', 'Code: a/\nCode: b/'), 'Cart', { Code: 'c/' }), SPEC.replace('src/cart/', 'c/'));
-  assert.throws(() => lines(SPEC, 'Nothing', { Code: 'c/' }), { code: 'CHANGED' });
+  const two = line(SPEC, 'Pay', DAY);
+  assert.equal(two, SPEC.replace('## Pay\n', `## Pay\n\nConfirmed: ${DAY}\n\n`));
+  // A title that is not there any more is an error: the file changed.
+  assert.throws(() => line(SPEC, 'Nothing', DAY), { code: 'CHANGED' });
   // A comment above the summary: the first line stands under the title, and a second click leaves no trace.
   const comment = '## Pay\n<!-- id: pay -->\n\n<!-- Ask Anna about the bank. -->\n> People pay by card.\n';
-  const three = lines(comment, 'Pay', { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  const three = line(comment, 'Pay', '2026-12-27 · 980c5f2cd8c0');
   assert.equal(three, comment.replace('<!-- Ask', 'Confirmed: 2026-12-27 · 980c5f2cd8c0\n\n<!-- Ask'));
-  assert.equal(lines(three, 'Pay', { Confirmed: null }), comment);
+  assert.equal(line(three, 'Pay', null), comment);
 });
 
 test('Windows line ends and a table that starts a visual stay as they are', () => {
   const windows = SPEC.replaceAll('\n', '\r\n');
-  const one = lines(windows, 'Cart', { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  const one = line(windows, 'Cart', '2026-12-27 · 980c5f2cd8c0');
   assert.doesNotMatch(one, /[^\r]\n/);
-  assert.equal(lines(one, 'Cart', { Confirmed: null }), windows);
+  assert.equal(line(one, 'Cart', null), windows);
   const visual = '# Who can pay\n\nExplains: Pay\n\n| | Owner |\n| --- | --- |\n| Pay | ✓ |\n';
-  const two = withLines(visual, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: '2026-12-27 · 980c5f2cd8c0' });
+  const two = withConfirmed(visual, { kind: 'visuals', title: 'Who can pay' }, '2026-12-27 · 980c5f2cd8c0');
   assert.equal(two, visual.replace('Explains: Pay\n', 'Explains: Pay\nConfirmed: 2026-12-27 · 980c5f2cd8c0\n'));
-  assert.equal(withLines(two, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: null }), visual);
+  assert.equal(withConfirmed(two, { kind: 'visuals', title: 'Who can pay' }, null), visual);
 });
-
-const DAY = '2026-12-27 · 980c5f2cd8c0';
 
 test('a new line finds its place in every file: no line end, no summary, two lines after a merge, a parent under the summary', () => {
   // The last line has no line end, and the file gets none.
   const open = '# Shop\n\n## Pay\n\n> People pay by card.\n\nParent: Shop';
-  assert.equal(lines(open, 'Pay', { Confirmed: DAY }), open.replace('> People', `Confirmed: ${DAY}\n\n> People`));
-  assert.equal(lines(lines(open, 'Pay', { Confirmed: DAY }), 'Pay', { Confirmed: null }), open);
+  assert.equal(line(open, 'Pay', DAY), open.replace('> People', `Confirmed: ${DAY}\n\n> People`));
+  assert.equal(line(line(open, 'Pay', DAY), 'Pay', null), open);
   const visual = '# Who can pay\n\n| | Owner |\n| --- | --- |\n| Pay | ✓ |\n\nExplains: Pay';
-  const one = withLines(visual, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: DAY });
+  const one = withConfirmed(visual, { kind: 'visuals', title: 'Who can pay' }, DAY);
   assert.equal(one, `${visual}\nConfirmed: ${DAY}`);
-  assert.equal(withLines(one, { kind: 'visuals', title: 'Who can pay' }, { Confirmed: null }), visual);
+  assert.equal(withConfirmed(one, { kind: 'visuals', title: 'Who can pay' }, null), visual);
   // No summary: under the ID, or under the title.
-  assert.equal(lines('## Pay\n<!-- id: pay -->\n\n### Details\n- By card.\n', 'Pay', { Code: 'src/pay/' }), '## Pay\n<!-- id: pay -->\n\nCode: src/pay/\n\n### Details\n- By card.\n');
-  assert.equal(lines('# Shop\n\n## Pay', 'Pay', { Code: 'src/pay/', E2E: 'e2e/pay.spec.ts' }), '# Shop\n\n## Pay\n\nCode: src/pay/\nE2E: e2e/pay.spec.ts');
+  assert.equal(line('## Pay\n<!-- id: pay -->\n\n### Details\n- By card.\n', 'Pay', DAY), `## Pay\n<!-- id: pay -->\n\nConfirmed: ${DAY}\n\n### Details\n- By card.\n`);
+  assert.equal(line('# Shop\n\n## Pay', 'Pay', DAY), `# Shop\n\n## Pay\n\nConfirmed: ${DAY}`);
   // Git kept two lines after a merge.
   const topic = '# Architecture\n\n## Hosting\n\nConfirmed: 2026-12-20 · aaaaaaaaaaaa\nConfirmed: 2026-12-21 · bbbbbbbbbbbb\n\n> It runs on one server.\n\n### Details\n- Linux.\n';
-  assert.equal(withLines(topic, { kind: 'architecture', title: 'Hosting' }, { Confirmed: DAY }), topic.replace(/Confirmed: [^]*bbbb/, `Confirmed: ${DAY}`));
-  assert.equal(withLines(topic, { kind: 'architecture', title: 'Hosting' }, { Confirmed: null }), topic.replace(/Confirmed: [^]*bbbb\n\n/, ''));
+  assert.equal(withConfirmed(topic, { kind: 'architecture', title: 'Hosting' }, DAY), topic.replace(/Confirmed: [^]*bbbb/, `Confirmed: ${DAY}`));
+  assert.equal(withConfirmed(topic, { kind: 'architecture', title: 'Hosting' }, null), topic.replace(/Confirmed: [^]*bbbb\n\n/, ''));
   // A line of the user that goes on in the next one stays whole.
   for (const more of ['that both sides sign.', '  that both sides sign.', '- the price without tax', '`docs/contract.md`', '~5 € per month.', '#123, ask Anna.']) {
     const note = `## Pay\n\nNote: the bank wants a contract\n${more}\n\n> People pay by card.\n`;
-    assert.equal(lines(note, 'Pay', { Code: 'src/pay/' }), note.replace(`${more}\n`, `${more}\nCode: src/pay/\n`));
+    assert.equal(line(note, 'Pay', DAY), note.replace(`${more}\n`, `${more}\nConfirmed: ${DAY}\n`));
   }
 });
 
 test('a line goes to its own spec, also when another one has the same title', () => {
   const two = '## Prices\n<!-- id: shop -->\n\n> Prices with tax.\n\n## Prices\n<!-- id: firm -->\n\n> Prices without tax.\n';
-  assert.equal(withLines(two, { kind: 'specs', title: 'Prices', nth: 1 }, { Confirmed: DAY }), two.replace('> Prices without', `Confirmed: ${DAY}\n\n> Prices without`));
+  assert.equal(withConfirmed(two, { kind: 'specs', title: 'Prices', nth: 1 }, DAY), two.replace('> Prices without', `Confirmed: ${DAY}\n\n> Prices without`));
   const ready = (text) => { const { blocks } = parseSpecFile(text); return cards({ features: blocks.map((one) => ({ ...one, spec: 'prices.md' })) }).map((card) => [card.nth, card.ready]); };
   assert.deepEqual(ready(two), [[0, true], [1, true]]);
   // Without an ID nobody knows which one a click means.
@@ -607,16 +605,16 @@ test('a line goes to its own spec, also when another one has the same title', ()
 test('only a day makes a line of the dashboard: other text after "Confirmed:" belongs to the user', () => {
   const visual = '# An order\n\nExplains: Pay\n\nNew: the customer paid.\nConfirmed: 2026-12-20, 10:17, the shop has packed the bag.\nSent: it is on its way.\n';
   const item = { kind: 'visuals', title: 'An order' };
-  const one = withLines(visual, item, { Confirmed: DAY });
+  const one = withConfirmed(visual, item, DAY);
   assert.equal(one, visual.replace('Explains: Pay\n', `Explains: Pay\nConfirmed: ${DAY}\n`));
-  assert.equal(withLines(one, item, { Confirmed: null }), visual);
+  assert.equal(withConfirmed(one, item, null), visual);
   const spec = '## Pay\n\nConfirmed: the price is from the contract.\n\n> People pay by card.\n';
-  assert.equal(lines(spec, 'Pay', { Confirmed: null }), spec);
+  assert.equal(line(spec, 'Pay', null), spec);
   assert.deepEqual(parseSpecFile(spec).blocks[0].stray, [3]);
 });
 
 test('the name of a line can have other letters, and a line of the user can come twice', () => {
-  const [block] = parseSpecFile('## Pay\nPARENT: Shop\nCode : src/pay/\nbuilt By: Fable 5.2 (high)\nFollow-up: ask the bank\nreview: 2 found\nNote: one\nNote: two\nhttps://example.com\n\n> People pay by card.\n').blocks;
-  assert.deepEqual(block.facts.map(({ name }) => name), ['Parent', 'Code', 'Built by', 'Follow-up', 'review', 'Note', 'Note']);
-  assert.deepEqual(block.stray, [9]);
+  const [block] = parseSpecFile('## Pay\nPARENT: Shop\nCode : src/pay/\nbuilt By: Fable 5.2 (high)\nFollow-up: ask the bank\nreview: 2 found\nसमीक्षा: 3\nNote: one\nNote: two\nhttps://example.com\n\n> People pay by card.\n').blocks;
+  assert.deepEqual(block.facts.map(({ name }) => name), ['Parent', 'Code', 'Built by', 'Follow-up', 'review', 'समीक्षा', 'Note', 'Note']);
+  assert.deepEqual(block.stray, [10]);
 });

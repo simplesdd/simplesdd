@@ -29,36 +29,29 @@ test('parseBuiltBy reads the model and the effort, and every way to write "nobod
 });
 
 test('readTable accepts a short line under the header and counts the cells of a row', () => {
-  const table = readTable('| Feature | Spec |\n|-|-|\n| Login | auth.md | extra |\n\ntext', 'Feature');
-  assert.deepEqual(table.header, ['Feature', 'Spec']);
-  assert.equal(table.rows[0].feature, 'Login');
-  assert.deepEqual(table.rows[0].values, ['Login', 'auth.md', 'extra']);
+  const table = readTable('| Decision | Why |\n|-|-|\n| Pickup window | Food was left. | extra |\n\ntext', 'Decision');
+  assert.deepEqual(table.header, ['Decision', 'Why']);
+  assert.equal(table.rows[0].decision, 'Pickup window');
+  assert.deepEqual(table.rows[0].values, ['Pickup window', 'Food was left.', 'extra']);
   assert.equal(table.end, 3);
 });
 
 test('readTable skips an example in a code block, unless it is the only table', () => {
-  const table = (cell) => `| Feature |\n| --- |\n| ${cell} |\n`;
+  const table = (cell) => `| Decision |\n| --- |\n| ${cell} |\n`;
   const code = (text) => `\`\`\`markdown\n${text}\`\`\`\n`;
-  assert.equal(readTable(`${code(table('example'))}\n${table('real')}`, 'Feature').rows[0].feature, 'real');
-  assert.equal(readTable(code(table('only')), 'Feature').rows[0].feature, 'only');
+  assert.equal(readTable(`${code(table('example'))}\n${table('real')}`, 'Decision').rows[0].decision, 'real');
+  assert.equal(readTable(code(table('only')), 'Decision').rows[0].decision, 'only');
 });
 
-test('parseSpecFile reads title, summary, box, question and details', () => {
+test('parseSpecFile reads title, summary and details', () => {
   const { area, blocks } = parseSpecFile(
-    ['# Export', '', '## PDF export', '', '> One. Two.', '> Three.', '', '- [ ] Details match the summary — keep the limit?', '', '### Details', '- A4.', '- No drafts.', '', '## Second', '> S.', '- [x] Details match the summary', '### Details', '- x'].join('\n'),
+    ['# Export', '', '## PDF export', '', '> One. Two.', '> Three.', '', '### Details', '- A4.', '- No drafts.', '', '## Second', '> S.', '### Details', '- x'].join('\n'),
   );
   assert.equal(area, 'Export');
   assert.equal(blocks.length, 2);
   assert.deepEqual(blocks[0].summary, ['One. Two.', 'Three.']);
-  assert.equal(blocks[0].box, false);
-  assert.equal(blocks[0].question, 'keep the limit?');
   assert.deepEqual(blocks[0].details, ['- A4.', '- No drafts.']);
-  assert.equal(blocks[1].box, true);
-  assert.equal(blocks[1].question, null);
-  const ask = (line) => parseSpecFile(`## A\n> S.\n${line}\n### Details\n- x`).blocks[0].question;
-  assert.equal(ask('- [ ] Details match the summary. Keep the 30 days?'), 'Keep the 30 days?');
-  assert.equal(ask('- [ ] Details match the summary: keep?'), 'keep?');
-  assert.equal(ask('- [ ] Details match the summary — .env or config?'), '.env or config?');
+  assert.deepEqual(blocks[1].details, ['- x']);
 });
 
 test('parseSpecFile reads what the agent chose apart from the details, in either order', () => {
@@ -152,19 +145,13 @@ test('countSentences counts full stops, not dots inside a word', () => {
 test('the example loads with no problem', () => {
   const data = load(example);
   assert.deepEqual(data.problems, []);
-  assert.equal(data.features.length, 8);
-  assert.equal(data.decisions.length, 6);
-  assert.equal(data.rules.length, 7);
-  assert.match(data.constitutionDetails, /^### Tests prove it\n/);
-  assert.match(data.constitutionDetails, /### Money is exact/);
-  assert.equal(data.architecture.length, 1);
+  assert.equal(data.features.length, 11);
+  assert.equal(data.decisions.length, 4);
+  assert.equal(data.rules.length, 3);
+  assert.equal(data.architecture.length, 4);
   const login = data.features.find((f) => f.title === 'Google login');
-  assert.equal(login.id, null);
+  assert.equal(login.id, 'google-login');
   assert.deepEqual([login.code, login.builtBy.model, login.e2eTest], ['src/auth/', 'Fable 5.2', 'e2e/login.spec.ts']);
-  const pdf = data.features.find((f) => f.title === 'PDF export');
-  assert.equal(pdf.box, false);
-  assert.ok(pdf.question.startsWith('the PDF leaves out'));
-  assert.equal(data.decisions.filter((d) => d.active && !d.byUser).length, 1);
 });
 
 test('the empty template loads with no problem', () => {
@@ -172,27 +159,34 @@ test('the empty template loads with no problem', () => {
   assert.deepEqual(data.problems, []);
   assert.equal(data.features.length, 0);
   assert.deepEqual(data.rules, []);
-  assert.equal(data.constitutionDetails, '');
   assert.deepEqual(data.architecture, []);
 });
 
-test('a project can have no architecture file and any number of rules', (t) => {
+test('a project can have any number of rules', (t) => {
   const root = project(t);
-  fs.unlinkSync(path.join(root, 'simplesdd/ARCHITECTURE.md'));
   const file = path.join(root, 'simplesdd/CONSTITUTION.md');
   const rules = Array.from({ length: 14 }, (_, i) => `${i + 1}. **Rule ${i + 1}.** Keep it.`);
-  fs.writeFileSync(file, ['# Constitution', '## Rules', '<!-- 1. Hidden -->', ...rules, '## Details', '1. A note.'].join('\n'));
+  fs.writeFileSync(file, ['# Constitution', '## Rules', '<!-- 1. Hidden -->', ...rules].join('\n'));
   const data = load(root);
   assert.deepEqual(data.problems, []);
-  assert.deepEqual(data.architecture, []);
   assert.equal(data.rules.length, 14);
   assert.deepEqual(data.rules[13], { n: 14, title: 'Rule 14', text: 'Keep it.', words: 'Rule 14. Keep it.' });
-  assert.equal(data.constitutionDetails, '1. A note.');
-  // The message for the chat holds the whole rule as it stands in the file, also when it goes on in a second line.
+  // `words` holds the whole rule, also when it goes on in a second line.
   fs.writeFileSync(file, '# Constitution\n## Rules\n1. **Never** delete data\n   without asking me.\n2. **Tax.** Show it.');
   assert.deepEqual(load(root).rules.map((r) => r.words), ['Never delete data without asking me.', 'Tax. Show it.']);
   fs.writeFileSync(file, '# Constitution\n## Rules\n- An unnumbered rule.');
   assert.ok(load(root).problems.some(p => p.level === 'warning' && p.where === 'CONSTITUTION.md:3'));
+  // Without the heading the rule still shows, and `check` says what is missing: the dashboard cannot change this file.
+  fs.writeFileSync(file, '# Constitution\n\n1. Never share data.\n');
+  assert.equal(load(root).rules.length, 1);
+  assert.deepEqual(load(root).problems.map(p => [p.level, p.where, /under `## Rules`/.test(p.text)]), [['warning', 'CONSTITUTION.md:3', true]]);
+});
+
+test('check names each file that is missing', (t) => {
+  const root = project(t);
+  const files = ['WORKFLOW.md', 'CONSTITUTION.md', 'ARCHITECTURE.md', 'specs/INDEX.md', 'decisions/INDEX.md'];
+  for (const file of files) fs.unlinkSync(path.join(root, 'simplesdd', file));
+  assert.deepEqual(load(root).problems.map((p) => [p.level, p.where, /^The file is missing\. .*npx @simplesdd\/cli update/.test(p.text)]), files.map((file) => ['error', file, true]));
 });
 
 test('architecture topics stand alone and can use IDs also used by specs', (t) => {

@@ -7,7 +7,7 @@ import { changeRule } from '../lib/rules.mjs';
 import { parseConstitution } from '../lib/parse.mjs';
 
 const empty = '# Constitution\n\n## Rules\n';
-const legacy = '\ufeff# Constitution\r\n\r\n## Rules\r\n\r\n1. **Stock.** Never oversell.\r\n<!--\r\n2. A draft.\r\n-->\r\n4. **Prices.** Show tax.\r\n\r\n## Details\r\n\r\n1. More about rule 4.';
+const mixed = '\ufeff# Constitution\r\n\r\n## Rules\r\n\r\n1. **Stock.** Never oversell.\r\n<!--\r\n2. A draft.\r\n-->\r\n4. **Prices.** Show tax.\r\n\r\n';
 
 // Makes one change after the other. Returns the last answer and the bytes of the file.
 function edit(t, original, ...changes) {
@@ -27,38 +27,38 @@ test('the first rules go under the heading, one numbered line each', (t) => {
   const { error, text } = edit(t, empty, { text: 'Never ask people for personal data\nthat the app does not need.' }, { text: '**Money.** Ask me first.' });
   assert.equal(error, null);
   assert.equal(text, `${empty}\n1. Never ask people for personal data that the app does not need.\n2. **Money.** Ask me first.\n`);
-  assert.equal(parseConstitution(text).length, 2);
+  assert.equal(parseConstitution(text).rules.length, 2);
 });
 
-test('a new rule gets a new number above Details, and every other byte stays', (t) => {
-  const { text } = edit(t, legacy, { text: 'Siųsti tik gavus sutikimą.' });
-  assert.equal(text, legacy.replace('Show tax.', 'Show tax.\r\n5. Siųsti tik gavus sutikimą.'));
+test('a new rule gets a new number, and every other byte stays', (t) => {
+  const { text } = edit(t, mixed, { text: 'Siųsti tik gavus sutikimą.' });
+  assert.equal(text, mixed.replace('Show tax.', 'Show tax.\r\n5. Siųsti tik gavus sutikimą.'));
 });
 
 test('a changed rule keeps its number, its bold title and the other lines', (t) => {
-  const { error, text } = edit(t, legacy, { n: 4, was: 'Prices. Show tax.', text: 'Prices. Show the total price.' });
+  const { error, text } = edit(t, mixed, { n: 4, was: 'Prices. Show tax.', text: 'Prices. Show the total price.' });
   assert.equal(error, null);
-  assert.equal(text, legacy.replace('Show tax.', 'Show the total price.'));
+  assert.equal(text, mixed.replace('Show tax.', 'Show the total price.'));
 });
 
 test('a rule with no text goes away, and the other numbers stay', (t) => {
-  const { text } = edit(t, legacy, { n: 1, was: 'Stock. Never oversell.', text: ' ' });
-  assert.equal(text, legacy.replace('1. **Stock.** Never oversell.\r\n', ''));
+  const { text } = edit(t, mixed, { n: 1, was: 'Stock. Never oversell.', text: ' ' });
+  assert.equal(text, mixed.replace('1. **Stock.** Never oversell.\r\n', ''));
 });
 
 test('a rule that changed since the page showed it stays as it is', (t) => {
   for (const change of [{ n: 4, was: 'Prices. Hide tax.', text: 'X' }, { n: 4, was: 'Prices. Hide tax.', text: '' }, { n: 2, was: 'A draft.', text: 'X' }, { n: 9, was: '', text: 'X' }]) {
-    const { error, text } = edit(t, legacy, change);
+    const { error, text } = edit(t, mixed, change);
     assert.match(error, /changed a moment ago/);
-    assert.equal(text, legacy);
+    assert.equal(text, mixed);
   }
 });
 
 test('hidden text, an empty rule and a very long one are not written', (t) => {
   for (const text of ['<!-- hide this', 'one --> two', 'a\u202Eb', '   ', 'x'.repeat(2001)]) {
-    const result = edit(t, legacy, { text });
+    const result = edit(t, mixed, { text });
     assert.ok(result.error, JSON.stringify(text.slice(0, 20)));
-    assert.equal(result.text, legacy);
+    assert.equal(result.text, mixed);
   }
 });
 

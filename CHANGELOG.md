@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-28
+
+- **Update.** `npx @simplesdd/cli@latest update` replaces two files, the instructions for your agent: `simplesdd/WORKFLOW.md` and `simplesdd/visuals/README.md`. It adds a starter file that is missing. It changes no other file, and it no longer converts the files of the first versions.
+- **Decisions.** One row in `simplesdd/decisions/INDEX.md` is the whole decision, with the reason. SimpleSDD reads no second file for it.
+- **Check.** `check` says when `simplesdd/ARCHITECTURE.md` or the heading `## Rules` in `simplesdd/CONSTITUTION.md` is missing.
+- **Example.** [Invoice App](examples/invoice-app/) has the format of today.
+
 ## 0.4.0 — 2026-12-28
 
 - **Related specs.** A spec names the specs that change together with it, in a line under its title: `Related: Pay`. Before, a relation was only a text like “(see Pay)”. The dashboard shows the line when you open the spec, under “Files”. `npx @simplesdd/cli@latest update` adds these lines to your specs. Then start a new chat.

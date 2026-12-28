@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { run, VERSION } from '../lib/cli.mjs';
 import { cards as cardsOf } from '../lib/confirm.mjs';
-import { load, parseSpecFile } from '../lib/parse.mjs';
+import { load } from '../lib/parse.mjs';
 import { render } from '../lib/dashboard.mjs';
 import { createDashboard, listen, portOf, projectId } from '../lib/server.mjs';
 
@@ -57,21 +57,17 @@ test('init stops when simplesdd/ is already there', async (t) => {
   assert.equal(fs.existsSync(path.join(dir, 'AGENTS.md')), false);
 });
 
-test('the user needs two commands, and the constitution has none', async (t) => {
+test('the user needs two commands', async (t) => {
   const dir = sandbox(t);
   const { out } = await cli(dir, 'help');
   assert.match(out, /cli init .*\n.*cli dashboard .*\n\nYou need no other command\. Your agent keeps the specs up to date by itself\.\n/);
-  assert.doesNotMatch(out, /constitution/);
-  const { code, err } = await cli(dir, 'constitution');
-  assert.equal(code, 1);
-  assert.match(err, /simplesdd\/CONSTITUTION\.md[^]*npx @simplesdd\/cli dashboard/);
 });
 
-test('update restores missing architecture and keeps user rules, technical choices and older details', async t => {
+test('update restores a missing architecture and keeps the rules and the technical choices', async t => {
   const dir = sandbox(t);
   await cli(dir, 'init');
   const file = name => path.join(dir, 'simplesdd', name + '.md');
-  const rules = '# Constitution\n## Rules\n1. Never oversell.\n## Details\nCheck <stock> twice.';
+  const rules = '# Constitution\n## Rules\n1. Never oversell <stock>.';
   write(file('CONSTITUTION'), rules);
   fs.unlinkSync(file('ARCHITECTURE'));
   const update = await cli(dir, 'update');
@@ -83,30 +79,28 @@ test('update restores missing architecture and keeps user rules, technical choic
   assert.equal(fs.readFileSync(file('CONSTITUTION'), 'utf8'), rules);
   assert.equal(fs.readFileSync(file('ARCHITECTURE'), 'utf8'), topic);
   const html = render(load(dir));
-  assert.match(html, /Check &lt;stock&gt; twice/);
+  assert.match(html, /Never oversell &lt;stock&gt;/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(html, /<img|<stock>/);
 });
 
-test('update takes the old command out of the constitution and leaves the rules alone', async (t) => {
+test('update writes only its own two files: every other file keeps each byte', async (t) => {
   const dir = sandbox(t);
-  await cli(dir, 'init');
-  const file = path.join(dir, 'simplesdd', 'CONSTITUTION.md');
-  const starter = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-  const old = '# Constitution\n\nYou choose the rules that future changes must respect. Your agent asks before making an exception.\nType `simplesdd-constitution` in chat to review the rules or add your first one.\n\n## Rules\n';
-  write(file, old);
-  assert.match((await cli(dir, 'update')).out, /~ simplesdd\/CONSTITUTION\.md   new text above your rules\. The rules did not change/);
-  assert.equal(fs.readFileSync(file, 'utf8'), starter);
-  // The rules, the line ends and letters in an old encoding stay, byte for byte.
-  const rules = Buffer.from('1. **Atsi\xebmimas.** Never oversell.\r\n', 'latin1');
-  fs.writeFileSync(file, Buffer.concat([Buffer.from(old.replace(/\n/g, '\r\n')), rules]));
-  await cli(dir, 'update');
-  assert.deepEqual(fs.readFileSync(file), Buffer.concat([Buffer.from(starter.replace(/\n/g, '\r\n')), rules]));
-  // A text that the user changed is theirs.
-  const own = old.replace('You choose the rules', 'We choose the rules');
-  write(file, own);
-  assert.doesNotMatch((await cli(dir, 'update')).out, /CONSTITUTION/);
-  assert.equal(fs.readFileSync(file, 'utf8'), own);
+  fs.cpSync(path.join(repo, 'examples', 'pet-store', 'simplesdd'), path.join(dir, 'simplesdd'), { recursive: true });
+  const at = (name) => path.join(dir, 'simplesdd', name);
+  write(at('WORKFLOW.md'), '# SimpleSDD workflow\n\nVersion 0.0.1 · https://simplesdd.dev\n');
+  write(at('visuals/README.md'), 'An old guide.\n');
+  // Windows line ends, a letter in another encoding and a table of the user are none of its business.
+  fs.writeFileSync(at('CONSTITUTION.md'), Buffer.from('# Constitution\r\n\r\n## Rules\r\n1. Atsi\xebmimas.\r\n', 'latin1'));
+  write(at('specs/INDEX.md'), '# Specs\n\n| Feature | Spec |\n| :--- | :--- |\n| Pay | shopping.md |\n');
+  write(at('specs/mine.md'), '# Mine\n\n## Mine\n\n> People pay (see Pay).\n');
+  const bytes = () => Object.fromEntries(fs.readdirSync(at('.'), { recursive: true }).filter((name) => fs.statSync(at(name)).isFile()).map((name) => [name.split(path.sep).join('/'), fs.readFileSync(at(name), 'latin1')]));
+  const before = bytes();
+  assert.equal((await cli(dir, 'update')).code, 0);
+  const after = bytes();
+  assert.deepEqual(Object.keys(after), Object.keys(before));
+  assert.deepEqual(Object.keys(after).filter((name) => after[name] !== before[name]).sort(), ['WORKFLOW.md', 'visuals/README.md']);
+  for (const name of ['WORKFLOW.md', 'visuals/README.md']) assert.equal(fs.readFileSync(at(name), 'utf8'), fs.readFileSync(path.join(repo, 'simplesdd', name), 'utf8'));
 });
 
 test('init keeps the text and the line endings of agent files', async (t) => {
@@ -124,234 +118,6 @@ test('init keeps the text and the line endings of agent files', async (t) => {
   assert.doesNotMatch(r.out, /GEMINI/);
 });
 
-
-test('update moves the table of an older version and the dates of CONFIRMED.md into the specs', async (t) => {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  const at = (name) => path.join(dir, 'simplesdd', ...name.split('/'));
-  const read = (name) => fs.readFileSync(at(name), 'utf8');
-  write(at('WORKFLOW.md'), '# SimpleSDD workflow\n\nVersion 0.2.0 · https://simplesdd.dev\n');
-  const index = `# Specs
-
-One row per spec, spec groups too. Use the exact title.
-
-My own words.
-
-| Feature | Spec | Code | Built by | E2E | owner |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Shop | shop.md | src/ | - | - | - |
-| Pay | shop.md | src/pay/, a\\|b | Fable 5.2 (high) | e2e/pay.spec.ts | Ona |
-| Login | auth.md | - | - | - | - |
-
-More of my words.
-`.replaceAll('\n', '\r\n');
-  write(at('specs/INDEX.md'), index);
-  const shop = '# Shop\n\n## Shop\n<!-- id: shop -->\n\n> People buy.\n\n## Pay\n<!-- id: pay -->\n\nParent: Shop\n\nConfirmed: 2026-12-18\n\n> People pay by card.\n';
-  write(at('specs/shop.md'), shop);
-  write(at('specs/auth.md'), '# Login\n\n## Login\n\n> People log in.\n');
-  const part = (title, mark) => `\n## ${title}\n<!-- ${mark} -->\n\nConfirmed: 2026-12-18\n\n> Old words.\n`;
-  const confirmed = `# Confirmed\n${part('Pay', 'specs: pay · check: aaaaaaaaaaaa')}${part('Login', 'specs · check: bbbbbbbbbbbb')}${part('Gone', 'specs: gone · check: cccccccccccc')}`;
-  write(at('CONFIRMED.md'), confirmed);
-  // The older version asks for the update, and no other problem hides that.
-  assert.match((await cli(dir, 'check')).out, /specs\/INDEX\.md +This list is from an older version[^\n]*npx @simplesdd\/cli@latest update/);
-
-  // A row without its spec: nothing changes.
-  write(at('specs/INDEX.md'), index.replace('| Login |', '| Log in |'));
-  const refused = await cli(dir, 'update');
-  assert.equal(refused.code, 1);
-  assert.match(refused.err, /specs\/INDEX\.md:11: specs\/auth\.md has no spec with the title "Log in"/);
-  assert.deepEqual([read('specs/shop.md'), read('CONFIRMED.md'), read('WORKFLOW.md').includes('0.2.0')], [shop, confirmed, true]);
-
-  write(at('specs/INDEX.md'), index);
-  const done = await cli(dir, 'update');
-  assert.equal(done.code, 0, done.err);
-  assert.match(done.out, /~ simplesdd\/specs\/shop\.md\n[^]*- simplesdd\/CONFIRMED\.md/);
-  assert.equal(read('specs/shop.md'), '# Shop\n\n## Shop\n<!-- id: shop -->\n\nCode: src/\n\n> People buy.\n\n## Pay\n<!-- id: pay -->\n\nParent: Shop\nCode: src/pay/, a|b\nBuilt by: Fable 5.2 (high)\nE2E: e2e/pay.spec.ts\nOwner: Ona\nConfirmed: 2026-12-18 · aaaaaaaaaaaa\n\n> People pay by card.\n');
-  assert.match(read('specs/auth.md'), /## Login\n\nConfirmed: 2026-12-18 · bbbbbbbbbbbb\n\n> People log in\./);
-  assert.equal(fs.existsSync(at('CONFIRMED.md')), false);
-  const template = fs.readFileSync(path.join(repo, 'simplesdd', 'specs', 'INDEX.md'), 'utf8').replace(/\r\n/g, '\n').trim();
-  assert.equal(read('specs/INDEX.md'), `${template}\n\n- shop.md\n- auth.md\n\nMy own words.\n\nMore of my words.\n`.replaceAll('\n', '\r\n'));
-  assert.match((await cli(dir, 'check')).out, /no problems/);
-  // A second run has nothing to move.
-  const files = ['specs/shop.md', 'specs/auth.md', 'specs/INDEX.md'].map(read);
-  assert.doesNotMatch((await cli(dir, 'update')).out, /~/);
-  assert.deepEqual(['specs/shop.md', 'specs/auth.md', 'specs/INDEX.md'].map(read), files);
-});
-
-test('update writes the related specs of an older version beside the titles, from the words "(see Title)"', async (t) => {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  const at = (name) => path.join(dir, 'simplesdd', ...name.split('/'));
-  const read = (name) => fs.readFileSync(at(name), 'utf8');
-  const version = (number) => write(at('WORKFLOW.md'), `# SimpleSDD workflow\n\nVersion ${number} · https://simplesdd.dev\n`);
-  const shop = (stock = '', refund = '') => `# Shop
-
-## Shop
-
-> People buy.
-
-## Pay
-
-Parent: Shop
-
-> People pay by card (see Stock).
-
-## Stock
-
-Parent: Shop
-${stock}
-> The number goes down after each order (see Pay).
-
-## Refund
-
-Parent: Shop
-Code: src/refund/
-${refund}Confirmed: 2026-12-18 · aaaaaaaaaaaa
-
-> The owner gives the money back (see Pay and Stock).
-
-### Details
-- Only the owner can do it (see Shop).
-`;
-  write(at('specs/INDEX.md'), `${read('specs/INDEX.md').trimEnd()}\n\n- shop.md\n`);
-  write(at('specs/shop.md'), shop());
-  version('0.3.1');
-  const done = await cli(dir, 'update');
-  assert.equal(done.code, 0, done.err);
-  assert.match(done.out, /~ simplesdd\/specs\/shop\.md\n {2}The related specs stand beside the titles now, in lines like `Related: Pay`\./);
-  // Two specs need it once. The group is no related spec, and the confirmation stays the last line.
-  const now = shop('', 'Related: Pay, Stock\n').replace('## Pay\n\nParent: Shop\n', '## Pay\n\nParent: Shop\nRelated: Stock\n');
-  assert.equal(read('specs/shop.md'), now);
-  assert.match((await cli(dir, 'check')).out, /no problems/);
-  // From now on the line is the agent's: an update writes none again.
-  write(at('specs/shop.md'), shop());
-  assert.doesNotMatch((await cli(dir, 'update')).out, /Related/);
-  version('0.4.0');
-  assert.doesNotMatch((await cli(dir, 'update')).out, /Related/);
-  assert.equal(read('specs/shop.md'), shop());
-});
-
-// A project of version 0.2 with one table and one file of confirmations.
-async function older(t, { rows = '| Pay | shop.md | src/pay/ | Fable 5.2 (high) | e2e/pay.spec.ts |', header = '| Feature | Spec | Code | Built by | E2E |', index, shop = '# Shop\n\n## Pay\n<!-- id: pay -->\n\n> People pay by card.\n', confirmed } = {}) {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  const at = (name) => path.join(dir, 'simplesdd', ...name.split('/'));
-  write(at('WORKFLOW.md'), '# SimpleSDD workflow\n\nVersion 0.2.0 · https://simplesdd.dev\n');
-  write(at('specs/INDEX.md'), index ?? `# Specs\n\n${header}\n|${' :--- |'.repeat(header.split('|').length - 2)}\n${rows}\n`);
-  write(at('specs/shop.md'), shop);
-  if (confirmed) write(at('CONFIRMED.md'), `# Confirmed\n${confirmed}`);
-  const files = () => Object.fromEntries(['specs/INDEX.md', 'specs/shop.md', 'CONFIRMED.md', 'WORKFLOW.md'].map((name) => [name, fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : null]));
-  return { dir, at, files };
-}
-const part = (title, mark, words = '> People pay by card.', day = '2026-12-18') => `\n## ${title}\n<!-- ${mark} -->\n\nConfirmed: ${day}\n\n${words}\n`;
-
-test('update changes nothing when it cannot read a part of the older files, and says what to correct', async (t) => {
-  const cases = [
-    [{ rows: '| Pay | shop.md | src/{a|b}.ts | Fable 5.2 (high) | e2e/pay.spec.ts |' }, /specs\/INDEX\.md:5: The row has 6 cells\. The header has 5\./],
-    [{ rows: '| Pay | shop.md | - | - | - |\n\n| Send | shop.md | src/send/ | - | - |' }, /specs\/INDEX\.md:6: The table stops here, but rows follow\./],
-    [{ index: '# Specs\n\n| Feature | Spec | Code |\n| Pay | shop.md | src/ |\n' }, /specs\/INDEX\.md:1: The header row is there, but the line under it is missing\. .*\| :--- \| :--- \| :--- \|/],
-    [{ header: '| Feature | Spec | Code | Built by | E2E | |', rows: '| Pay | shop.md | - | - | - | ask Ona |' }, /specs\/INDEX\.md:5: "ask Ona" stands in a column without a name\./],
-    [{ rows: '| Pay | shop.md | src/pay/ | Fable 5.2 (high) | - |\n| Pay | shop.md | - | - | - |' }, /specs\/INDEX\.md:6: Two rows are named "Pay"\. Delete one\./],
-    [{ confirmed: `<<<<<<< HEAD\n${part('Pay', 'specs: pay · check: aaaaaaaaaaaa')}=======\n>>>>>>> other\n` }, /CONFIRMED\.md: Git left a merge conflict/],
-    [{ confirmed: '\n## Pay\n\nConfirmed: 2026-12-18\n\n> People pay by card.\n' }, /CONFIRMED\.md: The part "Pay" lost its date or its check\./],
-  ];
-  for (const [options, message] of cases) {
-    const { dir, files } = await older(t, options);
-    const before = files();
-    const result = await cli(dir, 'update');
-    assert.equal(result.code, 1);
-    assert.match(result.err, message);
-    assert.match(result.err, /Then run this command again\./);
-    assert.deepEqual(files(), before);
-    // The new check does not hide it.
-    assert.match((await cli(dir, 'check')).out, options.confirmed ? /CONFIRMED\.md +This file is from an older version/ : /This list is from an older version/);
-  }
-});
-
-test('update loses no word of the user: newer lines, own columns, own sentences, a spec with no summary', async (t) => {
-  const { dir, files } = await older(t, {
-    index: `# Specs
-Ask Ona before you add a group.
-
-One row per spec, spec groups too.
-We leave out the folder src/.
-
-| Feature | Spec | Code | Built by | E2E | Follow-up | Released |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Pay | shop.md | src/pay/ | Fable 5.2 (high) | nobody | ask the bank | no |
-| Send | shop.md | src/send/ | Fable 5.2 (high) | e2e/send.spec.ts | - | |
-
-- See shop.md first.
-`,
-    shop: '# Shop\n\n## Pay\n<!-- id: pay -->\n\nCode: src/checkout/\n\nConfirmed: the price is from the contract.\n\n> People pay by card.\n\n## Send\n\n### Details\n- By post.',
-  });
-  assert.equal((await cli(dir, 'update')).code, 0);
-  const now = files();
-  assert.equal(now['specs/shop.md'], '# Shop\n\n## Pay\n<!-- id: pay -->\n\nCode: src/checkout/\nBuilt by: Fable 5.2 (high)\nFollow-up: ask the bank\nReleased: no\n\nConfirmed: the price is from the contract.\n\n> People pay by card.\n\n## Send\n\nCode: src/send/\nBuilt by: Fable 5.2 (high)\nE2E: e2e/send.spec.ts\n\n### Details\n- By post.');
-  assert.match(now['specs/INDEX.md'], /\n- shop\.md\n\nAsk Ona before you add a group\.\n\nWe leave out the folder src\/\.\n\n- See shop\.md first\.\n$/);
-  assert.doesNotMatch((await cli(dir, 'check')).out, /specs\/INDEX\.md/);
-});
-
-test('update keeps each confirmation, and shows the old words of a spec that changed', async (t) => {
-  const { check } = cardsOf({ features: parseSpecFile('## Pay\n\n> People pay by card.\n').blocks }).find(({ title }) => title === 'Pay');
-  const line = (result) => result.files()['specs/shop.md'].match(/^Confirmed: .*/m)?.[0];
-  const move = async (options) => {
-    const project = await older(t, options);
-    const result = await cli(project.dir, 'update');
-    assert.equal(result.code, 0, result.err);
-    assert.equal(project.files()['CONFIRMED.md'], null);
-    return { ...project, ...result };
-  };
-  // A Markdown formatter puts an empty line under the title.
-  assert.equal(line(await move({ confirmed: part('Pay', `specs: pay · check: ${check}`).replace('## Pay\n', '## Pay\n\n') })), `Confirmed: 2026-12-18 · ${check}`);
-  // The spec got a new ID.
-  assert.equal(line(await move({ confirmed: part('Pay', `specs: payment · check: ${check}`) })), `Confirmed: 2026-12-18 · ${check}`);
-  // Two people confirmed it: the words that stand there now win, then the newest day.
-  assert.equal(line(await move({ confirmed: part('Pay', 'specs: pay · check: aaaaaaaaaaaa', '> Old.', '2026-12-20') + part('Pay', `specs: pay · check: ${check}`) })), `Confirmed: 2026-12-18 · ${check}`);
-  // Somebody confirmed it with the older version, and Git put both sides together.
-  const both = `## Pay\n<!-- id: pay -->\n\nConfirmed: 2026-12-10 · bbbbbbbbbbbb\n\n> People pay by card.\n`;
-  assert.equal(line(await move({ shop: `# Shop\n\n${both}`, confirmed: part('Pay', `specs: pay · check: ${check}`) })), `Confirmed: 2026-12-18 · ${check}`);
-  // The heading of the file is gone.
-  assert.equal(line(await move({ confirmed: `\n${part('Pay', `specs: pay · check: ${check}`)}`.replace('# Confirmed\n', '') })), `Confirmed: 2026-12-18 · ${check}`);
-  const changed = await move({ confirmed: part('Pay', 'specs: pay · check: aaaaaaaaaaaa', '> People pay in cash.\n>\n> ### Details\n> - Only euros.') + part('Pay', 'specs: pay · check: bbbbbbbbbbbb', '> Older.', '2026-12-01') });
-  assert.equal(line(changed), 'Confirmed: 2026-12-18 · aaaaaaaaaaaa');
-  assert.match(changed.out, /! "Pay" changed after you confirmed it on 2026-12-18\. These words you confirmed:\n> People pay in cash\.\n>\n> ### Details\n> - Only euros\.\n/);
-  assert.match(changed.out, /Start a new chat/);
-});
-
-test('update reads the columns of the first versions, columns with any name, and leaves other tables alone', async (t) => {
-  const { dir, files } = await older(t, {
-    index: `# Specs
-
-| Feature | Spec | Code | Built | E2E | Line | Cells | Note | Note | owner | समीक्षा |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Pay | shop.md | src/pay/ | 2026-12-08 Fable 5.2 (high) | 0 scenarios | Food | cold room | ask the bank | ask Ona | Ona | 3 मिलीं |
-
-# Notes of Ona
-
-Ask her first.
-
-## Later
-
-| Feature | Why later |
-| :--- | :--- |
-| Dark mode | Nobody asked for it yet |
-
-| Word | Meaning |
-| :--- | :--- |
-| Feature | What people can do |
-`,
-    shop: '# Shop\n\n## Pay\n\nOwner: Ben\nConfirmed: 2026-12-10 by the accountant, on the phone\n\n> People pay by card.\n',
-  });
-  assert.equal((await cli(dir, 'update')).code, 0);
-  const now = files();
-  assert.equal(now['specs/shop.md'], '# Shop\n\n## Pay\n\nOwner: Ben\nConfirmed: 2026-12-10 by the accountant, on the phone\nCode: src/pay/\nBuilt by: Fable 5.2 (high)\nLine: Food\nCells: cold room\nNote: ask the bank; ask Ona\nसमीक्षा: 3 मिलीं\n\n> People pay by card.\n');
-  assert.match(now['specs/INDEX.md'], /# Notes of Ona\n\nAsk her first\.\n\n## Later\n\n\| Feature \| Why later \|[^]*\| Dark mode \|[^]*\| Feature \| What people can do \|\n$/);
-  assert.doesNotMatch((await cli(dir, 'check')).out, /older version/);
-  assert.match((await cli(dir, 'update')).out, /Nothing|No other file|up to date/i);
-  assert.deepEqual(files(), now);
-});
-
 test('the list of files takes words after a name and "./", and the dashboard keeps its order', (t) => {
   const dir = sandbox(t);
   const at = (name) => path.join(dir, 'simplesdd', 'specs', name);
@@ -360,10 +126,12 @@ test('the list of files takes words after a name and "./", and the dashboard kee
   for (const list of ['- c d.md\n- b.md — the second part\n- a.md: the first part', '- [C](./c d.md)\n- [B](./b.md) — more\n- ./a.md', '- `c d.md`\n- `b.md`: more\n- See a.md first.']) assert.deepEqual(order(list), ['c d.md', 'b.md', 'a.md']);
 });
 
-test('update stops the open dashboard of an older version', async (t) => {
-  const { dir } = await older(t);
+test('update stops the open dashboard of another version', async (t) => {
+  const dir = sandbox(t);
+  await cli(dir, 'init');
+  write(path.join(dir, 'simplesdd', 'WORKFLOW.md'), '# SimpleSDD workflow\n\nVersion 0.0.1 · https://simplesdd.dev\n');
   let stopped = false;
-  const { server, project } = createDashboard(dir, { version: '0.2.0', onIdle: () => { stopped = true; } });
+  const { server, project } = createDashboard(dir, { version: '0.0.1', onIdle: () => { stopped = true; } });
   t.after(() => { server.closeAllConnections(); server.close(); });
   const port = await listen(server, portOf(project));
   if (port !== portOf(project)) return t.skip('another program uses the address');
@@ -399,22 +167,6 @@ test('check accepts two lines of the user with one name, and names a line that t
   assert.match(out, /ARCHITECTURE\.md:5 +"Hosting": the dashboard does not show the line `Code:` here\. Move it to Details\./);
 });
 
-test('update gives an older table of decisions a place for the reason', async (t) => {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  const index = path.join(dir, 'simplesdd', 'decisions', 'INDEX.md');
-  const older = '| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-01 | Session storage | Cookie | Token | user | Active | auth.md |\n';
-  write(index, older);
-  write(path.join(dir, 'simplesdd', 'decisions', 'auth.md'), '# Auth\n\n## 2026-12-01 — Session storage\n- **Chosen:** Cookie\n- **Rejected:** Token\n- **Why:** Safer.\n- **By:** user\n- **Status:** Active\n');
-  assert.match((await cli(dir, 'update')).out, /~ simplesdd\/decisions\/INDEX\.md   new column: Why/);
-  assert.equal(fs.readFileSync(index, 'utf8'), older.replace('File |', 'File | Why |').replace(':--- |\n', ':--- | :--- |\n').replace('auth.md |', 'auth.md | - |'));
-  // The old row still reads its reason from the file. A new row holds everything.
-  fs.appendFileSync(index, '| 2026-12-06 | Pickup window | 24 hours | 48 hours | - | - | - | Too little food was left. |\n');
-  assert.match((await cli(dir, 'check')).out, /no problems/);
-  assert.deepEqual(load(dir).decisions.map((d) => d.why), ['Safer.', 'Too little food was left.']);
-  assert.doesNotMatch((await cli(dir, 'update')).out, /new column/);
-});
-
 test('update and dashboard say so when simplesdd/ is missing', async (t) => {
   const dir = sandbox(t);
   assert.equal((await cli(dir, 'update')).code, 1);
@@ -439,13 +191,13 @@ test('check lists what is broken and exits with 1', async (t) => {
 test('check passes on the example and finds simplesdd/ from a subfolder', async () => {
   const r = await cli(path.join(repo, 'examples', 'invoice-app', 'simplesdd', 'specs'), 'check');
   assert.equal(r.code, 0);
-  assert.match(r.out, /no problems\. 8 specs, 6 decisions, 7 rules, 1 architecture topic\./);
+  assert.match(r.out, /no problems\. 11 specs, 4 decisions, 3 rules, 4 architecture topics\./);
 });
 
 test('dashboard writes one page that loads nothing and escapes the Markdown', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
-  write(path.join(dir, 'simplesdd', 'specs', 'x.md'), '# X\n\n## <script>alert(1)</script>\n\nCode: <img src=x>\nReview: <img src=x>\n\n> A <b>summary</b>.\n\n- [x] Details match the summary\n\n### Details\n- `<img src=x onerror=alert(1)>`\n');
+  write(path.join(dir, 'simplesdd', 'specs', 'x.md'), '# X\n\n## <script>alert(1)</script>\n\nCode: <img src=x>\nReview: <img src=x>\n\n> A <b>summary</b>.\n\n### Details\n- `<img src=x onerror=alert(1)>`\n');
   const out = path.join(dir, 'out', 'page.html');
   const r = await cli(dir, 'dashboard', '--no-open', '--out', out);
   assert.equal(r.code, 0);
@@ -455,15 +207,6 @@ test('dashboard writes one page that loads nothing and escapes the Markdown', as
   assert.equal(html.includes('<img'), false);
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.doesNotMatch(html, /<link|<script[^>]+src=|<iframe|url\(|@import/);
-});
-
-test('a project in the older format shows every feature and its open question', () => {
-  const data = load(path.join(repo, 'examples', 'invoice-app'));
-  const html = render(data);
-  for (const f of data.features) assert.ok(html.includes(f.title), f.title);
-  assert.match(html, /<b id="confirmed">0<\/b> of 8 specs confirmed/);
-  assert.match(html, /<p class="box open">The PDF leaves out the company logo/);
-  assert.equal(html.split('<section id="architecture"')[0].match(/<button class="confirm"/g).length, 7);
 });
 
 test('an unknown command and an unknown option exit with 1', async (t) => {
@@ -562,36 +305,16 @@ test('check warns about what a summary and a spec block must not hold', async (t
   const dir = await oneSpec(t);
   write(
     path.join(dir, 'simplesdd', 'specs', 'auth.md'),
-    '# Auth\n\n## Login\n\n> People sign in, e.g. with Google. The code is in `src/auth/login.ts`.\n\nA line that no one sees.\n\n- [x] Details match the summary. Keep the 30 days?\n\n### Details\n- One button.\n',
+    '# Auth\n\n## Login\n\n> People sign in, e.g. with Google. The code is in `src/auth/login.ts`.\n\nA line that no one sees.\n\n### Details\n- One button.\n',
   );
   const r = await cli(dir, 'check');
   assert.equal(r.code, 0);
   assert.match(r.out, /the summary holds a file name or a name from the code: "`src\/auth\/login\.ts`"/);
-  assert.match(r.out, /the box is ticked, but a question follows it: "Keep the 30 days\?"/);
   assert.match(r.out, /line 7 is not a summary line/);
   assert.doesNotMatch(r.out, /sentences/);
 });
 
-test('check compares each decision row with its entry', async (t) => {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  write(
-    path.join(dir, 'simplesdd', 'decisions', 'INDEX.md'),
-    '| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-20 | Session storage | Cookie | - | user | Active | auth.md |\n',
-  );
-  write(
-    path.join(dir, 'simplesdd', 'decisions', 'auth.md'),
-    '# Auth decisions\n\n## 2026-12-20 — Session storage\n- **Chosen:** Token\n- **Rejected:** -\n- **By:** user\n- **Status:** Active\n\n## 2026-12-21 — Password rules\n- **Chosen:** None\n',
-  );
-  const r = await cli(dir, 'check');
-  assert.equal(r.code, 1);
-  assert.match(r.out, /`Chosen` is "Cookie" here and "Token" in decisions\/auth\.md/);
-  assert.match(r.out, /`Rejected` is "-"\. A decision names what was rejected/);
-  assert.match(r.out, /the entry has no line for: Why\./);
-  assert.match(r.out, /"Password rules" \(2026-12-21\) has no row in decisions\/INDEX\.md/);
-});
-
-test('a decision is one row, and rows with a file from an older project still work', async (t) => {
+test('a decision is one row', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
   const index = path.join(dir, 'simplesdd', 'decisions', 'INDEX.md');
@@ -602,44 +325,26 @@ test('a decision is one row, and rows with a file from an older project still wo
   const head = '| Date | Decision | Chosen | Rejected | Why |\n| :--- | :--- | :--- | :--- | :--- |\n';
   assert.deepEqual(await problems(`${head}| 2026-12-06 | Pickup window | 24 hours | 48 hours | Too little food was left. |\n`), []);
   const [d] = load(dir).decisions;
-  assert.deepEqual([d.active, d.why], [true, 'Too little food was left.']);
+  assert.deepEqual(d, { date: '2026-12-06', title: 'Pickup window', chosen: '24 hours', rejected: '48 hours', why: 'Too little food was left.' });
   assert.match((await problems(`${head}| 2026-12-06 | Pickup window | 24 hours | 48 hours | - |\n`)).join(), /`Why` is empty\. Say in a few words why/);
+  assert.match((await problems(`${head}| 2026-12-06 | Pickup window | 24 hours | - | Too little food was left. |\n`)).join(), /`Rejected` is "-"\. A decision names what was rejected/);
   assert.match((await problems('| Date | Decision | Chosen | Rejected |\n| :--- | :--- | :--- | :--- |\n')).join(), /The table has no column: Why\./);
-  // A table with only the reason missing asks for the reason, never for a file.
-  const short = await problems('| Date | Decision | Chosen | Rejected |\n| :--- | :--- | :--- | :--- |\n| 2026-12-06 | Pickup window | 24 hours | 48 hours |\n');
-  assert.equal(short.length, 1);
-  assert.match(short[0], /The table has no column: Why\./);
-  // An extra column does not turn it into an older table.
+  // A missing column is one problem, not one for each row.
+  const cells = { Date: '2026-12-06', Decision: 'Pickup window', Chosen: '24 hours', Rejected: '48 hours', Why: 'Too little food was left.' };
+  for (const column of ['Date', 'Rejected', 'Why']) {
+    const { [column]: gone, ...rest } = cells;
+    const row = (values) => `| ${values.join(' | ')} |\n`;
+    const short = await problems(row(Object.keys(rest)) + row(Object.keys(rest).map(() => ':---')) + row(Object.values(rest)));
+    assert.equal(short.length, 1, column);
+    assert.ok(short[0].includes(`The table has no column: ${column}.`), short[0]);
+  }
+  // The user can add a column.
   assert.deepEqual(await problems('| Date | Decision | Chosen | Rejected | Why | Status |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-06 | Pickup window | 24 hours | 48 hours | Too little food was left. | Active |\n'), []);
   // A table in a code block is an example.
   const fenced = await problems(`\`\`\`markdown\n${head}| 2026-12-06 | Example | A | B | C |\n\`\`\`\n\n${head}| yesterday | Real | A | B | C |\n`);
   assert.equal(fenced.length, 1);
   assert.match(fenced[0], /"Real": `Date`/);
-  // An older table with a new column. The new row needs no file.
-  const older = '| Date | Decision | Chosen | Rejected | By | Status | File | Why |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n';
-  assert.deepEqual(await problems(`${older}| 2026-12-06 | Pickup window | 24 hours | 48 hours | - | - | - | Too little food was left. |\n`), []);
-  assert.match((await problems(`${older}| 2026-12-06 | Pickup window | 24 hours | 48 hours | user | Active | stock.md | - |\n`)).join(), /the file decisions\/stock\.md does not exist/);
-  // The reason moved into the row, and the entry still stands in its older file.
-  const entry = path.join(dir, 'simplesdd', 'decisions', 'stock.md');
-  write(entry, '# Stock\n\n## 2026-12-06 — Pickup window\n- **Chosen:** 24 hours\n- **Rejected:** 48 hours\n- **Why:** Too little food was left.\n- **By:** user\n- **Status:** Active\n');
-  assert.deepEqual(await problems(`${older}| 2026-12-06 | Pickup window | 24 hours | 48 hours | user | Active | - | Too little food was left. |\n`), []);
 });
-
-test('update leaves an index alone that is not saved as UTF-8', async (t) => {
-  const dir = sandbox(t);
-  await cli(dir, 'init');
-  const index = path.join(dir, 'simplesdd', 'decisions', 'INDEX.md');
-  const bytes = Buffer.from('| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-01 | Atsi\xebmimo laikas | A | B | user | Active | a.md |\n', 'latin1');
-  fs.writeFileSync(index, bytes);
-  const r = await cli(dir, 'update');
-  assert.equal(r.code, 0);
-  assert.match(r.out, /! simplesdd\/decisions\/INDEX\.md   not changed: it is not saved as UTF-8/);
-  assert.deepEqual(fs.readFileSync(index), bytes);
-  // A damaged letter in a UTF-8 file is no reason to stop.
-  write(index, bytes.toString('utf8'));
-  assert.match((await cli(dir, 'update')).out, /new column: Why/);
-});
-
 
 test('the command prints no control character from a Markdown file', async (t) => {
   const dir = sandbox(t);
@@ -684,16 +389,8 @@ test('a word for "not yet" says nothing in a line, but in a decision it can be a
   assert.deepEqual([f.code, f.builtBy, f.e2eTest], ['', null, '']);
 
   // In `Rejected` such a word can be a real option.
-  write(path.join(dir, 'simplesdd', 'decisions', 'INDEX.md'), '| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-12-01 | First status | Draft | Pending | user | `Active` | `auth.md` |\n');
-  write(path.join(dir, 'simplesdd', 'decisions', 'auth.md'), '# Decisions: auth\n\n## 2026-12-01 — First status ##\n\n* **Chosen**: Draft\n* **Rejected**: Pending\n* **Why**: Shorter.\n* **By**: user\n* **Status**: Active\n\n## Notes\n\n- **Status:** Draft of the next one\n');
+  write(path.join(dir, 'simplesdd', 'decisions', 'INDEX.md'), '| Date | Decision | Chosen | Rejected | Why |\n| :--- | :--- | :--- | :--- | :--- |\n| `2026-12-01` | First status | Draft | Pending | Shorter. |\n');
   assert.doesNotMatch((await cli(dir, 'check')).out, /decisions\//);
-});
-
-test('check compares the date of a decision row with its entry', async (t) => {
-  const dir = await oneSpec(t);
-  write(path.join(dir, 'simplesdd', 'decisions', 'INDEX.md'), '| Date | Decision | Chosen | Rejected | By | Status | File |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| 2026-11-01 | Session storage | Cookie | Token | user | Active | auth.md |\n');
-  write(path.join(dir, 'simplesdd', 'decisions', 'auth.md'), '# Decisions: auth\n\n## 2026-12-01 — Session storage\n\n- **Chosen:** Cookie\n- **Rejected:** Token\n- **Why:** Safer.\n- **By:** user\n- **Status:** Active\n');
-  assert.match((await cli(dir, 'check')).out, /`Date` is "2026-11-01" here and "2026-12-01" in decisions\/auth\.md/);
 });
 
 test('the summary check knows short forms and more file names', async (t) => {
@@ -711,25 +408,6 @@ test('the summary check knows short forms and more file names', async (t) => {
   assert.match((await cli(dir, 'check')).out, /no problems/);
   spec(`${'word '.repeat(51)}end.`);
   assert.match((await cli(dir, 'check')).out, /the summary has 1 sentence and 52 words/);
-});
-
-test('a second question under the box is read, and two boxes do not hide an empty one', async (t) => {
-  const dir = await oneSpec(t);
-  const spec = (box) => write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('### Details', `${box}\n\n### Details`));
-  spec('- [ ] Details match the summary — question: Keep the limit?\n  The cache has no size limit. Cap it?');
-  assert.match((await cli(dir, 'check')).out, /no problems/);
-  assert.deepEqual(load(dir).features[0].questions, ['Keep the limit?', 'The cache has no size limit. Cap it?']);
-  assert.equal((render(load(dir)).match(/<p class="box open">/g) ?? []).length, 2);
-
-  spec('- [ ] Details match the summary — Keep the limit?\n- [x] Details match the summary');
-  const two = await cli(dir, 'check');
-  assert.match(two.out, /"Login" has 2 check box lines\. Keep one, with every question on it\./);
-  const [f] = load(dir).features;
-  assert.equal(f.box, false);
-  assert.equal(f.question, 'Keep the limit?');
-
-  write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), `${LOGIN_SPEC}- One button.\n`);
-  assert.match((await cli(dir, 'check')).out, /two Details lines say the same: "- One button\."/);
 });
 
 test('the dashboard keeps the stars of two paths in one cell', async (t) => {
@@ -798,20 +476,8 @@ test('check warns about an API id as model, a file with no title and empty Detai
   write(path.join(dir, 'simplesdd', 'specs', 'auth.md'), LOGIN_SPEC.replace('# Auth\n\n', '').replace('- One button.\n', ''));
   const bare = await cli(dir, 'check');
   assert.match(bare.out, /1 spec, 0 decisions, 0 rules, 0 architecture topics\./);
-  assert.match(bare.out, /specs\/auth\.md +The file has no `#` title/);
+  assert.match(bare.out, /specs\/auth\.md +The file has no `#` title\. Write the title of its first spec as the first line: `# Login`\./);
   assert.match(bare.out, /"Login": `### Details` is empty/);
-});
-
-test('dashboard shows a question as written, with a capital letter only on a plain first word', async (t) => {
-  const dir = await oneSpec(t);
-  const spec = path.join(dir, 'simplesdd', 'specs', 'auth.md');
-  write(spec, fs.readFileSync(spec, 'utf8').replace('### Details', '- [ ] Details match the summary — e2e scenario 3 fails. Fix the code?\n  - keep one button?\n\n### Details'));
-  const out = path.join(dir, 'd.html');
-  await cli(dir, 'dashboard', '--no-open', '--out', out);
-  const html = fs.readFileSync(out, 'utf8');
-  assert.match(html, /e2e scenario 3 fails\. Fix the code\?/);
-  assert.doesNotMatch(html, /E2e scenario/);
-  assert.match(html, /Keep one button\?/);
 });
 
 test('Pet Store shows the spec group, its two spec items, a spec item that stands alone and one checkmark for each', () => {
@@ -888,7 +554,7 @@ test('the top row counts the confirmed specs, the end-to-end tests and the model
 
 test('the dashboard command names the examples of this package', async (t) => {
   const out = path.join(sandbox(t), 'page.html');
-  for (const [folder, name] of [['pet-store', 'Pet Store'], ['chat', 'Chat App'], ['sample', 'Sample project']]) {
+  for (const [folder, name] of [['pet-store', 'Pet Store'], ['chat', 'Chat App'], ['invoice-app', 'Invoice App'], ['sample', 'Sample project']]) {
     const r = await cli(repo, 'dashboard', '--dir', path.join('examples', folder), '--no-open', '--out', out);
     assert.equal(r.code, 0);
     assert.ok(fs.readFileSync(out, 'utf8').includes(`<span>Example</span></header>\n<h1>${name}</h1>`), folder);
@@ -931,19 +597,16 @@ test('the setup guide shows exactly what init and version print in a new repo', 
   }
 });
 
-test('a spec with a missing summary or an open question cannot be confirmed, and a summary alone can', () => {
+test('a spec with no summary cannot be confirmed, and a summary alone can', () => {
   const data = load(path.join(repo, 'test', 'fixtures', 'pet-store'));
   data.features[0].summary = [];
   data.features[1].details = ['  '];
   data.features[1].chosen = [];
-  data.features[2].question = 'Keep this limit?';
-  data.features[2].questions = [data.features[2].question];
   const cards = render(data).match(/<article .*?<\/article>/gs);
-  for (const card of [cards[0], cards[2]]) assert.doesNotMatch(card, /<button class="confirm"/);
+  assert.doesNotMatch(cards[0], /<button class="confirm"/);
   assert.match(cards[1], /<button class="confirm"/);
   assert.match(cards[0], /Spec incomplete/);
-  assert.match(cards[2], /Keep this limit\?/);
-  assert.match(cards[3], /<button class="confirm"/);
+  assert.match(cards[2], /<button class="confirm"/);
 });
 
 test('the card shows what the agent chose above the fold, and the confirmation holds for it', () => {
@@ -1083,10 +746,9 @@ test('a visual shows its table, its chain and its pictures, and escapes them', (
   // A picture that was not read is left out.
   assert.equal(show('![A](missing.svg)', '- Point'), '<ul><li>Point</li></ul>');
   // A visual waits for a spec that cannot be confirmed yet, and says why.
-  data.features[1].question = true;
-  data.features[1].questions = ['which color?'];
+  data.features[1].summary = [];
   const waiting = render(data).match(/<article id="v-1".*?<\/article>/s)[0];
-  assert.match(waiting, /<aside><p>Spec item A · Which color\?<\/p><\/aside>/);
+  assert.match(waiting, /<aside><p>Spec item A · Incomplete\. Ask your agent to finish it\.<\/p><\/aside>/);
   assert.doesNotMatch(waiting, /<button class="confirm"/);
 });
 
@@ -1204,17 +866,19 @@ test('dashboard starts one program for a project, gives the terminal back and sa
 });
 
 
-test('files of an older version: the dashboard names the update, and the update says what does not move over', async (t) => {
+test('the dashboard names the update when the files are from an older version', async (t) => {
   const dir = sandbox(t);
   await cli(dir, 'init');
   const out = () => cli(dir, 'dashboard', '--no-open', '--out', 'page.html');
   assert.doesNotMatch((await out()).out, /update/);
   const file = path.join(dir, 'simplesdd', 'WORKFLOW.md');
   const text = fs.readFileSync(file, 'utf8');
-  write(file, text.replace(/^Version \S+/m, 'Version 0.1.4'));
-  assert.match((await out()).out, /The files in simplesdd\/ are from version 0\.1\.4\. To update them: npx @simplesdd\/cli@latest update/);
-  assert.match((await cli(dir, 'update')).out, /Version 0\.1 kept your confirmations only in your browser\. Open the dashboard and click Confirm once more/);
-  assert.doesNotMatch((await cli(dir, 'update')).out, /confirmations/);
+  write(file, text.replace(/^Version \S+/m, 'Version 0.0.1'));
+  assert.match((await out()).out, /The files in simplesdd\/ are from version 0\.0\.1\. To update them: npx @simplesdd\/cli@latest update/);
+  const first = (await cli(dir, 'update')).out;
+  assert.ok(first.includes(`~ simplesdd/WORKFLOW.md      0.0.1 -> ${VERSION}\n`), first);
+  assert.match(first, /\nStart a new chat, so that your agent reads the new instructions\./);
+  assert.doesNotMatch((await cli(dir, 'update')).out, /Start a new chat/);
   // An older command does not send people with newer files to an update.
   write(file, text.replace(/^Version \S+/m, 'Version 99.0.0'));
   assert.doesNotMatch((await out()).out, /update/);

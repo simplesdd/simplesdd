@@ -48,7 +48,7 @@ test('the map draws a blue line for the line `Related:`, not for a mention in th
 test('the map escapes titles, marks a spec that cannot be confirmed yet and needs two specs', () => {
   const data = petStore();
   data.features[1].title = '"><img src=x>';
-  Object.assign(data.features[2], { question: true, questions: ['Who pays?'] });
+  data.features[2].summary = [];
   const html = mapOf(data);
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /<i>&quot;&gt;&lt;img src=x&gt;<\/i>/);

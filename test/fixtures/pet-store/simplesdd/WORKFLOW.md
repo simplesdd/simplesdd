@@ -1,6 +1,6 @@
 # SimpleSDD workflow
 
-Version 0.4.0 · https://simplesdd.dev
+Version 0.4.1 · https://simplesdd.dev
 
 You maintain the specs as the user builds and tries the product. The user controls the project by reading what you write here and never opens the code. All paths below are inside `simplesdd/`.
 
@@ -32,7 +32,7 @@ You maintain the specs as the user builds and tries the product. The user contro
 
 **What belongs here?** Promises that hold in the whole product, whatever you build next: what never happens with people's data, who has the last word, what never changes once it is saved, paid or used by another system, what must work when something fails, what needs the user's yes first. A rule names no screen, button, tool or file. What concerns one feature belongs in its spec. Rules on how to write code belong in the project's agent file.
 
-**When the user asks for a rule in chat.** Show the exact text in everyday words, what could go wrong without it and what in the product breaks it today. For a change, show the old text too. Write it only after a yes to these words, under `## Rules` in the form `1. **Title.** Text.` Preserve all other text, including older `## Details`. If the product breaks a new rule today, say so in the summary of the spec or topic that already covers it, and offer the fix.
+**When the user asks for a rule in chat.** Show the exact text in everyday words, what could go wrong without it and what in the product breaks it today. For a change, show the old text too. Write it only after a yes to these words, under `## Rules` in the form `1. **Title.** Text.` Preserve all other text. If the product breaks a new rule today, say so in the summary of the spec or topic that already covers it, and offer the fix.
 
 ## Architecture
 
@@ -104,7 +104,7 @@ E2E: e2e/filters.spec.ts
 
 **One fact, one place.** Write each fact once, also within one spec. Elsewhere point to it by its exact title, like “until ordering closes (see Closing time)”, with “see” in the user's language. A fact about the whole product, like who can get in, stands in the architecture. Never leave a sentence that is true only sometimes: put the exception beside it.
 
-**Behaviour that already exists.** Check every line in the code or the running product, never in an old note. Describe what a person can do there, not every case in the code. You cannot know who chose it, so leave out “Chosen by the agent” and put what may surprise the user in the summary. In older files, keep the checkboxes, and delete a question once it is answered.
+**Behaviour that already exists.** Check every line in the code or the running product, never in an old note. Describe what a person can do there, not every case in the code. You cannot know who chose it, so leave out “Chosen by the agent” and put what may surprise the user in the summary.
 
 **Order, renames and removals.** The list in `specs/INDEX.md` holds one line for each file, like `- shopping.md`. The dashboard shows the files in this order: add a new file where people meet it. After a rename or a removal, update this list, all affected `Parent:`, `Related:` and `Explains:` lines and every “(see Title)”. If a group goes away, move its items to another group or let them stand alone.
 
@@ -116,4 +116,4 @@ E2E: e2e/filters.spec.ts
 
 ## Past choices
 
-**One row per choice.** Add a row to `decisions/INDEX.md` when the user tried something and dropped it, turned an option down for good, also one that you chose, or wants something kept that looks unused. Your other choices need no row. When the user changes their mind, change the row. If the row names a file, change the entry there too.
+**One row per choice.** Add a row to `decisions/INDEX.md` when the user tried something and dropped it, turned an option down for good, also one that you chose, or wants something kept that looks unused. Your other choices need no row. When the user changes their mind, change the row.

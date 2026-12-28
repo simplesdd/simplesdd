@@ -261,11 +261,9 @@ test('the diagram shows the daily loop, the automatic spec update and the confir
 
 test('the example dashboard page is built from the current code and the current pet store', async () => {
   const { render } = await import('../lib/dashboard.mjs');
-  // The time differs from one build to the next.
-  const plain = (html) => html.replace(/made \d{4}-\d\d-\d\d \d\d:\d\d/, '');
   assert.deepEqual(pets.problems, []);
   const fresh = render(pets, { example: 'Pet Store' });
-  assert.equal(plain(read('docs', 'dashboard.html')), plain(fresh), 'build docs/dashboard.html again: see AGENTS.md');
+  assert.equal(read('docs', 'dashboard.html'), fresh, 'build docs/dashboard.html again: see AGENTS.md');
 });
 
 test('the answer on Spec Kit and OpenSpec holds one idea: here you see the result first, and then you change it', () => {
@@ -339,7 +337,6 @@ test('everything about a spec stands beside it: the workflow names the lines, an
   assert.match(workflow, /Only the dashboard writes the line `Confirmed: /);
   for (const project of ['.', 'examples/invoice-app', 'examples/pet-store', 'examples/chat', 'examples/sample', 'test/fixtures/pet-store']) {
     assert.doesNotMatch(read(...project.split('/'), 'simplesdd', 'specs', 'INDEX.md'), /^\|/m, project);
-    assert.ok(!fs.existsSync(path.join(repo, project, 'simplesdd', 'CONFIRMED.md')), project);
   }
   assert.match(workflow, /or says the spec text is wrong, write it into the spec/);
 });

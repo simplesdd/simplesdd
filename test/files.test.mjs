@@ -15,19 +15,18 @@ function folder(t, files) {
   return { root, at, all };
 }
 
-test('several files are saved together: new, changed and removed', (t) => {
+test('several files are saved together', (t) => {
   const { root, at, all } = folder(t, { a: '1', b: '2', c: '3' });
-  saveAll(root, [{ file: at('a'), was: '1', text: 'one' }, { file: at('b'), was: '2', text: null }, { file: at('c'), was: '3', text: '3' }, { file: at('d'), was: null, text: 'new' }]);
-  assert.deepEqual(all(), { a: 'one', c: '3', d: 'new' });
+  saveAll(root, [{ file: at('a'), was: '1', text: 'one' }, { file: at('b'), was: '2', text: 'two' }, { file: at('c'), was: '3', text: '3' }]);
+  assert.deepEqual(all(), { a: 'one', b: 'two', c: '3' });
 });
 
 test('an edit that somebody made a moment ago stays, and the files saved before it get their old text back', (t) => {
   const { root, at, all } = folder(t, { a: '1', b: '2', c: 'their edit' });
-  const save = () => saveAll(root, [{ file: at('a'), was: '1', text: 'one' }, { file: at('b'), was: '2', text: null }, { file: at('d'), was: null, text: 'new' }, { file: at('c'), was: '3', text: 'three' }]);
+  const save = () => saveAll(root, [{ file: at('a'), was: '1', text: 'one' }, { file: at('b'), was: '2', text: 'two' }, { file: at('c'), was: '3', text: 'three' }]);
   assert.throws(save, { code: 'CHANGED', message: 'c changed a moment ago. Nothing was changed.' });
   assert.deepEqual(all(), { a: '1', b: '2', c: 'their edit' });
-  // The same for a file that is new or gone by now.
-  assert.throws(() => saveAll(root, [{ file: at('a'), was: null, text: 'x' }]), { code: 'CHANGED' });
+  // The same for a file that is gone by now.
   assert.throws(() => saveAll(root, [{ file: at('e'), was: 'old', text: 'x' }]), /Nothing was changed/);
   assert.deepEqual(all(), { a: '1', b: '2', c: 'their edit' });
 });
@@ -65,14 +64,12 @@ test('a read-only file is not written, and no other file either', (t) => {
   assert.deepEqual(all(), { a: '1', b: '2' });
 });
 
-test('a file outside the project is neither written nor removed', (t) => {
+test('a file outside the project is not written', (t) => {
   const { root, at, all } = folder(t, { a: '1' });
   const outside = folder(t, { b: '2' });
   // A folder can be a link on every system.
   fs.symlinkSync(outside.root, at('link'), 'junction');
-  for (const text of ['two', null]) {
-    assert.throws(() => saveAll(root, [{ file: at('a'), was: '1', text: 'one' }, { file: path.join(at('link'), 'b'), was: '2', text }]), /b is a link to a place outside this project\. Nothing was changed\./);
-  }
+  assert.throws(() => saveAll(root, [{ file: at('a'), was: '1', text: 'one' }, { file: path.join(at('link'), 'b'), was: '2', text: 'two' }]), /b is a link to a place outside this project\. Nothing was changed\./);
   assert.deepEqual(outside.all(), { b: '2' });
   fs.unlinkSync(at('link'));
   assert.deepEqual(all(), { a: '1' });
