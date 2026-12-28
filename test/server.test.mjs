@@ -267,7 +267,8 @@ test('the program stops by itself when no page asks any more, and on request', a
     assert.deepEqual([alive.project, alive.version, stopped], [project, '1.2.3', 0]);
     await sleep(100);
   }
-  await sleep(900);
+  // A busy computer counts the 600 milliseconds slower.
+  for (let i = 0; i < 200 && !stopped; i++) await sleep(50);
   assert.equal(stopped, 1);
   await post('/stop');
   assert.equal(stopped, 2);
